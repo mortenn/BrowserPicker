@@ -49,6 +49,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	private bool skip_connection_check_confirmation;
 	private bool lookup_domain_registration;
 	private bool lookup_crt_sh;
+	private bool lookup_urlhaus;
 	private bool auto_close_on_focus_lost = true;
 	private string[] url_shorteners = [];
 	private bool use_fallback_default;
@@ -448,6 +449,15 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		set
 		{
 			if (SetProperty(ref lookup_crt_sh, value))
+				SaveToFile();
+		}
+	}
+	public bool LookupUrlhaus
+	{
+		get => lookup_urlhaus;
+		set
+		{
+			if (SetProperty(ref lookup_urlhaus, value))
 				SaveToFile();
 		}
 	}
@@ -907,6 +917,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		skip_connection_check_confirmation = s.SkipConnectionCheckConfirmation;
 		lookup_domain_registration = s.LookupDomainRegistration;
 		lookup_crt_sh = s.LookupCrtSh;
+		lookup_urlhaus = s.LookupUrlhaus;
 		auto_close_on_focus_lost = s.AutoCloseOnFocusLost;
 		center_on_primary_monitor = s.CenterOnPrimaryMonitor;
 		url_shorteners = s.UrlShorteners;
@@ -948,6 +959,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		OnPropertyChanged(nameof(SkipConnectionCheckConfirmation));
 		OnPropertyChanged(nameof(LookupDomainRegistration));
 		OnPropertyChanged(nameof(LookupCrtSh));
+		OnPropertyChanged(nameof(LookupUrlhaus));
 		OnPropertyChanged(nameof(AutoCloseOnFocusLost));
 		OnPropertyChanged(nameof(CenterOnPrimaryMonitor));
 		OnPropertyChanged(nameof(WindowWidth));

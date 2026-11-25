@@ -108,6 +108,9 @@
   <data name="Common_Remove" xml:space="preserve">
     <value>Remove</value>
   </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
   <data name="Common_Visible" xml:space="preserve">
     <value>Visible</value>
   </data>
@@ -699,6 +702,9 @@
   <data name="Lookup_RowFirstIssued" xml:space="preserve">
     <value>First issued</value>
   </data>
+  <data name="Lookup_RowFirstSeen" xml:space="preserve">
+    <value>First seen</value>
+  </data>
   <data name="Lookup_RowHost" xml:space="preserve">
     <value>Host</value>
   </data>
@@ -708,8 +714,20 @@
   <data name="Lookup_RowLastChanged" xml:space="preserve">
     <value>Last changed</value>
   </data>
+  <data name="Lookup_RowLatestAdded" xml:space="preserve">
+    <value>Latest added</value>
+  </data>
   <data name="Lookup_RowLatestIssued" xml:space="preserve">
     <value>Latest issued</value>
+  </data>
+  <data name="Lookup_RowMalwareUrls" xml:space="preserve">
+    <value>Malware URLs</value>
+  </data>
+  <data name="Lookup_RowOnlineNow" xml:space="preserve">
+    <value>Online now</value>
+  </data>
+  <data name="Lookup_RowReference" xml:space="preserve">
+    <value>Reference</value>
   </data>
   <data name="Lookup_RowRegistered" xml:space="preserve">
     <value>Registered</value>
@@ -725,6 +743,48 @@
   </data>
   <data name="Lookup_RowStatus" xml:space="preserve">
     <value>Status</value>
+  </data>
+  <data name="Lookup_RowTags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Lookup_UrlhausDisclosure" xml:space="preserve">
+    <value>URLhaus lookup sends the host name "{0}" and your abuse.ch Auth-Key to URLhaus (abuse.ch).</value>
+  </data>
+  <data name="Lookup_UrlhausHttpStatus" xml:space="preserve">
+    <value>URLhaus answered {0}.</value>
+  </data>
+  <data name="Lookup_UrlhausInvalidHost" xml:space="preserve">
+    <value>URLhaus did not accept this host name.</value>
+  </data>
+  <data name="Lookup_UrlhausKeyRejected" xml:space="preserve">
+    <value>URLhaus did not accept the saved Auth-Key.</value>
+  </data>
+  <data name="Lookup_UrlhausListed" xml:space="preserve">
+    <value>Listed: malware seen on this host</value>
+  </data>
+  <data name="Lookup_UrlhausListedOnline" xml:space="preserve">
+    <value>Listed: serving malware now</value>
+  </data>
+  <data name="Lookup_UrlhausNoKey" xml:space="preserve">
+    <value>Save your abuse.ch Auth-Key in Settings &gt; Security to use URLhaus.</value>
+  </data>
+  <data name="Lookup_UrlhausNotListed" xml:space="preserve">
+    <value>Not listed</value>
+  </data>
+  <data name="Lookup_UrlhausNotListedDetail" xml:space="preserve">
+    <value>URLhaus has no malware URLs for this host. That doesn't mean the site is safe: URLhaus tracks malware downloads, not phishing.</value>
+  </data>
+  <data name="Lookup_UrlhausRateLimited" xml:space="preserve">
+    <value>URLhaus is limiting requests. Try again later.</value>
+  </data>
+  <data name="Lookup_UrlhausTimeout" xml:space="preserve">
+    <value>URLhaus did not answer in time.</value>
+  </data>
+  <data name="Lookup_UrlhausUnexpectedAnswer" xml:space="preserve">
+    <value>URLhaus returned an unexpected answer.</value>
+  </data>
+  <data name="Lookup_UrlhausUnreachable" xml:space="preserve">
+    <value>URLhaus could not be reached.</value>
   </data>
   <data name="Picker_AlwaysAsk" xml:space="preserve">
     <value>Always ask</value>
@@ -828,6 +888,12 @@
   <data name="Security_LookupDomainRegistrationToolTip" xml:space="preserve">
     <value>Used only when you click Check connection. Sends the domain (for example example.com), not the full URL, to the registry's RDAP service listed by IANA.</value>
   </data>
+  <data name="Security_LookupUrlhaus" xml:space="preserve">
+    <value>Look up the host on URLhaus (abuse.ch)</value>
+  </data>
+  <data name="Security_LookupUrlhausToolTip" xml:space="preserve">
+    <value>Used only when you click Check connection. Sends the host name (for example www.example.com) and your own abuse.ch Auth-Key to URLhaus, which tracks sites that distribute malware.</value>
+  </data>
   <data name="Security_ManualProbes" xml:space="preserve">
     <value>Manual probes</value>
   </data>
@@ -866,6 +932,18 @@
   </data>
   <data name="Security_SkipConfirmationToolTip" xml:space="preserve">
     <value>Starts the connection check immediately when you click the padlock.</value>
+  </data>
+  <data name="Security_UrlhausAuthKey" xml:space="preserve">
+    <value>Auth-Key: </value>
+  </data>
+  <data name="Security_UrlhausAuthKeyToolTip" xml:space="preserve">
+    <value>Paste your abuse.ch Auth-Key. It is stored in Windows Credential Manager, not in the settings file.</value>
+  </data>
+  <data name="Security_UrlhausKeyMissing" xml:space="preserve">
+    <value>No Auth-Key saved. Get a free one from the abuse.ch Authentication Portal.</value>
+  </data>
+  <data name="Security_UrlhausKeySaved" xml:space="preserve">
+    <value>An Auth-Key is saved in Windows Credential Manager.</value>
   </data>
   <data name="Shorteners_Additional" xml:space="preserve">
     <value>Additional shorteners</value>

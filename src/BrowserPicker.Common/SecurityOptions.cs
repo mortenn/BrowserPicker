@@ -11,6 +11,7 @@ public sealed record SecurityOptions
 	public bool SkipConnectionCheckConfirmation { get; set; }
 	public bool LookupDomainRegistration { get; set; }
 	public bool LookupCrtSh { get; set; }
+	public bool LookupUrlhaus { get; set; }
 
 	public static SecurityOptions Default =>
 		new()
@@ -24,6 +25,7 @@ public sealed record SecurityOptions
 			SkipConnectionCheckConfirmation = false,
 			LookupDomainRegistration = false,
 			LookupCrtSh = false,
+			LookupUrlhaus = false,
 		};
 
 	public static SecurityOptions MaxPrivacy =>
@@ -38,6 +40,7 @@ public sealed record SecurityOptions
 			SkipConnectionCheckConfirmation = false,
 			LookupDomainRegistration = false,
 			LookupCrtSh = false,
+			LookupUrlhaus = false,
 		};
 
 	public static SecurityOptions EnableAll =>
@@ -52,6 +55,7 @@ public sealed record SecurityOptions
 			SkipConnectionCheckConfirmation = true,
 			LookupDomainRegistration = true,
 			LookupCrtSh = true,
+			LookupUrlhaus = true,
 		};
 }
 
@@ -70,6 +74,7 @@ public static class SecuritySettingsExtensions
 			SkipConnectionCheckConfirmation = settings.SkipConnectionCheckConfirmation,
 			LookupDomainRegistration = settings.LookupDomainRegistration,
 			LookupCrtSh = settings.LookupCrtSh,
+			LookupUrlhaus = settings.LookupUrlhaus,
 		};
 	}
 
@@ -84,5 +89,6 @@ public static class SecuritySettingsExtensions
 		settings.SkipConnectionCheckConfirmation = options.SkipConnectionCheckConfirmation;
 		settings.LookupDomainRegistration = options.LookupDomainRegistration;
 		settings.LookupCrtSh = options.LookupCrtSh;
+		settings.LookupUrlhaus = options.LookupUrlhaus;
 	}
 }

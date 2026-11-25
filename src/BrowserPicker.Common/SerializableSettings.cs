@@ -39,6 +39,7 @@ public sealed class SerializableSettings : IApplicationSettings
 		SkipConnectionCheckConfirmation = applicationSettings.SkipConnectionCheckConfirmation;
 		LookupDomainRegistration = applicationSettings.LookupDomainRegistration;
 		LookupCrtSh = applicationSettings.LookupCrtSh;
+		LookupUrlhaus = applicationSettings.LookupUrlhaus;
 		UrlShorteners = applicationSettings.UrlShorteners;
 		BrowserList = [.. applicationSettings.BrowserList.Where(b => !b.Removed)];
 		Defaults = [.. applicationSettings.Defaults.Where(d => !d.Deleted && !string.IsNullOrWhiteSpace(d.Browser))];
@@ -130,6 +131,9 @@ public sealed class SerializableSettings : IApplicationSettings
 
 	/// <inheritdoc />
 	public bool LookupCrtSh { get; set; }
+
+	/// <inheritdoc />
+	public bool LookupUrlhaus { get; set; }
 
 	/// <summary>
 	/// When true, the picker closes itself when it loses focus. Defaults to being enabled.
