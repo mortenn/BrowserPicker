@@ -300,6 +300,9 @@
   <data name="ConnectionCheck_ReviewNote" xml:space="preserve">
     <value>Review the privacy note, then start the check when you are ready.</value>
   </data>
+  <data name="ConnectionCheck_RowConnection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
   <data name="ConnectionCheck_StatusCanceled" xml:space="preserve">
     <value>Connection check canceled</value>
   </data>
@@ -308,6 +311,9 @@
   </data>
   <data name="ConnectionCheck_StatusFailed" xml:space="preserve">
     <value>Connection check failed</value>
+  </data>
+  <data name="ConnectionCheck_StatusLookingUp" xml:space="preserve">
+    <value>Looking up domain information...</value>
   </data>
   <data name="ConnectionCheck_StatusRunning" xml:space="preserve">
     <value>Checking connection...</value>
@@ -561,6 +567,87 @@
   <data name="LogLevel_WarningAndAbove" xml:space="preserve">
     <value>Warning and above</value>
   </data>
+  <data name="Lookup_AgeDays" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="Lookup_AgeMonths" xml:space="preserve">
+    <value>{0} months</value>
+  </data>
+  <data name="Lookup_AgeOneDay" xml:space="preserve">
+    <value>1 day</value>
+  </data>
+  <data name="Lookup_AgeYears" xml:space="preserve">
+    <value>{0} years</value>
+  </data>
+  <data name="Lookup_DateWithAge" xml:space="preserve">
+    <value>{0} ({1} ago)</value>
+  </data>
+  <data name="Lookup_NotAvailable" xml:space="preserve">
+    <value>Not available</value>
+  </data>
+  <data name="Lookup_RdapBootstrapFailed" xml:space="preserve">
+    <value>The IANA RDAP list could not be loaded.</value>
+  </data>
+  <data name="Lookup_RdapDisclosure" xml:space="preserve">
+    <value>Domain registration lookup sends the domain "{0}" to its registry's RDAP service, found through IANA's list at data.iana.org. That service may see the lookup.</value>
+  </data>
+  <data name="Lookup_RdapHttpStatus" xml:space="preserve">
+    <value>The RDAP service answered {0}.</value>
+  </data>
+  <data name="Lookup_RdapNoDomain" xml:space="preserve">
+    <value>This address has no registered domain to look up.</value>
+  </data>
+  <data name="Lookup_RdapNoRegistrationDate" xml:space="preserve">
+    <value>No registration date</value>
+  </data>
+  <data name="Lookup_RdapNoService" xml:space="preserve">
+    <value>No RDAP service is listed for .{0}.</value>
+  </data>
+  <data name="Lookup_RdapNotFound" xml:space="preserve">
+    <value>The registry has no record of this domain.</value>
+  </data>
+  <data name="Lookup_RdapRateLimited" xml:space="preserve">
+    <value>The RDAP service is limiting requests. Try again later.</value>
+  </data>
+  <data name="Lookup_RdapRegisteredAgo" xml:space="preserve">
+    <value>Registered {0} ago</value>
+  </data>
+  <data name="Lookup_RdapTimeout" xml:space="preserve">
+    <value>The RDAP service did not answer in time.</value>
+  </data>
+  <data name="Lookup_RdapTitle" xml:space="preserve">
+    <value>Domain registration</value>
+  </data>
+  <data name="Lookup_RdapUnexpectedAnswer" xml:space="preserve">
+    <value>The RDAP service returned an unexpected answer.</value>
+  </data>
+  <data name="Lookup_RdapUnreachable" xml:space="preserve">
+    <value>The RDAP service could not be reached.</value>
+  </data>
+  <data name="Lookup_RowDomain" xml:space="preserve">
+    <value>Domain</value>
+  </data>
+  <data name="Lookup_RowExpires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="Lookup_RowLastChanged" xml:space="preserve">
+    <value>Last changed</value>
+  </data>
+  <data name="Lookup_RowRegistered" xml:space="preserve">
+    <value>Registered</value>
+  </data>
+  <data name="Lookup_RowRegistrar" xml:space="preserve">
+    <value>Registrar</value>
+  </data>
+  <data name="Lookup_RowResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Lookup_RowSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Lookup_RowStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
   <data name="Picker_AlwaysAsk" xml:space="preserve">
     <value>Always ask</value>
   </data>
@@ -650,6 +737,12 @@
   </data>
   <data name="Security_IncludeCertificateRecordsToolTip" xml:space="preserve">
     <value>Used only when you click Check connection. CAA requires a DNS lookup; CT checks embedded certificate transparency evidence.</value>
+  </data>
+  <data name="Security_LookupDomainRegistration" xml:space="preserve">
+    <value>Look up domain registration (RDAP)</value>
+  </data>
+  <data name="Security_LookupDomainRegistrationToolTip" xml:space="preserve">
+    <value>Used only when you click Check connection. Sends the domain (for example example.com), not the full URL, to the registry's RDAP service listed by IANA.</value>
   </data>
   <data name="Security_ManualProbes" xml:space="preserve">
     <value>Manual probes</value>
