@@ -579,8 +579,44 @@
   <data name="Lookup_AgeYears" xml:space="preserve">
     <value>{0} years</value>
   </data>
+  <data name="Lookup_CertificateHistoryDisclosure" xml:space="preserve">
+    <value>Certificate history lookup sends the host name "{0}" to crt.sh, a public certificate transparency search run by Sectigo.</value>
+  </data>
+  <data name="Lookup_CtFirstCertificateAgo" xml:space="preserve">
+    <value>First certificate {0} ago</value>
+  </data>
+  <data name="Lookup_CtHttpStatus" xml:space="preserve">
+    <value>crt.sh answered {0}. It is often busy; try again later.</value>
+  </data>
+  <data name="Lookup_CtIssuersMore" xml:space="preserve">
+    <value>{0} and {1} more</value>
+  </data>
+  <data name="Lookup_CtNoCertificates" xml:space="preserve">
+    <value>No certificates found</value>
+  </data>
+  <data name="Lookup_CtNoCertificatesDetail" xml:space="preserve">
+    <value>No logged certificate names this host. Sites covered only by a wildcard certificate (such as *.example.com) are not listed under their own name.</value>
+  </data>
+  <data name="Lookup_CtRateLimited" xml:space="preserve">
+    <value>crt.sh is limiting requests. Try again later.</value>
+  </data>
+  <data name="Lookup_CtTimeout" xml:space="preserve">
+    <value>crt.sh did not answer in time. It is often busy; try again later.</value>
+  </data>
+  <data name="Lookup_CtTitle" xml:space="preserve">
+    <value>Certificate history</value>
+  </data>
+  <data name="Lookup_CtUnexpectedAnswer" xml:space="preserve">
+    <value>crt.sh returned an unexpected answer.</value>
+  </data>
+  <data name="Lookup_CtUnreachable" xml:space="preserve">
+    <value>crt.sh could not be reached, or its answer was too large.</value>
+  </data>
   <data name="Lookup_DateWithAge" xml:space="preserve">
     <value>{0} ({1} ago)</value>
+  </data>
+  <data name="Lookup_NoHost" xml:space="preserve">
+    <value>This address has no host name to look up.</value>
   </data>
   <data name="Lookup_NotAvailable" xml:space="preserve">
     <value>Not available</value>
@@ -624,14 +660,29 @@
   <data name="Lookup_RdapUnreachable" xml:space="preserve">
     <value>The RDAP service could not be reached.</value>
   </data>
+  <data name="Lookup_RowCertificates" xml:space="preserve">
+    <value>Certificates</value>
+  </data>
   <data name="Lookup_RowDomain" xml:space="preserve">
     <value>Domain</value>
   </data>
   <data name="Lookup_RowExpires" xml:space="preserve">
     <value>Expires</value>
   </data>
+  <data name="Lookup_RowFirstIssued" xml:space="preserve">
+    <value>First issued</value>
+  </data>
+  <data name="Lookup_RowHost" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="Lookup_RowIssuers" xml:space="preserve">
+    <value>Issuers</value>
+  </data>
   <data name="Lookup_RowLastChanged" xml:space="preserve">
     <value>Last changed</value>
+  </data>
+  <data name="Lookup_RowLatestIssued" xml:space="preserve">
+    <value>Latest issued</value>
   </data>
   <data name="Lookup_RowRegistered" xml:space="preserve">
     <value>Registered</value>
@@ -737,6 +788,12 @@
   </data>
   <data name="Security_IncludeCertificateRecordsToolTip" xml:space="preserve">
     <value>Used only when you click Check connection. CAA requires a DNS lookup; CT checks embedded certificate transparency evidence.</value>
+  </data>
+  <data name="Security_LookupCrtSh" xml:space="preserve">
+    <value>Look up certificate history (crt.sh)</value>
+  </data>
+  <data name="Security_LookupCrtShToolTip" xml:space="preserve">
+    <value>Used only when you click Check connection. Sends the host name (for example www.example.com), not the full URL, to crt.sh, a public certificate transparency search run by Sectigo.</value>
   </data>
   <data name="Security_LookupDomainRegistration" xml:space="preserve">
     <value>Look up domain registration (RDAP)</value>
