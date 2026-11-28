@@ -17,6 +17,7 @@
 			<converters:ContainerColorConverter x:Key="ContainerColorConverter" />
 			<converters:ContainerIconConverter x:Key="ContainerIconConverter" />
 			<converters:PickerUrlBarMaxWidthConverter x:Key="PickerUrlBarMaxWidthConverter" />
+			<converters:CompactPathConverter x:Key="CompactPathConverter" />
 			<Style x:Key="RememberValueTextBlockStyle" TargetType="TextBlock">
 				<Setter Property="MaxWidth" Value="235" />
 				<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
@@ -704,10 +705,14 @@
 					</Style>
 				</StackPanel.Style>
 				<CheckBox IsChecked="{Binding Configuration.AutoAddFolderDefault}" ToolTip="{x:Static res:Strings.Picker_RememberFolderToolTip}">
-					<StackPanel Orientation="Horizontal">
+					<Grid>
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto" />
+							<ColumnDefinition Width="*" />
+						</Grid.ColumnDefinitions>
 						<TextBlock Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" Text="{x:Static res:Strings.Picker_RememberFolder}" />
-						<TextBlock Style="{StaticResource RememberValueTextBlockStyle}" Text="{Binding Url.FolderPath, Mode=OneWay}" ToolTip="{Binding Url.FolderPath}" />
-					</StackPanel>
+						<TextBlock Grid.Column="1" Style="{StaticResource RememberValueTextBlockStyle}" Text="{Binding Url.FolderPath, Mode=OneWay, Converter={StaticResource CompactPathConverter}, ConverterParameter=32}" ToolTip="{Binding Url.FolderPath}" />
+					</Grid>
 				</CheckBox>
 			</StackPanel>
 		</Grid>
