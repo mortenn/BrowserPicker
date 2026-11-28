@@ -1,3 +1,8 @@
+---
+title: Install and set as default
+nav_order: 2
+---
+
 # Install and set as default
 
 Download the latest release from [GitHub releases](https://github.com/mortenn/BrowserPicker/releases).

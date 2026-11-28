@@ -1,3 +1,8 @@
+---
+title: The picker window
+nav_order: 3
+---
+
 # The picker window
 
 ## What happens when you open a link

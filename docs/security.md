@@ -1,3 +1,8 @@
+---
+title: Security and network lookups
+nav_order: 7
+---
+
 # Security and network lookups
 
 Most of what Browser Picker does happens on your computer. A few features contact the network. The **Security** tab controls them.

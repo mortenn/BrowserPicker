@@ -1,3 +1,8 @@
+---
+title: Settings file, backup and logs
+nav_order: 9
+---
+
 # Settings file, backup and logs
 
 ## Where settings are stored

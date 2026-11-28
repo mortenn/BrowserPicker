@@ -1,3 +1,8 @@
+---
+title: Rules (Defaults)
+nav_order: 5
+---
+
 # Rules (Defaults)
 
 Rules send matching URLs straight to a browser, without showing the picker. Manage them in the **Defaults** tab of the settings window, or tick **Remember** in the [picker](picker.md) to create one.

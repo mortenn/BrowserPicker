@@ -1,3 +1,8 @@
+---
+title: Browsers and profiles
+nav_order: 4
+---
+
 # Browsers and profiles
 
 Open Browser Picker from the Start menu to open the settings window. The **Browsers** tab lists the browsers the picker can show.

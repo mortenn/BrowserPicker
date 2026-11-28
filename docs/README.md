@@ -1,3 +1,9 @@
+---
+title: Home
+nav_order: 1
+permalink: /
+---
+
 # Browser Picker
 
 Browser Picker is a default browser replacement for Windows. When you open a link outside a browser, it lets you pick which browser (or browser profile) opens it, or it follows rules you set up.

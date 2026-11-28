@@ -1,0 +1,29 @@
+title: Browser Picker
+description: Pick a browser for every link you open on Windows, or let your own rules decide.
+
+remote_theme: just-the-docs/just-the-docs@v0.12.0
+plugins:
+  - jekyll-remote-theme
+  - jekyll-relative-links
+
+relative_links:
+  enabled: true
+  collections: false
+
+search_enabled: true
+heading_anchors: true
+
+aux_links:
+  "Browser Picker on GitHub": https://github.com/mortenn/BrowserPicker
+  "Releases": https://github.com/mortenn/BrowserPicker/releases
+aux_links_new_tab: true
+
+back_to_top: true
+back_to_top_text: "Back to top"
+
+footer_content: "Browser Picker is open source. Found a mistake in this guide? <a href=\"https://github.com/mortenn/BrowserPicker/issues\">Open an issue</a>."
+
+# Contributor notes for the source code, not part of the user guide.
+exclude:
+  - csharpier.md
+  - xaml-styler.md

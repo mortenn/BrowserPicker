@@ -1,3 +1,8 @@
+---
+title: Corporate networks
+nav_order: 8
+---
+
 # Corporate networks, proxies and DNS filters
 
 This page is for people who use Browser Picker on a managed network, and for IT staff who support them. It explains how each network feature behaves behind a proxy, a firewall that inspects TLS, or a DNS filter such as Cisco Umbrella.
