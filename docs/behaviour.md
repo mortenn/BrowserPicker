@@ -30,7 +30,7 @@ Choose **Sort list manually**, **Sort list based on usage** (most-used browsers 
 
 ## Lookup timeout
 
-**URL resolution timeout** sets how long Browser Picker waits when it expands a short link before it gives up.
+**URL resolution timeout** sets the longest Browser Picker waits for short-link expansion and browser detection before it shows the picker (2000 ms by default; 0 also means 2000 ms). If the time runs out, the picker opens anyway and fills in what arrives later. Rules and the only-running-browser check use what is known at that moment.
 
 ## When no URL rule matches
 

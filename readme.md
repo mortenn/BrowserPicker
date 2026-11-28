@@ -188,7 +188,7 @@ This option will make your list of browsers automatically sorted by how often yo
 
 > URL resolution timeout: [_____]
 
-You may adjust for how long Browser Picker attempts to resolve a URL here.
+The longest Browser Picker waits for short-link expansion and browser detection before it shows the picker (2000 ms by default; 0 also means 2000 ms). If it runs out, the picker opens anyway and fills in what arrives later.
 
 ### Security
 
