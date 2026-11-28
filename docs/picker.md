@@ -32,6 +32,8 @@ The top of the window shows the URL that will open.
 - Tick **Remember** before you pick to create a rule for the host name, or for the whole domain when that option is shown. The next link to that site opens in the same browser without asking.
 - For a local or network file, the picker offers **Remember folder** instead. It creates a [Folder rule](rules.md#match-types) for the file's folder and its subfolders.
 
+![The picker for a local file, offering Remember folder](selector_remember_folder.png)
+
 ## Keyboard shortcuts
 
 | Key | Action |

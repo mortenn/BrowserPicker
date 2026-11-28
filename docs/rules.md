@@ -2,9 +2,11 @@
 
 Rules send matching URLs straight to a browser, without showing the picker. Manage them in the **Defaults** tab of the settings window, or tick **Remember** in the [picker](picker.md) to create one.
 
-![An empty rule list](config_defaults_empty.png)
+![The Defaults tab with Hostname, Prefix and Folder rules](config_defaults_rules.png)
 
 Each rule has a match type, a pattern, a browser and, optionally, a profile or container of that browser. When several rules match a URL, the one with the longest match wins.
+
+Rules are checked against the real target: wrapped links (Outlook Safe Links, Teams, Facebook) are unwrapped first, and short links are expanded first when [short link expansion](security.md#automatic-probes) is on and finishes within the **URL resolution timeout**. So a rule for `github.com` also applies to a Safe Links link that leads to GitHub.
 
 ## Match types
 

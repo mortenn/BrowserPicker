@@ -38,3 +38,12 @@ The portable build registers itself for the current Windows user as **Browser Pi
 When a portable release starts, it adds this registration automatically if Browser Picker isn't installed for the machine, or if the machine-wide registration points to a different executable. If a portable registration already exists and points somewhere else, Browser Picker leaves it alone.
 
 To add or remove the registration yourself, open **Behaviour** > **Windows integration** in the settings window. The option is hidden when you run the machine-wide installation.
+
+## Uninstall
+
+1. Choose another default browser in Windows **Settings** > **Apps** > **Default apps**, so links keep opening.
+2. Remove Browser Picker:
+   - **Installer (`.msi`):** uninstall it from **Settings** > **Apps** > **Installed apps**.
+   - **Portable:** select **Behaviour** > **Windows integration** > **Unregister for current user**, then delete the folder.
+   - **`.zip`:** delete the folder.
+3. Your settings and any diagnostic logs stay behind. To remove them too, delete `%LOCALAPPDATA%\BrowserPicker` (for the portable build, `settings.json` was in its own folder).
