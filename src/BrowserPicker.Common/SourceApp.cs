@@ -28,20 +28,8 @@ public static class SourceApp
 	}
 
 	/// <summary>
-	/// True when the detected source app is the one a rule asks for. Names are compared ignoring case.
-	/// An unknown source app (null or empty) never matches.
-	/// </summary>
-	/// <param name="condition">The rule's source app.</param>
-	/// <param name="detected">The process name of the app that opened the link, or null when it is unknown.</param>
-	public static bool Matches(string? condition, string? detected)
-	{
-		var wanted = Normalize(condition);
-		var actual = Normalize(detected);
-		return wanted != null && actual != null && string.Equals(wanted, actual, StringComparison.OrdinalIgnoreCase);
-	}
-
-	/// <summary>
 	/// The name to show for a detected source app: the process name, or <see cref="UnknownDisplayName"/>.
 	/// </summary>
-	public static string Display(string? detected) => Normalize(detected) ?? UnknownDisplayName;
+	/// <param name="detected">The detected source app, already normalised by <see cref="Normalize"/>.</param>
+	public static string Display(string? detected) => detected ?? UnknownDisplayName;
 }

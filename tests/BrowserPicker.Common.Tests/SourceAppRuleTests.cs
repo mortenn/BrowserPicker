@@ -102,48 +102,52 @@ public class SourceAppRuleTests
 	}
 
 	[Fact]
-	public void ASourceAppRuleWinsOverALongerUrlOnlyRule()
+	public void ASourceAppRuleWithAnEmptyPatternMatchesEveryUrlFromThatApp()
 	{
-		var urlOnly = new DefaultSetting(MatchType.Prefix, "https://github.com/mortenn", "Firefox");
 		var fromTeams = new DefaultSetting(MatchType.Hostname, string.Empty, "Edge", initialSourceApp: "ms-teams");
 
-		var matches = RuleMatcher.FindMatches([urlOnly, fromTeams], GitHub, "ms-teams");
-
-		Assert.Equal([fromTeams, urlOnly], matches.Select(m => m.Rule));
+		Assert.Equal(1, fromTeams.MatchLength(GitHub, "ms-teams"));
+		Assert.Equal(0, fromTeams.MatchLength(GitHub, "slack"));
 	}
 
 	[Fact]
-	public void AmongSourceAppRulesTheLongestUrlMatchWins()
+	public void ASourceAppRuleWithAPatternNeedsBothToMatch()
 	{
-		var everything = new DefaultSetting(MatchType.Hostname, string.Empty, "Edge", initialSourceApp: "ms-teams");
 		var gitHub = new DefaultSetting(MatchType.Hostname, "github.com", "Firefox", initialSourceApp: "ms-teams");
 
-		var matches = RuleMatcher.FindMatches([everything, gitHub], GitHub, "ms-teams");
-
-		Assert.Equal(gitHub, matches[0].Rule);
+		Assert.Equal("github.com".Length, gitHub.MatchLength(GitHub, "ms-teams"));
+		Assert.Equal(0, gitHub.MatchLength(GitHub, "slack"));
+		Assert.Equal(0, gitHub.MatchLength(new Uri("https://example.com/"), "ms-teams"));
 	}
 
 	[Fact]
-	public void UrlOnlyRulesApplyWhenTheSourceAppIsUnknown()
+	public void UrlOnlyRulesStillMatchWhenTheSourceAppIsUnknown()
 	{
 		var urlOnly = new DefaultSetting(MatchType.Hostname, "github.com", "Firefox");
 		var fromTeams = new DefaultSetting(MatchType.Hostname, "github.com", "Edge", initialSourceApp: "ms-teams");
-		var fallback = new DefaultSetting(MatchType.Default, string.Empty, "Chrome");
 
-		var matches = RuleMatcher.FindMatches([fallback, fromTeams, urlOnly], GitHub, null);
+		Assert.Equal("github.com".Length, urlOnly.MatchLength(GitHub, null));
+		Assert.Equal(0, fromTeams.MatchLength(GitHub, null));
+	}
 
-		Assert.Equal([urlOnly, fallback], matches.Select(m => m.Rule));
+	[Theory]
+	[InlineData("Teams.exe")]
+	[InlineData("  ms-teams.EXE ")]
+	public void TheRulesSourceAppIsNormalisedWhenItIsSet(string written)
+	{
+		var created = new DefaultSetting(MatchType.Hostname, string.Empty, "Edge", initialSourceApp: written);
+		var edited = new DefaultSetting(MatchType.Hostname, string.Empty, "Edge") { SourceApp = written };
+
+		Assert.Equal(SourceApp.Normalize(written), created.SourceApp);
+		Assert.Equal(SourceApp.Normalize(written), edited.SourceApp);
 	}
 
 	[Fact]
-	public void EqualMatchesKeepTheRuleOrder()
+	public void MatchingIgnoresCase()
 	{
-		var first = new DefaultSetting(MatchType.Hostname, "github.com", "Firefox");
-		var second = new DefaultSetting(MatchType.Contains, "github.com", "Edge");
+		var rule = new DefaultSetting(MatchType.Hostname, string.Empty, "Edge", initialSourceApp: "Teams.exe");
 
-		var matches = RuleMatcher.FindMatches([first, second], GitHub, null);
-
-		Assert.Equal([first, second], matches.Select(m => m.Rule));
+		Assert.Equal(1, rule.MatchLength(GitHub, "teams"));
 	}
 
 	[Fact]
@@ -184,7 +188,7 @@ public class SourceAppRuleTests
 	public void ShowsUnknownForAMissingSourceApp()
 	{
 		Assert.Equal(SourceApp.UnknownDisplayName, SourceApp.Display(null));
-		Assert.Equal("ms-teams", SourceApp.Display("ms-teams.exe"));
+		Assert.Equal("ms-teams", SourceApp.Display("ms-teams"));
 	}
 
 	[Fact]

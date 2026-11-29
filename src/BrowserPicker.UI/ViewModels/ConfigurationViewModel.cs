@@ -1299,7 +1299,10 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		get
 		{
-			var (idOrName, _) = ParentViewModel.GetMatchedBrowserKeyForUrl(test_defaults_url, test_defaults_source_app);
+			var (idOrName, _) = ParentViewModel.GetMatchedBrowserKeyForUrl(
+				test_defaults_url,
+				SourceApp.Normalize(test_defaults_source_app)
+			);
 			if (idOrName == null)
 			{
 				return Strings.Defaults_UserChoice;

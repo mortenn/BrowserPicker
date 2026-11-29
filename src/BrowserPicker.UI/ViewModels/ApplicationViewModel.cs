@@ -332,7 +332,14 @@ public sealed class ApplicationViewModel : ModelBase
 			Logger.LogAutomationInvalidUrl(targetUrl);
 			return (null, null, AutomaticLaunchReason.None);
 		}
-		var auto = RuleMatcher.FindMatches(Configuration.Settings.Defaults, url, sourceApp);
+		// Rules with a source app come first, because they are more specific to this link; within each group the
+		// longest URL match wins, and equal matches keep the order of the rules (OrderBy is stable).
+		var auto = Configuration
+			.Settings.Defaults.Select(rule => (Rule: rule, MatchLength: rule.MatchLength(url, sourceApp)))
+			.Where(match => match.MatchLength > 0)
+			.OrderByDescending(match => match.Rule.HasSourceApp)
+			.ThenByDescending(match => match.MatchLength)
+			.ToList();
 
 		Logger.LogAutomationMatchesFound(auto.Count);
 		foreach (var match in auto)

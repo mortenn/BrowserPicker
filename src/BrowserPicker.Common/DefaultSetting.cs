@@ -24,7 +24,7 @@ public sealed class DefaultSetting(
 	private string? pattern = initialPattern;
 	private string? browser = initialBrowser;
 	private string? profile = initialProfile;
-	private string? source_app = string.IsNullOrWhiteSpace(initialSourceApp) ? null : initialSourceApp.Trim();
+	private string? source_app = Common.SourceApp.Normalize(initialSourceApp);
 	private bool deleted;
 
 	/// <summary>
@@ -159,7 +159,7 @@ public sealed class DefaultSetting(
 		get => source_app;
 		set
 		{
-			if (SetProperty(ref source_app, string.IsNullOrWhiteSpace(value) ? null : value.Trim()))
+			if (SetProperty(ref source_app, Common.SourceApp.Normalize(value)))
 			{
 				OnPropertyChanged(nameof(IsValid));
 			}
@@ -196,8 +196,9 @@ public sealed class DefaultSetting(
 	/// </summary>
 	/// <param name="url">The URL to match.</param>
 	/// <param name="sourceApp">
-	/// Process name of the app that opened the link, or null when it is unknown.
-	/// A rule with a <see cref="SourceApp"/> condition never matches an unknown source app.
+	/// Process name of the app that opened the link, normalised once by <see cref="Common.SourceApp.Normalize"/>,
+	/// or null when it is unknown. A rule with a <see cref="SourceApp"/> condition never matches an unknown source app.
+	/// The rule's own source app is normalised when it is set, so neither side is normalised again here.
 	/// </param>
 	/// <returns>Match length, or 0 if the rule does not match. A source app rule with an empty pattern returns 1.</returns>
 	public int MatchLength(Uri url, string? sourceApp = null)
@@ -208,7 +209,7 @@ public sealed class DefaultSetting(
 		}
 		if (HasSourceApp)
 		{
-			if (!Common.SourceApp.Matches(source_app, sourceApp))
+			if (sourceApp == null || !string.Equals(source_app, sourceApp, StringComparison.OrdinalIgnoreCase))
 			{
 				return 0;
 			}
