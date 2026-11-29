@@ -338,9 +338,20 @@ public partial class App
 				// Goal is to avoid flicker for fast loading sites but to show progress for sites that take longer
 				loadingWindow = ShowLoadingWindow(urlLookup.Token);
 
-				// Wait for long-running processes (Initialize relies on discovery having finished).
-				// WaitAsync instead of Task.Run(() => Wait()) so no thread pool thread sits blocked.
-				await long_running_processes.WaitAsync(ApplicationCancellationToken.Token);
+				// Wait for discovery and URL resolution, but no longer than the URL lookup timeout: a short link whose
+				// server never answers would otherwise hold the picker until HttpClient gives up after 100 seconds.
+				// The work keeps running after a timeout; the picker shows what is known and updates as it arrives.
+				try
+				{
+					await long_running_processes.WaitAsync(
+						ViewModel.Configuration.UrlLookupTimeout,
+						ApplicationCancellationToken.Token
+					);
+				}
+				catch (TimeoutException)
+				{
+					// Show the picker anyway, below.
+				}
 
 				// cancel the token to prevent showing LoadingWindow if it is not needed and has not been shown already
 				await urlLookup.CancelAsync();

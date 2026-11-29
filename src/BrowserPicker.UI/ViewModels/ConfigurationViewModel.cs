@@ -1216,8 +1216,17 @@ public sealed class ConfigurationViewModel : ModelBase
 
 	internal CancellationTokenSource GetUrlLookupTimeout()
 	{
-		return new CancellationTokenSource(Settings.UrlLookupTimeoutMilliseconds);
+		return new CancellationTokenSource(UrlLookupTimeout);
 	}
+
+	/// <summary>
+	/// The configured URL lookup timeout. Zero or less means the 2000 ms default: since the timeout also limits
+	/// the startup wait, zero would otherwise show the picker before short links are expanded.
+	/// </summary>
+	internal TimeSpan UrlLookupTimeout =>
+		TimeSpan.FromMilliseconds(
+			Settings.UrlLookupTimeoutMilliseconds > 0 ? Settings.UrlLookupTimeoutMilliseconds : 2000
+		);
 
 	private void FindBrowsers()
 	{
