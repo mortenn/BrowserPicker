@@ -649,6 +649,9 @@
 								<CheckBox Content="{x:Static res:Strings.Security_OnlyMatchingDefaults}" IsChecked="{Binding Settings.FaviconsForDefaults}" />
 							</StackPanel>
 
+							<TextBlock Margin="0,8,0,6" FontWeight="Bold" Text="{x:Static res:Strings.Security_WrappedLinks}" />
+							<CheckBox Margin="5,0,0,8" Content="{x:Static res:Strings.Security_OpenOriginalSafeLinks}" IsChecked="{Binding Settings.OpenOriginalSafeLinks}" ToolTip="{x:Static res:Strings.Security_OpenOriginalSafeLinksToolTip}" />
+
 							<TextBlock Margin="0,8,0,6" FontWeight="Bold" Text="{x:Static res:Strings.Security_ManualProbes}" />
 							<CheckBox Content="{x:Static res:Strings.Security_IncludeCertificateRecords}" IsChecked="{Binding Settings.CheckCertificateRecords}" ToolTip="{x:Static res:Strings.Security_IncludeCertificateRecordsToolTip}" />
 							<CheckBox Content="{x:Static res:Strings.Security_HideConnectionCheck}" IsChecked="{Binding Settings.HideManualConnectionCheck}" ToolTip="{x:Static res:Strings.Security_HideConnectionCheckToolTip}" />

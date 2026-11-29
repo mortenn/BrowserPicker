@@ -913,6 +913,7 @@ public sealed class FeedbackViewModel : ModelBase
 		public bool DiagnosticFileLogging { get; set; }
 		public bool DiagnosticLogFullUrls { get; set; }
 		public int DiagnosticLogRetentionDays { get; set; } = DiagnosticFileLog.MinRetentionDays;
+		public bool OpenOriginalSafeLinks { get; set; }
 		public bool UseFallbackDefault { get; set; } = true;
 		public string? DefaultBrowser { get; set; } = Firefox.Instance.Name;
 		public string BackupLog => "Copied configuration JSON to the clipboard.";

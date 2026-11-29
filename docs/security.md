@@ -27,6 +27,12 @@ These run while the picker prepares the window, before you pick a browser.
 
 The **URL shorteners** tab lists the built-in shortener hosts and lets you add your own.
 
+## Wrapped links
+
+Browser Picker unwraps Outlook and Teams Safe Links, so the picker shows the real target and your rules match it. The browser then opens the unwrapped link, which skips your organisation's click-time scanning of Safe Links.
+
+Turn on **Open original Safe Links URL** if your workplace requires that scanning. Rules still match the unwrapped link, but the browser opens the original Safe Links URL. If you edit the URL in the picker, the edited URL opens instead. It is off by default, and the security profiles don't change it.
+
 ## Manual connection check
 
 The padlock in the picker checks the website's TLS certificate before you open the link. It shows the certificate, the encryption used and whether the certificate matches the host.
