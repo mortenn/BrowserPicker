@@ -12,7 +12,7 @@ Each rule has a match type, a pattern, a browser and, optionally, a profile or c
 
 | Type | Matches | Example pattern | Matches | Doesn't match |
 | --- | --- | --- | --- | --- |
-| **Hostname** | The end of the host name | `hub.com` | `https://www.github.com/mortenn` | `https://example.com/hub.com` |
+| **Hostname** | The host name or the end of it, at a dot | `github.com` | `https://www.github.com/mortenn` | `https://example.com/github.com` |
 | **Prefix** | The start of the URL | `https://github.com/mortenn` | `https://github.com/mortenn/BrowserPicker` | `https://www.github.com/mortenn` |
 | **Regex** | A [.NET regular expression](https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expressions) run against the URL | `^https://[a-z]+\.example\.com/` | `https://dev.example.com/app` | `https://example.com/` |
 
@@ -22,7 +22,7 @@ Folder rules ignore case, match whole folder names only, and work for network sh
 
 **Default** is reserved for the fallback browser and becomes **Hostname** if you select it.
 
-A Hostname pattern matches any host name that ends with it, so `hub.com` also matches `github.com`. Start the pattern with a dot (`.example.com`) to match only subdomains, or use a Regex rule to match one exact host.
+A Hostname pattern matches the host name itself and its subdomains, ignoring case: `hub.com` matches `hub.com` and `www.hub.com`, but not `github.com`. Start the pattern with a dot (`.example.com`) to match only subdomains, or use a Regex rule to match one exact host.
 
 ## Pick the browser
 
