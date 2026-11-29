@@ -47,6 +47,7 @@ The top of the window shows the URL that will open.
 | `2` to `9` | Open the second to ninth browser |
 | `Alt` + one of the keys above | Open that browser in private mode |
 | `Esc` | Close the picker without opening the link |
+| `F1` | Open this page of the user guide, and pin the picker so it stays open with its link |
 
 You can give a browser its own key in the browser editor (**Hotkey**). See [Browsers and profiles](browsers.md#add-or-edit-a-browser).
 

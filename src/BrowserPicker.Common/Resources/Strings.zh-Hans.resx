@@ -246,6 +246,12 @@
   <data name="Config_UseFallbackBrowserToolTip" xml:space="preserve">
     <value>选中时，不匹配任何规则的链接将在下方选择的浏览器中打开。取消选中时，将根据其他设置显示选择器（或询问你）。</value>
   </data>
+  <data name="Config_UserGuide" xml:space="preserve">
+    <value>用户指南</value>
+  </data>
+  <data name="Config_UserGuideToolTip" xml:space="preserve">
+    <value>打开用户指南中与此选项卡对应的页面 (F1)</value>
+  </data>
   <data name="Config_WhenNoRuleMatches" xml:space="preserve">
     <value>没有匹配的 URL 规则时</value>
   </data>
@@ -728,5 +734,14 @@
   </data>
   <data name="Welcome_Star" xml:space="preserve">
     <value>请在 GitHub 上给它点个 ⭐，这样发布新版本时你就会收到通知。</value>
+  </data>
+  <data name="Welcome_UserGuideLink" xml:space="preserve">
+    <value>用户指南</value>
+  </data>
+  <data name="Welcome_UserGuidePrefix" xml:space="preserve">
+    <value>第一次使用 Browser Picker？</value>
+  </data>
+  <data name="Welcome_UserGuideSuffix" xml:space="preserve">
+    <value>介绍了每一项设置，在任何窗口按 F1 都可以打开它。</value>
   </data>
 </root>
