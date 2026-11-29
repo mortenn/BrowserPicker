@@ -663,6 +663,20 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		}
 	}
 
+	public bool DefaultBrowserPrivateMode
+	{
+		get => Defaults.FirstOrDefault(d => d.Type == Common.MatchType.Default)?.PrivateMode ?? false;
+		set
+		{
+			var selection = Defaults.FirstOrDefault(d => d.Type == Common.MatchType.Default);
+			if (selection == null || selection.PrivateMode == value)
+				return;
+			// The rule's PropertyChanged handler saves the file.
+			selection.PrivateMode = value;
+			OnPropertyChanged();
+		}
+	}
+
 	public void AddBrowser(BrowserModel browser)
 	{
 		browser.Id = string.IsNullOrEmpty(browser.Id) ? browser.Name : browser.Id;
@@ -818,7 +832,8 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		string pattern,
 		string? browser,
 		string? profile = null,
-		string? sourceApp = null
+		string? sourceApp = null,
+		bool privateMode = false
 	)
 	{
 		var setting = GetDefaultSetting(null, browser);
@@ -828,6 +843,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		setting.Pattern = pattern;
 		setting.Profile = profile;
 		setting.SourceApp = sourceApp;
+		setting.PrivateMode = privateMode;
 		setting.PropertyChanged += DefaultSetting_PropertyChanged;
 		Defaults.Add(setting);
 		logger.LogDefaultSettingAdded(matchType.ToString(), pattern, browser);
@@ -1034,7 +1050,10 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		Defaults.Clear();
 		if (fallbackId != null)
 		{
-			var def = new DefaultSetting(Common.MatchType.Default, string.Empty, fallbackId);
+			var def = new DefaultSetting(Common.MatchType.Default, string.Empty, fallbackId)
+			{
+				PrivateMode = fallback?.PrivateMode ?? false,
+			};
 			def.PropertyChanged += DefaultSetting_PropertyChanged;
 			Defaults.Add(def);
 		}
@@ -1044,13 +1063,10 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 				? null
 				: BrowserList.FirstOrDefault(b => b.Id == setting.Browser || b.Name == setting.Browser)?.Id
 					?? setting.Browser;
-			var newSetting = new DefaultSetting(
-				setting.Type,
-				setting.Pattern,
-				null,
-				setting.Profile,
-				setting.SourceApp
-			);
+			var newSetting = new DefaultSetting(setting.Type, setting.Pattern, null, setting.Profile, setting.SourceApp)
+			{
+				PrivateMode = setting.PrivateMode,
+			};
 			newSetting.PropertyChanged += DefaultSetting_PropertyChanged;
 			Defaults.Add(newSetting);
 			newSetting.Browser = browserId;
@@ -1058,6 +1074,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		OnPropertyChanged(nameof(Defaults));
 		OnPropertyChanged(nameof(UseFallbackDefault));
 		OnPropertyChanged(nameof(DefaultBrowser));
+		OnPropertyChanged(nameof(DefaultBrowserPrivateMode));
 	}
 
 	private void UpdateKeybindings(List<KeyBinding> keyBindings)

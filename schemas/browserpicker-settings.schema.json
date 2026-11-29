@@ -332,6 +332,9 @@
                 "string"
               ]
             },
+            "PrivateMode": {
+              "type": "boolean"
+            },
             "SourceApp": {
               "type": [
                 "null",

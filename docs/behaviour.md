@@ -41,7 +41,7 @@ Choose **Sort list manually**, **Sort list based on usage** (most-used browsers 
 
 ## When no URL rule matches
 
-Turn on **Use a fallback default browser** and choose a **Fallback browser** to open every link that no rule matches.
+Turn on **Use a fallback default browser** and choose a **Fallback browser** to open every link that no rule matches. Tick **Open in private mode** to open those links in the fallback browser's private mode, where the browser supports it.
 
 ## Windows integration
 

@@ -178,6 +178,7 @@ public sealed class ConfigurationViewModel : ModelBase
 
 		public bool UseFallbackDefault { get; set; } = true;
 		public string? DefaultBrowser { get; set; }
+		public bool DefaultBrowserPrivateMode { get; set; }
 
 		public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -198,7 +199,8 @@ public sealed class ConfigurationViewModel : ModelBase
 			string pattern,
 			string browser,
 			string? profile = null,
-			string? sourceApp = null
+			string? sourceApp = null,
+			bool privateMode = false
 		) { }
 
 		public void FindBrowsers() { }
@@ -512,6 +514,32 @@ public sealed class ConfigurationViewModel : ModelBase
 
 			OnPropertyChanged(nameof(NewDefaultProfileChoices));
 			OnPropertyChanged(nameof(HasNewDefaultProfileChoices));
+			OnPropertyChanged(nameof(NewDefaultBrowserHasPrivateMode));
+			if (!NewDefaultBrowserHasPrivateMode)
+			{
+				NewDefaultPrivateMode = false;
+			}
+		}
+	}
+
+	/// <summary>
+	/// Gets or sets whether the new default rule being added opens its browser in private mode.
+	/// </summary>
+	public bool NewDefaultPrivateMode
+	{
+		get => new_fragment_private_mode;
+		set => SetProperty(ref new_fragment_private_mode, value);
+	}
+
+	/// <summary>
+	/// True when the selected browser for the new default rule has private mode arguments, or none is selected yet.
+	/// </summary>
+	public bool NewDefaultBrowserHasPrivateMode
+	{
+		get
+		{
+			var browser = ParentViewModel.Choices.FirstOrDefault(c => c.Model.Id == new_fragment_browser);
+			return browser == null || DefaultSetting.LaunchesPrivate(true, browser.Model);
 		}
 	}
 
@@ -952,7 +980,8 @@ public sealed class ConfigurationViewModel : ModelBase
 		string pattern,
 		string browser,
 		string? profile = null,
-		string? sourceApp = null
+		string? sourceApp = null,
+		bool privateMode = false
 	)
 	{
 		// A rule needs a URL pattern, a source app, or both.
@@ -963,7 +992,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		{
 			return false;
 		}
-		Settings.AddDefault(matchType, pattern.Trim(), browser, profile, sourceApp);
+		Settings.AddDefault(matchType, pattern.Trim(), browser, profile, sourceApp, privateMode);
 		OnPropertyChanged(nameof(TestDefaultsResult));
 		return true;
 	}
@@ -979,7 +1008,8 @@ public sealed class ConfigurationViewModel : ModelBase
 				NewDefaultPattern,
 				NewDefaultBrowser,
 				NewDefaultProfile,
-				NewDefaultSourceApp
+				NewDefaultSourceApp,
+				NewDefaultPrivateMode
 			)
 		)
 		{
@@ -989,6 +1019,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		NewDefaultPattern = string.Empty;
 		NewDefaultSourceApp = string.Empty;
 		NewDefaultProfile = null;
+		NewDefaultPrivateMode = false;
 	}
 
 	private void Configuration_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -1249,6 +1280,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	private string new_fragment_source_app = string.Empty;
 	private string new_fragment_browser = string.Empty;
 	private string? new_fragment_profile;
+	private bool new_fragment_private_mode;
 	private bool auto_add_default;
 	private bool auto_add_registrable_default;
 	private bool auto_add_folder_default;
@@ -1315,7 +1347,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		get
 		{
-			var (idOrName, _) = ParentViewModel.GetMatchedBrowserKeyForUrl(
+			var (idOrName, _, privateMode) = ParentViewModel.GetMatchedBrowserKeyForUrl(
 				test_defaults_url,
 				SourceApp.Normalize(test_defaults_source_app)
 			);
@@ -1326,7 +1358,8 @@ public sealed class ConfigurationViewModel : ModelBase
 			var choice = ParentViewModel.Choices.FirstOrDefault(c =>
 				c.Model.Id == idOrName || c.Model.Name == idOrName
 			);
-			return choice?.Model.Name ?? idOrName;
+			var name = choice?.Model.Name ?? idOrName;
+			return privateMode ? string.Format(Strings.TestDefaults_PrivateMode, name) : name;
 		}
 	}
 
@@ -1337,8 +1370,17 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		get
 		{
-			return ParentViewModel.GetBrowserToLaunch(test_defaults_url, test_defaults_source_app).Browser?.Model.Name
-				?? Strings.Defaults_UserChoice;
+			var (browser, _, privateMode, _) = ParentViewModel.GetBrowserToLaunch(
+				test_defaults_url,
+				test_defaults_source_app
+			);
+			if (browser == null)
+			{
+				return Strings.Defaults_UserChoice;
+			}
+			return privateMode
+				? string.Format(Strings.TestDefaults_PrivateMode, browser.Model.Name)
+				: browser.Model.Name;
 		}
 	}
 
