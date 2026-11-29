@@ -165,6 +165,12 @@
   <data name="Config_LookupTimeout" xml:space="preserve">
     <value>Lookup timeout</value>
   </data>
+  <data name="Config_OnlyCountBrowsersOnCurrentDesktop" xml:space="preserve">
+    <value>Only count browsers with a window on this virtual desktop</value>
+  </data>
+  <data name="Config_OnlyCountBrowsersOnCurrentDesktopToolTip" xml:space="preserve">
+    <value>When checked, a browser only counts as running if one of its windows is on the virtual desktop you are using. Use this if you keep a different browser on each desktop: links that no rule picks open in the browser on the current desktop. If Windows cannot tell which desktop a window is on, this setting has no effect.</value>
+  </data>
   <data name="Config_OpenDefaultApps" xml:space="preserve">
     <value>Open Windows Default apps</value>
   </data>

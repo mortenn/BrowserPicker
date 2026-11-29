@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Version>2.0.0.3</Version>
-    <!-- Required by the [LibraryImport] source generator, which emits unsafe marshalling code. -->
+    <!-- Required by the [LibraryImport] and [GeneratedComInterface] source generators, which emit unsafe marshalling code. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>

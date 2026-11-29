@@ -182,6 +182,10 @@ This option makes it so Browser Picker will only pick matched default browsers a
 
 When unchecked, the selection window is shown if your default browser is not running (so you can choose which profile or browser to start). When checked, links always open in your default or fallback browser without showing the selection window, even when no instance is running.
 
+> [ ] Only count browsers with a window on this virtual desktop
+
+When checked, a browser only counts as running when one of its windows is on the virtual desktop you are using. If you keep a different browser on each desktop, links that no rule picks open in the browser on the current desktop. If Windows can't tell which desktop a window is on, this setting has no effect.
+
 > [ ] Update order in browser list based on usage
 
 This option will make your list of browsers automatically sorted by how often you pick them.

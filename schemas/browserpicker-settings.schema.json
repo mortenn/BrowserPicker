@@ -20,6 +20,9 @@
     "AlwaysAskWithoutDefault": {
       "type": "boolean"
     },
+    "OnlyCountBrowsersOnCurrentDesktop": {
+      "type": "boolean"
+    },
     "UrlLookupTimeoutMilliseconds": {
       "type": "integer",
       "format": "int32"

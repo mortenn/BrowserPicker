@@ -9,6 +9,7 @@ using BrowserPicker.Common;
 using BrowserPicker.Common.Framework;
 using BrowserPicker.Common.Resources;
 using BrowserPicker.UI.Views;
+using BrowserPicker.Windows.VirtualDesktop;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -390,11 +391,17 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 
 	/// <summary>
 	/// True when a process for this browser is running in the current session with a main window.
+	/// With <see cref="IApplicationSettings.OnlyCountBrowsersOnCurrentDesktop"/> set, one of its windows must also be
+	/// on the current virtual desktop.
 	/// </summary>
 	/// <remarks>
 	/// Found once per row: the picker binds to this several times per browser, and nothing refreshes it later.
 	/// </remarks>
 	public bool IsRunning => is_running.Value;
+
+	private static readonly Lazy<CurrentVirtualDesktop> CurrentDesktop = new(() =>
+		new CurrentVirtualDesktop(App.Services?.GetService<ILogger<CurrentVirtualDesktop>>())
+	);
 
 	private bool FindIsRunning()
 	{
@@ -419,13 +426,41 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 					break;
 			}
 
-			return RunningProcesses.HasMainWindow(target);
+			return parent_view_model.Configuration.Settings.OnlyCountBrowsersOnCurrentDesktop
+				? HasWindowOnCurrentDesktop(target)
+				: RunningProcesses.HasMainWindow(target);
 		}
 		catch
 		{
 			// Design time exceptions
 			return false;
 		}
+	}
+
+	/// <summary>
+	/// True when any of the browser's visible top-level windows is on the current virtual desktop.
+	/// If Windows cannot answer, this falls back to the main-window check, so a broken check never hides a running browser.
+	/// </summary>
+	private static bool HasWindowOnCurrentDesktop(string target)
+	{
+		var desktop = CurrentDesktop.Value;
+		if (!desktop.IsAvailable)
+		{
+			return RunningProcesses.HasMainWindow(target);
+		}
+
+		foreach (var window in RunningProcesses.Windows(target))
+		{
+			switch (desktop.IsOnCurrentDesktop(window))
+			{
+				case true:
+					return true;
+				case null:
+					return RunningProcesses.HasMainWindow(target);
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>
