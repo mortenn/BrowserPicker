@@ -642,6 +642,15 @@
   <data name="Security_OnlyMatchingDefaults" xml:space="preserve">
     <value>仅限匹配默认规则的 URL</value>
   </data>
+  <data name="Security_OpenOriginalSafeLinks" xml:space="preserve">
+    <value>打开原始的安全链接 URL</value>
+  </data>
+  <data name="Security_OpenOriginalSafeLinksToolTip" xml:space="preserve">
+    <value>规则仍按解包后的链接匹配，但浏览器会打开安全链接 URL，因此组织的链接扫描仍然有效。</value>
+  </data>
+  <data name="Security_WrappedLinks" xml:space="preserve">
+    <value>包装的链接</value>
+  </data>
   <data name="Security_ProbeFavicon" xml:space="preserve">
     <value>获取网站图标</value>
   </data>

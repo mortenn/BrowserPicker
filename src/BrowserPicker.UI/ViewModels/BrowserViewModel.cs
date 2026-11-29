@@ -610,7 +610,11 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 
 			var profileArgs = profile?.CommandArgs ?? string.Empty;
 			var privacyArgs = privacy ? Model.PrivacyArgs : null;
-			var rawUrl = parent_view_model.Url.GetTargetUrl(Model.ExpandFileUrls) ?? parent_view_model.Url.TargetURL!;
+			var rawUrl =
+				parent_view_model.Url.GetTargetUrl(
+					Model.ExpandFileUrls,
+					parent_view_model.Configuration.Settings.OpenOriginalSafeLinks
+				) ?? parent_view_model.Url.TargetURL!;
 			var url = profile != null ? profile.TransformUrl(rawUrl) : rawUrl;
 			var args = LaunchArguments.Build(Model.CommandArgs, profileArgs, privacyArgs, url);
 			var process = new ProcessStartInfo(Model.Command, args) { UseShellExecute = false };

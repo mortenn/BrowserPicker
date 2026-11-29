@@ -157,4 +157,10 @@ public interface IApplicationSettings : ISecuritySettings
 	/// Days to keep diagnostic log files before they are deleted automatically.
 	/// </summary>
 	int DiagnosticLogRetentionDays { get; set; }
+
+	/// <summary>
+	/// When true, a link unwrapped from Microsoft Safe Links is opened through the original Safe Links URL,
+	/// so the organisation's click-time scanning still applies. Rules still match the unwrapped URL. Off by default.
+	/// </summary>
+	bool OpenOriginalSafeLinks { get; set; }
 }

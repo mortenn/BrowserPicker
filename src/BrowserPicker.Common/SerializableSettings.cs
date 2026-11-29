@@ -56,6 +56,7 @@ public sealed class SerializableSettings : IApplicationSettings
 		DiagnosticFileLogging = applicationSettings.DiagnosticFileLogging;
 		DiagnosticLogFullUrls = applicationSettings.DiagnosticLogFullUrls;
 		DiagnosticLogRetentionDays = applicationSettings.DiagnosticLogRetentionDays;
+		OpenOriginalSafeLinks = applicationSettings.OpenOriginalSafeLinks;
 	}
 
 	/// <summary>
@@ -169,6 +170,9 @@ public sealed class SerializableSettings : IApplicationSettings
 
 	/// <inheritdoc />
 	public int DiagnosticLogRetentionDays { get; set; } = DiagnosticFileLog.MinRetentionDays;
+
+	/// <inheritdoc />
+	public bool OpenOriginalSafeLinks { get; set; }
 
 	/// <summary>
 	/// How to sort the browser list: automatic (by usage), manual, or alphabetical.

@@ -127,6 +127,9 @@
       "type": "integer",
       "format": "int32"
     },
+    "OpenOriginalSafeLinks": {
+      "type": "boolean"
+    },
     "SortBy": {
       "$ref": "#/definitions/SortOrder"
     }

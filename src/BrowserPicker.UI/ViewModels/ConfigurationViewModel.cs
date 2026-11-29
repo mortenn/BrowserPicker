@@ -162,6 +162,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		public bool DiagnosticFileLogging { get; set; }
 		public bool DiagnosticLogFullUrls { get; set; }
 		public int DiagnosticLogRetentionDays { get; set; } = DiagnosticFileLog.MinRetentionDays;
+		public bool OpenOriginalSafeLinks { get; set; }
 
 		public string[] UrlShorteners { get; set; } = [.. UrlHandler.DefaultUrlShorteners, "example.com"];
 

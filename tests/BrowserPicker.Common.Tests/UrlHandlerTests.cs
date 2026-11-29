@@ -55,6 +55,88 @@ public class UrlHandlerTests
 		handler.HostName.Should().Be("contoso-my.sharepoint.com");
 	}
 
+	[Fact]
+	public async Task OpensUnwrappedSafeLinksUrlByDefault()
+	{
+		const string target = "https://contoso.com/report?x=1&y=2";
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, OutlookSafeLink(target), NoNetworkSettings());
+
+		await handler.Start(CancellationToken.None);
+
+		handler.GetTargetUrl(false).Should().Be(target);
+	}
+
+	[Fact]
+	public async Task OpensOriginalSafeLinksUrlWhenEnabled()
+	{
+		const string target = "https://contoso.com/report?x=1&y=2";
+		var requested = OutlookSafeLink(target);
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, NoNetworkSettings());
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(target);
+		handler.HostName.Should().Be("contoso.com");
+		handler.GetTargetUrl(false, openOriginalSafeLinks: true).Should().Be(requested);
+	}
+
+	[Fact]
+	public async Task OpensOriginalTeamsSafeLinksUrlWhenEnabled()
+	{
+		const string target = "https://contoso.com/report";
+		var requested =
+			$"https://statics.teams.cdn.office.net/evergreen-assets/safelinks/2/atp-safelinks.html?url={Uri.EscapeDataString(target)}";
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, NoNetworkSettings());
+
+		await handler.Start(CancellationToken.None);
+
+		handler.GetTargetUrl(false, openOriginalSafeLinks: true).Should().Be(requested);
+	}
+
+	[Fact]
+	public async Task OpensOutermostSafeLinksUrlWhenNested()
+	{
+		const string target = "https://contoso.com/report";
+		var requested = OutlookSafeLink(OutlookSafeLink(target));
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, NoNetworkSettings());
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(target);
+		handler.GetTargetUrl(false, openOriginalSafeLinks: true).Should().Be(requested);
+	}
+
+	[Fact]
+	public async Task OpensUnwrappedUrlForOtherJumpPagesWhenEnabled()
+	{
+		const string target = "https://contoso.com/report";
+		var requested = $"https://l.facebook.com/l.php?u={Uri.EscapeDataString(target)}";
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, NoNetworkSettings());
+
+		await handler.Start(CancellationToken.None);
+
+		handler.GetTargetUrl(false, openOriginalSafeLinks: true).Should().Be(target);
+	}
+
+	[Fact]
+	public async Task OpensEditedUrlInsteadOfOriginalSafeLinksUrl()
+	{
+		const string edited = "https://contoso.com/other";
+		var handler = new UrlHandler(
+			NullLogger<UrlHandler>.Instance,
+			OutlookSafeLink("https://contoso.com/report"),
+			NoNetworkSettings()
+		);
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL = edited;
+
+		handler.GetTargetUrl(false, openOriginalSafeLinks: true).Should().Be(edited);
+	}
+
+	private static string OutlookSafeLink(string target) =>
+		$"https://eur01.safelinks.protection.outlook.com/?url={Uri.EscapeDataString(target)}&data=05%7C02&reserved=0";
+
 	private static SerializableSettings NoNetworkSettings() =>
 		new()
 		{

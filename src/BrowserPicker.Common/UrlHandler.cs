@@ -103,11 +103,17 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			HostName = uri.IsFile ? null : uri.Host;
 			while (true)
 			{
-				var jump = ResolveJumpPage(uri);
+				var (jump, isSafeLinks) = ResolveJumpPage(uri);
 				if (jump != null)
 				{
 					logger.LogJumpUrl(uri);
+					if (isSafeLinks)
+					{
+						// Keep the outermost Safe Links URL, so it can be opened instead of the unwrapped one.
+						safe_links_url ??= UnderlyingTargetURL;
+					}
 					UnderlyingTargetURL = jump;
+					resolved_target_url = jump;
 					uri = new Uri(jump);
 					HostName = uri.IsFile ? null : uri.Host;
 					continue;
@@ -119,6 +125,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 					logger.LogShortenedUrl(shortened);
 					IsShortenedURL = true;
 					UnderlyingTargetURL = shortened;
+					resolved_target_url = shortened;
 					uri = new Uri(shortened);
 					HostName = uri.IsFile ? null : uri.Host;
 					continue;
@@ -428,14 +435,14 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		return trimmed;
 	}
 
-	private static string? ResolveJumpPage(Uri uri)
+	private static (string? url, bool isSafeLinks) ResolveJumpPage(Uri uri)
 	{
 		return (
 			from jumpPage in JumpPages
 			where uri.Host.EndsWith(jumpPage.url) || uri.AbsoluteUri.StartsWith(jumpPage.url)
 			let queryStringValues = HttpUtility.ParseQueryString(uri.Query)
-			select queryStringValues[jumpPage.parameter]
-		).FirstOrDefault(underlyingUrl => underlyingUrl != null);
+			select (url: queryStringValues[jumpPage.parameter], jumpPage.isSafeLinks)
+		).FirstOrDefault(jump => jump.url != null);
 	}
 
 	private static bool ShouldProbeFavicon(
@@ -478,12 +485,20 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 	/// Returns the URL to pass to the browser. For file URLs, may expand to a local path when <paramref name="expandFileUrls"/> is true.
 	/// </summary>
 	/// <param name="expandFileUrls">When true, file:// URLs are returned as local paths.</param>
+	/// <param name="openOriginalSafeLinks">
+	/// When true and the link was unwrapped from Microsoft Safe Links, returns the Safe Links URL instead,
+	/// unless the URL has been edited since.
+	/// </param>
 	/// <returns>The URL or path to open, or null if none.</returns>
-	public string? GetTargetUrl(bool expandFileUrls)
+	public string? GetTargetUrl(bool expandFileUrls, bool openOriginalSafeLinks = false)
 	{
 		if (uri == null)
 		{
 			return null;
+		}
+		if (openOriginalSafeLinks && safe_links_url != null && UnderlyingTargetURL == resolved_target_url)
+		{
+			return safe_links_url;
 		}
 		if (uri.IsFile && expandFileUrls)
 		{
@@ -622,16 +637,18 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		"shorturl.at",
 	];
 
-	private static readonly List<(string url, string parameter)> JumpPages =
+	private static readonly List<(string url, string parameter, bool isSafeLinks)> JumpPages =
 	[
-		("safelinks.protection.outlook.com", "url"),
-		("https://statics.teams.cdn.office.net/evergreen-assets/safelinks/", "url"),
-		("https://staticsint.teams.cdn.office.net/evergreen-assets/safelinks/", "url"),
-		("https://l.facebook.com/l.php", "u"),
+		("safelinks.protection.outlook.com", "url", true),
+		("https://statics.teams.cdn.office.net/evergreen-assets/safelinks/", "url", true),
+		("https://staticsint.teams.cdn.office.net/evergreen-assets/safelinks/", "url", true),
+		("https://l.facebook.com/l.php", "u", false),
 	];
 
 	private Uri? uri;
 	private string? underlying_target_url;
+	private string? resolved_target_url;
+	private string? safe_links_url;
 	private bool is_shortened_url;
 	private string? host_name;
 	private byte[]? fav_icon;

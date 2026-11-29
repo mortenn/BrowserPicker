@@ -189,6 +189,8 @@ public sealed class AppSettings : IApplicationSettings
 
 	public int DiagnosticLogRetentionDays { get; set; } = DiagnosticFileLog.MinRetentionDays;
 
+	public bool OpenOriginalSafeLinks { get; set; }
+
 	private List<DefaultSetting> GetDefaults()
 	{
 		if (Reg == null)

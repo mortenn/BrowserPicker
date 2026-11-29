@@ -19,7 +19,7 @@ Browser Picker checks these in order and stops at the first one that applies:
 
 The top of the window shows the URL that will open.
 
-- **Wrapped links** from Outlook Safe Links, Teams Safe Links and Facebook are unwrapped on your computer, without a network request, so you see the real target.
+- **Wrapped links** from Outlook Safe Links, Teams Safe Links and Facebook are unwrapped on your computer, without a network request, so you see the real target. To open the original Safe Links URL instead, see [Wrapped links](security.md#wrapped-links).
 - **Short links** from known URL shorteners can be expanded to show where they lead. This sends a request to the shortener. See [Security and network lookups](security.md) to change or turn this off.
 - The **clipboard** button copies the URL without opening it.
 - The **pencil** button lets you edit the URL before you open it.

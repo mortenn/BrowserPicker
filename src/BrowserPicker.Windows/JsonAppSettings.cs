@@ -62,6 +62,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	private bool diagnostic_file_logging;
 	private bool diagnostic_log_full_urls;
 	private int diagnostic_log_retention_days = DiagnosticFileLog.MinRetentionDays;
+	private bool open_original_safe_links;
 
 	private static readonly JsonSerializerOptions JsonOptions = new()
 	{
@@ -554,6 +555,16 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		}
 	}
 
+	public bool OpenOriginalSafeLinks
+	{
+		get => open_original_safe_links;
+		set
+		{
+			if (SetProperty(ref open_original_safe_links, value))
+				SaveToFile();
+		}
+	}
+
 	public List<BrowserModel> BrowserList { get; }
 
 	public List<DefaultSetting> Defaults { get; }
@@ -867,6 +878,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		diagnostic_file_logging = s.DiagnosticFileLogging;
 		diagnostic_log_full_urls = s.DiagnosticLogFullUrls;
 		diagnostic_log_retention_days = DiagnosticFileLog.ClampRetentionDays(s.DiagnosticLogRetentionDays);
+		open_original_safe_links = s.OpenOriginalSafeLinks;
 		OnPropertyChanged(nameof(SortBy));
 		OnPropertyChanged(nameof(UseAutomaticOrdering));
 		OnPropertyChanged(nameof(UseManualOrdering));
@@ -892,6 +904,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		OnPropertyChanged(nameof(DiagnosticFileLogging));
 		OnPropertyChanged(nameof(DiagnosticLogFullUrls));
 		OnPropertyChanged(nameof(DiagnosticLogRetentionDays));
+		OnPropertyChanged(nameof(OpenOriginalSafeLinks));
 	}
 
 	private void UpdateBrowsers(List<BrowserModel> browserList)

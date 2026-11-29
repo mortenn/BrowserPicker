@@ -204,6 +204,10 @@ When enabled, Browser Picker may request the URL to discover whether it redirect
 
 When enabled, Browser Picker may request the resolved page to discover a favicon for the URL bar in the picker. By default this only happens when the URL matches one of your configured Defaults rules.
 
+> [ ] Open original Safe Links URL
+
+Browser Picker unwraps Outlook and Teams Safe Links so your rules see the real target. When this option is enabled, rules still match the unwrapped URL, but the browser opens the original Safe Links URL, so your organisation's click-time link scanning still applies. It is off by default.
+
 > Disable all
 
 Use this button to turn off both automatic probe types at once.

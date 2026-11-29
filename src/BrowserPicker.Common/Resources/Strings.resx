@@ -642,6 +642,15 @@
   <data name="Security_OnlyMatchingDefaults" xml:space="preserve">
     <value>Only for URLs matching defaults</value>
   </data>
+  <data name="Security_OpenOriginalSafeLinks" xml:space="preserve">
+    <value>Open original Safe Links URL</value>
+  </data>
+  <data name="Security_OpenOriginalSafeLinksToolTip" xml:space="preserve">
+    <value>Rules still match the unwrapped link, but the browser opens the Safe Links URL, so your organisation's link scanning still applies.</value>
+  </data>
+  <data name="Security_WrappedLinks" xml:space="preserve">
+    <value>Wrapped links</value>
+  </data>
   <data name="Security_ProbeFavicon" xml:space="preserve">
     <value>Probe favicon</value>
   </data>
