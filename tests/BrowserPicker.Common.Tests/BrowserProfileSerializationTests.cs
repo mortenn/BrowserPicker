@@ -135,11 +135,28 @@ public class BrowserProfileSerializationTests
 	[Fact]
 	public void FailedSettingsLoadDoesNotWriteEmptyDefaultsBackToDisk()
 	{
-		var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-		var browserPickerDir = Path.Combine(localAppData, "BrowserPicker");
-		Directory.CreateDirectory(browserPickerDir);
-		var settingsPath = Path.Combine(browserPickerDir, "settings.json");
+		// Work on a temporary file: the real settings file in %LocalAppData% must not be touched by tests.
+		var directory = Path.Combine(Path.GetTempPath(), "BrowserPickerTests", Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(directory);
+		try
+		{
+			AssertFailedLoadKeepsFile(Path.Combine(directory, "settings.json"));
+		}
+		finally
+		{
+			try
+			{
+				Directory.Delete(directory, recursive: true);
+			}
+			catch (IOException)
+			{
+				// best effort
+			}
+		}
+	}
 
+	private static void AssertFailedLoadKeepsFile(string settingsPath)
+	{
 		var originalJson = """
 			{
 			  "$schema": "https://raw.githubusercontent.com/mortenn/BrowserPicker/main/schemas/browserpicker-settings.schema.json",
@@ -164,7 +181,7 @@ public class BrowserProfileSerializationTests
 
 		using var lockedFile = new FileStream(settingsPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
 		var logger = new Microsoft.Extensions.Logging.Abstractions.NullLogger<JsonAppSettings>();
-		var settings = new JsonAppSettings(logger);
+		var settings = new JsonAppSettings(logger, settingsPath, migrateFrom: null);
 
 		lockedFile.Dispose();
 		settings.AlwaysPrompt = true;

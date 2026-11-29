@@ -966,6 +966,9 @@
   <data name="Security_UrlhausKeySaved" xml:space="preserve">
     <value>Auth-Key 已保存在 Windows 凭据管理器中。</value>
   </data>
+  <data name="SettingsFile_LoadError" xml:space="preserve">
+    <value>Browser Picker 无法加载设置文件。在修复该文件之前，你在这里所做的更改不会被保存。你保存该文件后，Browser Picker 会立即重新加载它。</value>
+  </data>
   <data name="Shorteners_Additional" xml:space="preserve">
     <value>其他短链接服务</value>
   </data>
