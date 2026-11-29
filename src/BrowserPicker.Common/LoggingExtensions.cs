@@ -182,6 +182,13 @@ public static partial class LoggingExtensions
 	public static partial void LogAutomationSingleRunningBrowser(this ILogger logger, string? browserName);
 
 	[LoggerMessage(
+		EventId = 1034,
+		Level = LogLevel.Information,
+		Message = "Rules tie for the longest match and point to different browsers or profiles; showing the picker"
+	)]
+	public static partial void LogAutomationRuleTie(this ILogger logger);
+
+	[LoggerMessage(
 		EventId = 1040,
 		Level = LogLevel.Information,
 		Message = "Opening the link in {BrowserName} without showing the picker: {Reason}"

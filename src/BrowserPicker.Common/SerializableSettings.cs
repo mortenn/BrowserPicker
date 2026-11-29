@@ -24,6 +24,7 @@ public sealed class SerializableSettings : IApplicationSettings
 		AlwaysUseDefaults = applicationSettings.AlwaysUseDefaults;
 		AlwaysAskWithoutDefault = applicationSettings.AlwaysAskWithoutDefault;
 		ForcePickerKeys = applicationSettings.ForcePickerKeys;
+		AskOnRuleTie = applicationSettings.AskOnRuleTie;
 		OnlyCountBrowsersOnCurrentDesktop = applicationSettings.OnlyCountBrowsersOnCurrentDesktop;
 		UrlLookupTimeoutMilliseconds = applicationSettings.UrlLookupTimeoutMilliseconds;
 		SortBy = applicationSettings.SortBy;
@@ -85,6 +86,7 @@ public sealed class SerializableSettings : IApplicationSettings
 
 	/// <inheritdoc />
 	public ForcePickerKeys ForcePickerKeys { get; set; }
+	public bool AskOnRuleTie { get; set; }
 
 	/// <inheritdoc />
 	public bool AlwaysAskWithoutDefault { get; set; }
