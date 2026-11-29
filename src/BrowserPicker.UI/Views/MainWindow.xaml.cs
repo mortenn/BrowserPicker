@@ -160,6 +160,16 @@ public partial class MainWindow
 				return;
 			}
 
+			if (e.Key == Key.F1)
+			{
+				// Pin the picker first, so it stays open with its link when the guide's browser takes focus.
+				e.Handled = true;
+				if (!ViewModel.Pinned)
+					ViewModel.PinWindow.Execute(null);
+				UserGuide.Open("picker.html");
+				return;
+			}
+
 			if (ViewModel.Url.TargetURL == null)
 				return;
 

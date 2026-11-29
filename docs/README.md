@@ -25,5 +25,6 @@ Browser Picker follows the Windows display language. English and Simplified Chin
 
 ## Where to get help
 
+- Press `F1` in the picker or the settings window to open this guide. In the settings window it opens the page for the tab you're on, and there's also a **User guide** link at the bottom.
 - [Troubleshooting](troubleshooting.md) covers the most common problems.
 - The **Feedback** tab in the settings window copies a report you can attach to a [GitHub issue](https://github.com/mortenn/BrowserPicker/issues).

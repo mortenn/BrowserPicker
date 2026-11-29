@@ -246,6 +246,12 @@
   <data name="Config_UseFallbackBrowserToolTip" xml:space="preserve">
     <value>When checked, links that match no rule open in the browser you select below. When unchecked, the picker is shown (or you are asked) depending on other settings.</value>
   </data>
+  <data name="Config_UserGuide" xml:space="preserve">
+    <value>User guide</value>
+  </data>
+  <data name="Config_UserGuideToolTip" xml:space="preserve">
+    <value>Open the user guide at the page for this tab (F1)</value>
+  </data>
   <data name="Config_WhenNoRuleMatches" xml:space="preserve">
     <value>When no URL rule matches</value>
   </data>
@@ -740,5 +746,14 @@ please visit</value>
   </data>
   <data name="Welcome_Star" xml:space="preserve">
     <value>Please give it a ⭐ on GitHub, so you will get notified when a new release is made.</value>
+  </data>
+  <data name="Welcome_UserGuideLink" xml:space="preserve">
+    <value>user guide</value>
+  </data>
+  <data name="Welcome_UserGuidePrefix" xml:space="preserve">
+    <value>New to Browser Picker? The</value>
+  </data>
+  <data name="Welcome_UserGuideSuffix" xml:space="preserve">
+    <value>explains every setting, and F1 opens it from any window.</value>
   </data>
 </root>

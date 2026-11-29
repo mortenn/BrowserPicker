@@ -21,6 +21,9 @@
 	d:Height="400"
 	d:Width="600"
 	mc:Ignorable="d">
+	<UserControl.InputBindings>
+		<KeyBinding Key="F1" Command="{x:Static common:UserGuide.OpenCommand}" CommandParameter="{Binding SelectedItem.Tag, Source={x:Reference Tabs}}" />
+	</UserControl.InputBindings>
 	<UserControl.Resources>
 		<ResourceDictionary>
 			<!--  Tabs: visible header with border/background, compact, selected tab joins content area.  -->
@@ -205,7 +208,7 @@
 			SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
 			SelectionChanged="TabControl_SelectionChanged">
 
-			<TabItem Header="{x:Static res:Strings.Config_TabWelcome}">
+			<TabItem Header="{x:Static res:Strings.Config_TabWelcome}" Tag="">
 				<TabItem.Style>
 					<Style BasedOn="{StaticResource {x:Type TabItem}}" TargetType="TabItem">
 						<Setter Property="Visibility" Value="Collapsed" />
@@ -228,6 +231,13 @@
 							<LineBreak />
 							<LineBreak />
 							<Run Text="{x:Static res:Strings.Welcome_Star}" />
+							<LineBreak />
+							<LineBreak />
+							<Run Text="{x:Static res:Strings.Welcome_UserGuidePrefix}" />
+							<Hyperlink Command="{x:Static common:UserGuide.OpenCommand}">
+								<Run Text="{x:Static res:Strings.Welcome_UserGuideLink}" />
+							</Hyperlink>
+							<Run Text="{x:Static res:Strings.Welcome_UserGuideSuffix}" />
 							<LineBreak />
 							<LineBreak />
 							<Run Text="{x:Static res:Strings.Welcome_IssuesPrefix}" />
@@ -258,7 +268,7 @@
 				</ScrollViewer>
 			</TabItem>
 
-			<TabItem Header="{x:Static res:Strings.Config_TabBrowsers}">
+			<TabItem Header="{x:Static res:Strings.Config_TabBrowsers}" Tag="browsers.html">
 				<ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
 					<Grid>
 						<ItemsControl d:ItemsSource="{Binding ParentViewModel.Choices}" ItemsSource="{Binding ParentViewModel.Choices}">
@@ -418,7 +428,7 @@
 				</ScrollViewer>
 			</TabItem>
 
-			<TabItem Header="{x:Static res:Strings.Config_TabBehaviour}">
+			<TabItem Header="{x:Static res:Strings.Config_TabBehaviour}" Tag="behaviour.html">
 				<ScrollViewer Padding="4" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
 					<Grid>
 						<Grid.Resources>
@@ -576,7 +586,7 @@
 				</ScrollViewer>
 			</TabItem>
 
-			<TabItem Header="{x:Static res:Strings.Config_TabSecurity}">
+			<TabItem Header="{x:Static res:Strings.Config_TabSecurity}" Tag="security.html">
 				<ScrollViewer Padding="4" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
 					<Grid>
 						<Grid.Resources>
@@ -661,7 +671,7 @@
 				</ScrollViewer>
 			</TabItem>
 
-			<TabItem Header="{x:Static res:Strings.Config_TabDefaults}">
+			<TabItem Header="{x:Static res:Strings.Config_TabDefaults}" Tag="rules.html">
 				<Grid>
 					<Grid.RowDefinitions>
 						<RowDefinition Height="Auto" />
@@ -877,7 +887,7 @@
 				</Grid>
 			</TabItem>
 
-			<TabItem Header="{x:Static res:Strings.Config_TabTestDefaults}">
+			<TabItem Header="{x:Static res:Strings.Config_TabTestDefaults}" Tag="rules.html#test-your-rules">
 				<ScrollViewer Padding="4" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
 					<Grid>
 						<Grid.RowDefinitions>
@@ -940,7 +950,7 @@
 				</ScrollViewer>
 			</TabItem>
 
-			<TabItem Header="{x:Static res:Strings.Config_TabBackup}">
+			<TabItem Header="{x:Static res:Strings.Config_TabBackup}" Tag="settings-and-logs.html#back-up-and-restore">
 				<ScrollViewer Padding="4" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
 					<Grid Margin="10" VerticalAlignment="Top">
 						<Grid.RowDefinitions>
@@ -982,7 +992,7 @@
 				</ScrollViewer>
 			</TabItem>
 
-			<TabItem x:Name="FeedbackTab" Header="{x:Static res:Strings.Common_Feedback}">
+			<TabItem x:Name="FeedbackTab" Header="{x:Static res:Strings.Common_Feedback}" Tag="troubleshooting.html#report-a-problem">
 				<Grid x:Name="FeedbackContentRoot" d:DataContext="{d:DesignInstance viewModels:FeedbackViewModel, d:IsDesignTimeCreatable=True}">
 					<Grid.RowDefinitions>
 						<RowDefinition Height="Auto" />
@@ -1297,7 +1307,7 @@
 				</Grid>
 			</TabItem>
 
-			<TabItem Header="{x:Static res:Strings.Config_TabShorteners}">
+			<TabItem Header="{x:Static res:Strings.Config_TabShorteners}" Tag="security.html#automatic-probes">
 				<Grid Margin="4">
 					<Grid.RowDefinitions>
 						<RowDefinition Height="Auto" />
@@ -1395,6 +1405,12 @@
 			</StackPanel>
 
 			<StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal">
+				<TextBlock Padding="4" ToolTip="{x:Static res:Strings.Config_UserGuideToolTip}">
+					<Hyperlink Command="{x:Static common:UserGuide.OpenCommand}" CommandParameter="{Binding SelectedItem.Tag, ElementName=Tabs}">
+						<TextBlock Text="{x:Static res:Strings.Config_UserGuide}" />
+					</Hyperlink>
+				</TextBlock>
+
 				<TextBlock Padding="4">
 					<TextBlock.Style>
 						<Style TargetType="TextBlock">
