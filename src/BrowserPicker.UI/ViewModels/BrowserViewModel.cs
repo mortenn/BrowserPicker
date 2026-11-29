@@ -426,18 +426,41 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 					break;
 			}
 
-			return CurrentDesktopFilter.IsRunning(
-				parent_view_model.Configuration.Settings.OnlyCountBrowsersOnCurrentDesktop,
-				() => RunningProcesses.HasMainWindow(target),
-				() => RunningProcesses.Windows(target),
-				CurrentDesktop.Value
-			);
+			return parent_view_model.Configuration.Settings.OnlyCountBrowsersOnCurrentDesktop
+				? HasWindowOnCurrentDesktop(target)
+				: RunningProcesses.HasMainWindow(target);
 		}
 		catch
 		{
 			// Design time exceptions
 			return false;
 		}
+	}
+
+	/// <summary>
+	/// True when any of the browser's visible top-level windows is on the current virtual desktop.
+	/// If Windows cannot answer, this falls back to the main-window check, so a broken check never hides a running browser.
+	/// </summary>
+	private static bool HasWindowOnCurrentDesktop(string target)
+	{
+		var desktop = CurrentDesktop.Value;
+		if (!desktop.IsAvailable)
+		{
+			return RunningProcesses.HasMainWindow(target);
+		}
+
+		foreach (var window in RunningProcesses.Windows(target))
+		{
+			switch (desktop.IsOnCurrentDesktop(window))
+			{
+				case true:
+					return true;
+				case null:
+					return RunningProcesses.HasMainWindow(target);
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>

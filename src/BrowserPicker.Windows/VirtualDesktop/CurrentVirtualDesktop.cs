@@ -15,7 +15,7 @@ namespace BrowserPicker.Windows.VirtualDesktop;
 /// If the COM object cannot be created or a call fails, the check reports itself unavailable for the rest
 /// of the process and logs the reason once, so callers fall back to ignoring virtual desktops.
 /// </remarks>
-public sealed partial class CurrentVirtualDesktop(ILogger? logger = null) : ICurrentDesktopCheck
+public sealed partial class CurrentVirtualDesktop(ILogger? logger = null)
 {
 	private static readonly Guid CLSID_VirtualDesktopManager = new("aa509086-5ca9-4c25-8f95-589d3c07b48a");
 	private static readonly Guid IID_IVirtualDesktopManager = new("a5cd92ff-29be-454c-8d04-d82879fb3f1b");
@@ -29,10 +29,15 @@ public sealed partial class CurrentVirtualDesktop(ILogger? logger = null) : ICur
 
 	private int failed;
 
-	/// <inheritdoc />
+	/// <summary>
+	/// False when Windows cannot answer at all (no virtual desktop support, or the check failed before).
+	/// </summary>
 	public bool IsAvailable => Manager() != null;
 
-	/// <inheritdoc />
+	/// <summary>
+	/// True when <paramref name="window"/> is on the current virtual desktop, false when it is on another one,
+	/// and null when Windows could not answer for this window.
+	/// </summary>
 	public bool? IsOnCurrentDesktop(nint window)
 	{
 		var desktop = Manager();
