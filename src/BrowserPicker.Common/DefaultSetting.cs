@@ -178,7 +178,7 @@ public sealed class DefaultSetting(
 		return Type switch
 		{
 			MatchType.Default => 1,
-			MatchType.Hostname when pattern is not null && !url.IsFile => url.Host.EndsWith(pattern)
+			MatchType.Hostname when pattern is not null && !url.IsFile => HostnameMatches(url.Host, pattern)
 				? pattern.Length
 				: 0,
 			MatchType.Prefix when pattern is not null => url.OriginalString.StartsWith(pattern) ? pattern.Length : 0,
@@ -187,6 +187,19 @@ public sealed class DefaultSetting(
 			MatchType.Folder when pattern is not null => FileFolder.MatchLength(url, pattern),
 			_ => 0,
 		};
+	}
+
+	/// <summary>
+	/// True when <paramref name="pattern"/> is the whole host or a dot-separated end of it, ignoring case.
+	/// A pattern starting with a dot matches only subdomains.
+	/// </summary>
+	private static bool HostnameMatches(string host, string pattern)
+	{
+		if (!host.EndsWith(pattern, StringComparison.OrdinalIgnoreCase))
+		{
+			return false;
+		}
+		return host.Length == pattern.Length || pattern[0] == '.' || host[^(pattern.Length + 1)] == '.';
 	}
 
 	/// <inheritdoc />

@@ -220,7 +220,7 @@ The option will eventually get hidden in the interface, but for now it becomes H
 ![Illustration of a dropdown showing the four match types Hostname, Prefix, Regex and Default](docs/config_defaults_match_type.png)
 
 ###### Hostname match
-The pattern will match the end of the hostname part of the URL, ie. `hub.com` would match `https://www.github.com/mortenn/BrowserPicker`, but not `https://example.com/cgi-bin/hub.com`
+The pattern will match the hostname part of the URL, or its end at a dot, ignoring case, ie. `github.com` would match `https://github.com/mortenn/BrowserPicker` and `https://www.github.com/mortenn/BrowserPicker`, but not `https://example.com/cgi-bin/github.com`. `hub.com` would not match `https://github.com`. Start the pattern with a dot, ie. `.github.com`, to match only subdomains.
 
 ###### Prefix match
 The pattern will match the beginning of the URL, ie. `https://github.com/mortenn` would match `https://github.com/mortenn/BrowserPicker` but not `https://www.github.com/mortenn/BrowserPicker`
