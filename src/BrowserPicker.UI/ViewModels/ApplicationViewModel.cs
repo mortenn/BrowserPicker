@@ -259,7 +259,10 @@ public sealed class ApplicationViewModel : ModelBase
 		return (active[0], null, AutomaticLaunchReason.OnlyRunningBrowser);
 	}
 
-	private static string Describe(AutomaticLaunchReason reason) =>
+	/// <summary>
+	/// Why a browser was chosen, as a sentence ending, for the log and the command line.
+	/// </summary>
+	internal static string Describe(AutomaticLaunchReason reason) =>
 		reason switch
 		{
 			AutomaticLaunchReason.Rule => "a rule on the Defaults tab matches this URL.",

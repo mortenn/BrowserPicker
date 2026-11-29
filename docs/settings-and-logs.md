@@ -75,3 +75,20 @@ If you use a `.zip` package instead of an installer, register the event source o
 ```powershell
 New-EventLog -LogName Application -Source BrowserPicker
 ```
+
+## Command line
+
+Browser Picker also answers a few commands, which print their result and exit without opening a window. They are handy for scripts and for bug reports.
+
+| Command | What it does |
+| --- | --- |
+| `BrowserPicker list` | Lists the browsers and their profiles, with each one's id, and marks which are disabled, running or the fallback browser. |
+| `BrowserPicker test <url>` | Shows which rule matches the link and what Browser Picker would do with it, without opening anything. Add `--source <app>` to test a [source-app rule](rules.md#source-app), for example `test https://example.com --source ms-teams`. |
+| `BrowserPicker default` | Shows the fallback browser. |
+| `BrowserPicker default <browser>` | Sets the fallback browser, by name or by the id `list` shows. Put a name with spaces in quotes: `default "Mozilla Firefox"`. |
+| `BrowserPicker default off` | Turns the fallback browser off. |
+| `BrowserPicker --help` | Prints the commands. `BrowserPicker test --help` and the others print the options of one command. |
+
+`test` uses the link as you type it: it doesn't unwrap Safe Links or follow short links, the same as **Test defaults** on the settings window.
+
+Browser Picker is a windowed app, so a command prompt may print its next prompt before the output appears. To get the output in order, send it to a file or another command, for example `BrowserPicker list > browsers.txt` or `BrowserPicker list | more`. The command returns exit code 0 on success and 1 when it fails, for example when a browser isn't found or the command is used the wrong way.
