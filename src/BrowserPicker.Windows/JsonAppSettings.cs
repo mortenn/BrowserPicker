@@ -33,6 +33,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	private bool always_prompt;
 	private bool always_use_defaults = true;
 	private bool always_ask_without_default;
+	private bool only_count_browsers_on_current_desktop;
 	private int url_lookup_timeout_milliseconds = 2000;
 	private SerializableSettings.SortOrder sort_by = SerializableSettings.SortOrder.Automatic;
 	private bool disable_transparency;
@@ -256,6 +257,15 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 				SaveToFile();
 			if (value && use_fallback_default)
 				UseFallbackDefault = false;
+		}
+	}
+	public bool OnlyCountBrowsersOnCurrentDesktop
+	{
+		get => only_count_browsers_on_current_desktop;
+		set
+		{
+			if (SetProperty(ref only_count_browsers_on_current_desktop, value))
+				SaveToFile();
 		}
 	}
 	public int UrlLookupTimeoutMilliseconds
@@ -851,6 +861,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		always_prompt = s.AlwaysPrompt;
 		always_use_defaults = s.AlwaysUseDefaults;
 		always_ask_without_default = s.AlwaysAskWithoutDefault;
+		only_count_browsers_on_current_desktop = s.OnlyCountBrowsersOnCurrentDesktop;
 		url_lookup_timeout_milliseconds = s.UrlLookupTimeoutMilliseconds;
 		sort_by = NormalizeSortOrder(s.SortBy);
 		disable_transparency = s.DisableTransparency;
@@ -891,6 +902,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		OnPropertyChanged(nameof(UseManualOrdering));
 		OnPropertyChanged(nameof(UseAlphabeticalOrdering));
 		OnPropertyChanged(nameof(AlwaysPrompt));
+		OnPropertyChanged(nameof(OnlyCountBrowsersOnCurrentDesktop));
 		OnPropertyChanged(nameof(DisableNetworkAccess));
 		OnPropertyChanged(nameof(UrlLookupTimeoutMilliseconds));
 		OnPropertyChanged(nameof(ProbeRedirects));

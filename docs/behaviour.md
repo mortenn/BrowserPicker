@@ -32,6 +32,7 @@ Choose **Sort list manually**, **Sort list based on usage** (most-used browsers 
 - **Auto close on focus lost**: close the picker without opening the link when you switch to another window.
 - **Always ask when no default is matching URL**: only open links automatically when a [rule](rules.md) matches. Otherwise always show the picker, even if only one browser is running.
 - **Use defaults even when browser is not running**: open the rule's (or fallback) browser even when it isn't running. When this is off, the picker appears instead, so you can choose a browser or profile to start.
+- **Only count browsers with a window on this virtual desktop**: a browser only counts as running when one of its windows is on the virtual desktop you are using. If you keep a different browser on each desktop (for example one for personal use and one for work), links that no rule picks open in the browser on the current desktop, and a rule's browser only opens without asking when it has a window there. Browsers on other desktops are shown as not running in the picker. Off by default. If Windows can't tell which desktop a window is on, Browser Picker ignores this setting.
 
 ## Lookup timeout
 

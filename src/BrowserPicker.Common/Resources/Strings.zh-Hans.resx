@@ -165,6 +165,12 @@
   <data name="Config_LookupTimeout" xml:space="preserve">
     <value>查询超时</value>
   </data>
+  <data name="Config_OnlyCountBrowsersOnCurrentDesktop" xml:space="preserve">
+    <value>仅计算在当前虚拟桌面上有窗口的浏览器</value>
+  </data>
+  <data name="Config_OnlyCountBrowsersOnCurrentDesktopToolTip" xml:space="preserve">
+    <value>选中后，只有在你正在使用的虚拟桌面上有窗口的浏览器才算作正在运行。如果你在每个桌面上使用不同的浏览器，没有规则选中的链接会在当前桌面上的浏览器中打开。如果 Windows 无法判断窗口位于哪个桌面，此设置不起作用。</value>
+  </data>
   <data name="Config_OpenDefaultApps" xml:space="preserve">
     <value>打开 Windows 默认应用</value>
   </data>

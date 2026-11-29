@@ -11,7 +11,7 @@ Browser Picker checks these in order and stops at the first one that applies:
 
 1. If **Always ask** is on, the picker window opens.
 2. If a [rule](rules.md) matches the URL, the rule's browser opens it. By default this only happens when that browser is already running. Turn on **Use defaults even when browser is not running** in [Behaviour](behaviour.md) to open it anyway.
-3. If exactly one browser is running, the link opens in that browser.
+3. If exactly one browser is running, the link opens in that browser. With **Only count browsers with a window on this virtual desktop** in [Behaviour](behaviour.md), only browsers with a window on the current virtual desktop count.
 4. If you set a fallback browser in [Behaviour](behaviour.md), it opens the link (with the same "running" condition as rules).
 5. Otherwise, the picker window opens.
 

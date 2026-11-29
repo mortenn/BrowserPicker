@@ -23,6 +23,7 @@ public sealed class SerializableSettings : IApplicationSettings
 		AlwaysPrompt = applicationSettings.AlwaysPrompt;
 		AlwaysUseDefaults = applicationSettings.AlwaysUseDefaults;
 		AlwaysAskWithoutDefault = applicationSettings.AlwaysAskWithoutDefault;
+		OnlyCountBrowsersOnCurrentDesktop = applicationSettings.OnlyCountBrowsersOnCurrentDesktop;
 		UrlLookupTimeoutMilliseconds = applicationSettings.UrlLookupTimeoutMilliseconds;
 		SortBy = applicationSettings.SortBy;
 		DisableTransparency = applicationSettings.DisableTransparency;
@@ -81,6 +82,9 @@ public sealed class SerializableSettings : IApplicationSettings
 
 	/// <inheritdoc />
 	public bool AlwaysAskWithoutDefault { get; set; }
+
+	/// <inheritdoc />
+	public bool OnlyCountBrowsersOnCurrentDesktop { get; set; }
 
 	/// <inheritdoc />
 	public int UrlLookupTimeoutMilliseconds { get; set; }

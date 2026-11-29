@@ -188,6 +188,13 @@ public static partial class LoggingExtensions
 	)]
 	public static partial void LogOpeningWithoutPicker(this ILogger logger, string browserName, string reason);
 
+	[LoggerMessage(
+		EventId = 1050,
+		Level = LogLevel.Warning,
+		Message = "Could not check which virtual desktop browser windows are on; browsers on every desktop count as running"
+	)]
+	public static partial void LogVirtualDesktopCheckUnavailable(this ILogger logger, Exception? exception);
+
 	[LoggerMessage(EventId = 1029, Level = LogLevel.Debug, Message = "Target URL is not a valid absolute Uri: {Url}")]
 	public static partial void LogAutomationInvalidUrl(this ILogger logger, string? url);
 

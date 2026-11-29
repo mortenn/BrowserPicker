@@ -63,6 +63,9 @@ public sealed class AppSettings : IApplicationSettings
 	public bool AlwaysAskWithoutDefault { get; set; }
 
 	/// <inheritdoc />
+	public bool OnlyCountBrowsersOnCurrentDesktop { get; set; }
+
+	/// <inheritdoc />
 	public int UrlLookupTimeoutMilliseconds { get; set; } = 2000;
 
 	/// <inheritdoc />

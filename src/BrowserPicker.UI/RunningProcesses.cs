@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using BrowserPicker.Windows.VirtualDesktop;
 
 namespace BrowserPicker.UI;
 
@@ -20,6 +22,7 @@ internal static class RunningProcesses
 	private static readonly int CurrentSession = Process.GetCurrentProcess().SessionId;
 	private static Process[] snapshot = [];
 	private static long taken_at;
+	private static Dictionary<int, List<nint>>? windows;
 
 	/// <summary>
 	/// True when a process named <paramref name="processName"/> runs in the current session.
@@ -38,6 +41,35 @@ internal static class RunningProcesses
 				)
 			);
 
+	/// <summary>
+	/// Visible, owner-less top-level windows of every <paramref name="executablePath"/> process in the current session.
+	/// </summary>
+	/// <remarks>
+	/// The windows are listed once per process snapshot, and only when something asks for them.
+	/// </remarks>
+	public static IEnumerable<nint> Windows(string executablePath)
+	{
+		var instances = Instances(executablePath);
+		if (instances.Length == 0)
+		{
+			return [];
+		}
+
+		Dictionary<int, List<nint>> byProcess;
+		lock (Gate)
+		{
+			byProcess = windows ??= TopLevelWindows.VisibleByProcess();
+		}
+		return instances
+			.SelectMany(p => byProcess.TryGetValue(p.Id, out var list) ? list : (IEnumerable<nint>)[])
+			.ToArray();
+	}
+
+	private static Process[] Instances(string executablePath) =>
+		Matching(Path.GetFileNameWithoutExtension(executablePath))
+			.Where(p => Check(() => p.SessionId == CurrentSession && p.MainModule?.FileName == executablePath))
+			.ToArray();
+
 	private static Process[] Matching(string processName)
 	{
 		lock (Gate)
@@ -49,6 +81,7 @@ internal static class RunningProcesses
 					process.Dispose();
 				}
 				snapshot = Process.GetProcesses();
+				windows = null;
 				taken_at = Stopwatch.GetTimestamp();
 			}
 			return snapshot

@@ -28,6 +28,12 @@ public interface IApplicationSettings : ISecuritySettings
 	bool AlwaysAskWithoutDefault { get; set; }
 
 	/// <summary>
+	/// When true, a browser only counts as running when one of its windows is on the current virtual desktop.
+	/// Applies both to the single-running-browser fallback and to rules that require their browser to be running.
+	/// </summary>
+	bool OnlyCountBrowsersOnCurrentDesktop { get; set; }
+
+	/// <summary>
 	/// Timeout for resolving underlying URL for an address
 	/// </summary>
 	int UrlLookupTimeoutMilliseconds { get; set; }

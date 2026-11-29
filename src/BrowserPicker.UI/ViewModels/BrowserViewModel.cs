@@ -9,6 +9,7 @@ using BrowserPicker.Common;
 using BrowserPicker.Common.Framework;
 using BrowserPicker.Common.Resources;
 using BrowserPicker.UI.Views;
+using BrowserPicker.Windows.VirtualDesktop;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -390,11 +391,17 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 
 	/// <summary>
 	/// True when a process for this browser is running in the current session with a main window.
+	/// With <see cref="IApplicationSettings.OnlyCountBrowsersOnCurrentDesktop"/> set, one of its windows must also be
+	/// on the current virtual desktop.
 	/// </summary>
 	/// <remarks>
 	/// Found once per row: the picker binds to this several times per browser, and nothing refreshes it later.
 	/// </remarks>
 	public bool IsRunning => is_running.Value;
+
+	private static readonly Lazy<CurrentVirtualDesktop> CurrentDesktop = new(() =>
+		new CurrentVirtualDesktop(App.Services?.GetService<ILogger<CurrentVirtualDesktop>>())
+	);
 
 	private bool FindIsRunning()
 	{
@@ -419,7 +426,12 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 					break;
 			}
 
-			return RunningProcesses.HasMainWindow(target);
+			return CurrentDesktopFilter.IsRunning(
+				parent_view_model.Configuration.Settings.OnlyCountBrowsersOnCurrentDesktop,
+				() => RunningProcesses.HasMainWindow(target),
+				() => RunningProcesses.Windows(target),
+				CurrentDesktop.Value
+			);
 		}
 		catch
 		{

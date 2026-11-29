@@ -494,6 +494,9 @@
 							<CheckBox Content="{x:Static res:Strings.Config_AutoCloseOnFocusLost}" IsChecked="{Binding AutoCloseOnFocusLost}" ToolTip="{x:Static res:Strings.Config_AutoCloseOnFocusLostToolTip}" />
 							<CheckBox Content="{x:Static res:Strings.Config_AlwaysAskWithoutDefault}" IsChecked="{Binding Settings.AlwaysAskWithoutDefault}" />
 							<CheckBox Content="{x:Static res:Strings.Config_UseDefaultsWhenNotRunning}" IsChecked="{Binding Settings.AlwaysUseDefaults}" ToolTip="{x:Static res:Strings.Config_UseDefaultsWhenNotRunningToolTip}" />
+							<CheckBox IsChecked="{Binding Settings.OnlyCountBrowsersOnCurrentDesktop}" ToolTip="{x:Static res:Strings.Config_OnlyCountBrowsersOnCurrentDesktopToolTip}">
+								<TextBlock Text="{x:Static res:Strings.Config_OnlyCountBrowsersOnCurrentDesktop}" TextWrapping="Wrap" />
+							</CheckBox>
 
 							<TextBlock Margin="0,16,0,6" FontWeight="Bold" Text="{x:Static res:Strings.Config_LookupTimeout}" />
 							<StackPanel Margin="20,0,0,0">
