@@ -586,7 +586,18 @@
 						</Grid.Resources>
 						<StackPanel>
 							<Menu Margin="0,4,0,10" Background="Transparent" Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}">
-								<MenuItem Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" Header="{x:Static res:Strings.Security_ApplyProfile}" ItemsSource="{x:Static securityProfiles:PredefinedSecurityProfiles.All}">
+								<MenuItem Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" ItemsSource="{x:Static securityProfiles:PredefinedSecurityProfiles.All}">
+									<MenuItem.Header>
+										<StackPanel Orientation="Horizontal">
+											<TextBlock Text="{x:Static res:Strings.Security_ApplyProfile}" />
+											<TextBlock
+												Margin="6,0,0,0"
+												VerticalAlignment="Center"
+												FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets"
+												FontSize="10"
+												Text="&#xE70D;" />
+										</StackPanel>
+									</MenuItem.Header>
 									<MenuItem.ItemContainerStyle>
 										<Style TargetType="{x:Type MenuItem}">
 											<Setter Property="Header" Value="{Binding DisplayName}" />
@@ -844,7 +855,7 @@
 					<Grid>
 						<Grid.RowDefinitions>
 							<RowDefinition Height="Auto" />
-							<RowDefinition Height="*" />
+							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
 						</Grid.RowDefinitions>
@@ -854,13 +865,28 @@
 						</Grid.ColumnDefinitions>
 						<TextBlock Text="{x:Static res:Strings.TestDefaults_Url}" />
 
-						<TextBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding TestDefaultsURL, UpdateSourceTrigger=PropertyChanged}" />
+						<TextBox
+							Grid.Row="1"
+							Grid.Column="0"
+							Grid.ColumnSpan="2"
+							Margin="0,4,0,8"
+							Text="{Binding TestDefaultsURL, UpdateSourceTrigger=PropertyChanged}" />
 
 						<TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.TestDefaults_Matched}" />
-						<TextBlock Grid.Row="2" Grid.Column="1" Foreground="LightGreen" Text="{Binding TestDefaultsResult}" />
+						<TextBlock
+							Grid.Row="2"
+							Grid.Column="1"
+							Margin="8,0,0,0"
+							Foreground="LightGreen"
+							Text="{Binding TestDefaultsResult}" />
 
 						<TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static res:Strings.TestDefaults_Actual}" />
-						<TextBlock Grid.Row="3" Grid.Column="1" Foreground="LightGreen" Text="{Binding TestActualResult}" />
+						<TextBlock
+							Grid.Row="3"
+							Grid.Column="1"
+							Margin="8,0,0,0"
+							Foreground="LightGreen"
+							Text="{Binding TestActualResult}" />
 					</Grid>
 				</ScrollViewer>
 			</TabItem>
@@ -932,6 +958,16 @@
 							<StackPanel Grid.Row="2" Margin="0,4,0,0">
 								<CheckBox Content="{x:Static res:Strings.Feedback_DiagnosticLogging}" IsChecked="{Binding Settings.DiagnosticFileLogging}" ToolTip="{x:Static res:Strings.Feedback_DiagnosticLoggingToolTip}" />
 								<StackPanel Margin="24,4,0,0" IsEnabled="{Binding Settings.DiagnosticFileLogging}">
+									<StackPanel.Resources>
+										<!--  TextBlock has no disabled look of its own; match the greyed-out check box and drop-down.  -->
+										<Style TargetType="TextBlock">
+											<Style.Triggers>
+												<Trigger Property="IsEnabled" Value="False">
+													<Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+												</Trigger>
+											</Style.Triggers>
+										</Style>
+									</StackPanel.Resources>
 									<CheckBox Content="{x:Static res:Strings.Feedback_DiagnosticFullUrls}" IsChecked="{Binding Settings.DiagnosticLogFullUrls}" ToolTip="{x:Static res:Strings.Feedback_DiagnosticFullUrlsToolTip}" />
 									<StackPanel Margin="0,4,0,0" Orientation="Horizontal">
 										<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Feedback_DiagnosticRetentionPrefix}" />

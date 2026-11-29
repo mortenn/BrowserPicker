@@ -45,6 +45,51 @@ public static class FileFolder
 	}
 
 	/// <summary>
+	/// Shortens a folder path for display by replacing middle folders with "…", the way Explorer does, so the
+	/// drive or share and the innermost folder stay visible: <c>C:\Users\…\Reports\</c>. Paths that already fit are
+	/// returned unchanged. A single folder name that is too long on its own keeps its end.
+	/// </summary>
+	/// <param name="path">The folder path, usually ending with a backslash.</param>
+	/// <param name="maxLength">The longest result wanted, in characters.</param>
+	public static string Compact(string path, int maxLength)
+	{
+		if (path.Length <= maxLength || maxLength < 8)
+		{
+			return path;
+		}
+
+		var trailing = path.EndsWith('\\') ? "\\" : string.Empty;
+		var root = Path.GetPathRoot(path) ?? string.Empty;
+		if (root.Length > 0 && !root.EndsWith('\\'))
+		{
+			root += '\\';
+		}
+
+		var segments = path[Math.Min(root.Length, path.Length)..]
+			.TrimEnd('\\')
+			.Split('\\', StringSplitOptions.RemoveEmptyEntries);
+		if (segments.Length == 0)
+		{
+			return path;
+		}
+
+		const string ellipsis = "…\\";
+		var tail = segments[^1] + trailing;
+		for (var i = segments.Length - 2; i >= 0; i--)
+		{
+			var candidate = segments[i] + "\\" + tail;
+			if (root.Length + ellipsis.Length + candidate.Length > maxLength)
+			{
+				break;
+			}
+			tail = candidate;
+		}
+
+		var compact = root + ellipsis + tail;
+		return compact.Length <= maxLength ? compact : "…" + path[^(maxLength - 1)..];
+	}
+
+	/// <summary>
 	/// Turns a rule pattern into an absolute folder path ending with a backslash, or null when it is not one.
 	/// Relative paths are rejected rather than resolved against the current directory.
 	/// </summary>

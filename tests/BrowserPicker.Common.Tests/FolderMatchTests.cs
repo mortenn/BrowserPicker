@@ -91,4 +91,22 @@ public class FolderMatchTests
 		Assert.Equal(MatchType.Folder, loaded.Type);
 		Assert.Equal(Folder, loaded.Pattern);
 	}
+
+	[Theory]
+	[InlineData(@"C:\Reports\", 32, @"C:\Reports\")]
+	[InlineData(
+		@"C:\Users\someone\AppData\Local\Temp\claude\scratchpad\gp-test\",
+		32,
+		@"C:\…\claude\scratchpad\gp-test\"
+	)]
+	[InlineData(@"C:\Program Files\Palo Alto Networks\GlobalProtect\", 32, @"C:\…\GlobalProtect\")]
+	[InlineData(@"\\server\share\department\reports\2026\", 30, @"\\server\share\…\reports\2026\")]
+	[InlineData(@"C:\a-single-folder-name-that-is-far-too-long\", 20, @"…at-is-far-too-long\")]
+	public void CompactsLongFoldersInTheMiddle(string path, int maxLength, string expected)
+	{
+		var compact = FileFolder.Compact(path, maxLength);
+
+		Assert.Equal(expected, compact);
+		Assert.True(compact.Length <= maxLength);
+	}
 }
