@@ -792,6 +792,23 @@
 									<Style BasedOn="{StaticResource DefaultsGridEditorTextBoxStyle}" TargetType="TextBox" />
 								</DataGridTextColumn.EditingElementStyle>
 							</DataGridTextColumn>
+							<DataGridTemplateColumn Width="170">
+								<DataGridTemplateColumn.Header>
+									<TextBlock Text="{x:Static res:Strings.Defaults_Action}" ToolTip="{x:Static res:Strings.Defaults_ActionToolTip}" />
+								</DataGridTemplateColumn.Header>
+								<DataGridTemplateColumn.CellTemplate>
+									<DataTemplate DataType="common:DefaultSetting">
+										<ComboBox
+											MinWidth="150"
+											DisplayMemberPath="Label"
+											IsSynchronizedWithCurrentItem="False"
+											ItemsSource="{x:Static viewModels:RuleActionOptions.All}"
+											SelectedValue="{Binding Action, UpdateSourceTrigger=PropertyChanged}"
+											SelectedValuePath="Action"
+											Style="{StaticResource DefaultsGridComboBoxStyle}" />
+									</DataTemplate>
+								</DataGridTemplateColumn.CellTemplate>
+							</DataGridTemplateColumn>
 							<DataGridTemplateColumn Width="*" MinWidth="140" Header="{x:Static res:Strings.Defaults_Browser}" SortMemberPath="Model.Name">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate DataType="common:DefaultSetting">
@@ -866,6 +883,20 @@
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
 							</DataGridTemplateColumn>
+							<DataGridTextColumn Width="130" Binding="{Binding Arguments}">
+								<DataGridTextColumn.Header>
+									<TextBlock Text="{x:Static res:Strings.Defaults_Arguments}" ToolTip="{x:Static res:Strings.Defaults_ArgumentsToolTip}" />
+								</DataGridTextColumn.Header>
+								<DataGridTextColumn.ElementStyle>
+									<Style TargetType="TextBlock">
+										<Setter Property="VerticalAlignment" Value="Center" />
+										<Setter Property="Padding" Value="5,0" />
+									</Style>
+								</DataGridTextColumn.ElementStyle>
+								<DataGridTextColumn.EditingElementStyle>
+									<Style BasedOn="{StaticResource DefaultsGridEditorTextBoxStyle}" TargetType="TextBox" />
+								</DataGridTextColumn.EditingElementStyle>
+							</DataGridTextColumn>
 							<DataGridTemplateColumn Width="42">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate DataType="common:DefaultSetting">

@@ -552,6 +552,18 @@
   <data name="Crash_Title" xml:space="preserve">
     <value>An unhandled exception has occurred</value>
   </data>
+  <data name="Defaults_Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Defaults_ActionToolTip" xml:space="preserve">
+    <value>What the rule does with a matching link: open it in the rule's browser, show the picker, or ignore the link.</value>
+  </data>
+  <data name="Defaults_Arguments" xml:space="preserve">
+    <value>Arguments</value>
+  </data>
+  <data name="Defaults_ArgumentsToolTip" xml:space="preserve">
+    <value>Optional extra command-line arguments for this rule, added right before the URL. For example --new-window, or --app= to open a Chromium-based browser in an app window.</value>
+  </data>
   <data name="Defaults_Browser" xml:space="preserve">
     <value>Browser</value>
   </data>
@@ -1119,6 +1131,15 @@
   <data name="Registration_Unregister" xml:space="preserve">
     <value>Unregister for current user</value>
   </data>
+  <data name="RuleAction_DoNothing" xml:space="preserve">
+    <value>Do nothing</value>
+  </data>
+  <data name="RuleAction_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="RuleAction_ShowPicker" xml:space="preserve">
+    <value>Show picker</value>
+  </data>
   <data name="Security_ApplyProfile" xml:space="preserve">
     <value>Apply profile</value>
   </data>
@@ -1229,6 +1250,9 @@
   </data>
   <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
     <value>Detected when Browser Picker started: {0}</value>
+  </data>
+  <data name="TestDefaults_DoNothing" xml:space="preserve">
+    <value>Nothing (the link is ignored)</value>
   </data>
   <data name="TestDefaults_Matched" xml:space="preserve">
     <value>Default browser matched:</value>

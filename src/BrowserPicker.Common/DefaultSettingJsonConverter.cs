@@ -16,6 +16,8 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		string? profile = null;
 		string? sourceApp = null;
 		var privateMode = false;
+		var action = RuleAction.Open;
+		string? arguments = null;
 
 		if (reader.TokenType != JsonTokenType.StartObject)
 		{
@@ -57,13 +59,31 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 					privateMode = reader.TokenType == JsonTokenType.True;
 					reader.Skip();
 					break;
+				case "Action":
+					var actionStr = reader.TokenType == JsonTokenType.String ? reader.GetString() : null;
+					if (
+						!string.IsNullOrEmpty(actionStr)
+						&& Enum.TryParse<RuleAction>(actionStr, true, out var parsedAction)
+					)
+						action = parsedAction;
+					reader.Skip();
+					break;
+				case "Arguments":
+					arguments = reader.TokenType == JsonTokenType.String ? reader.GetString() : null;
+					reader.Skip();
+					break;
 				default:
 					reader.Skip();
 					break;
 			}
 		}
 
-		return new DefaultSetting(type, pattern, browser, profile, sourceApp) { PrivateMode = privateMode };
+		return new DefaultSetting(type, pattern, browser, profile, sourceApp)
+		{
+			PrivateMode = privateMode,
+			Action = action,
+			Arguments = arguments,
+		};
 	}
 
 	/// <inheritdoc />
@@ -84,6 +104,14 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		if (value.PrivateMode)
 		{
 			writer.WriteBoolean("PrivateMode", true);
+		}
+		if (value.Action != RuleAction.Open)
+		{
+			writer.WriteString("Action", value.Action.ToString());
+		}
+		if (value.Arguments != null)
+		{
+			writer.WriteString("Arguments", value.Arguments);
 		}
 		writer.WriteEndObject();
 	}

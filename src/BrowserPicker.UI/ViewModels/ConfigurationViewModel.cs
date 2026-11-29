@@ -1420,10 +1420,14 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		get
 		{
-			var (idOrName, _, privateMode) = ParentViewModel.GetMatchedBrowserKeyForUrl(
+			var (idOrName, _, privateMode, action) = ParentViewModel.GetMatchedBrowserKeyForUrl(
 				test_defaults_url,
 				SourceApp.Normalize(test_defaults_source_app)
 			);
+			if (action == RuleAction.DoNothing)
+			{
+				return Strings.TestDefaults_DoNothing;
+			}
 			if (idOrName == null)
 			{
 				return Strings.Defaults_UserChoice;
@@ -1443,10 +1447,14 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		get
 		{
-			var (browser, _, privateMode, _) = ParentViewModel.GetBrowserToLaunch(
+			var (browser, _, privateMode, reason, _) = ParentViewModel.GetBrowserToLaunch(
 				test_defaults_url,
 				test_defaults_source_app
 			);
+			if (reason == AutomaticLaunchReason.DoNothing)
+			{
+				return Strings.TestDefaults_DoNothing;
+			}
 			if (browser == null)
 			{
 				return Strings.Defaults_UserChoice;

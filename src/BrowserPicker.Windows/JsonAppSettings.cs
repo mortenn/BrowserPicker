@@ -1131,6 +1131,8 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 			var newSetting = new DefaultSetting(setting.Type, setting.Pattern, null, setting.Profile, setting.SourceApp)
 			{
 				PrivateMode = setting.PrivateMode,
+				Action = setting.Action,
+				Arguments = setting.Arguments,
 			};
 			newSetting.PropertyChanged += DefaultSetting_PropertyChanged;
 			Defaults.Add(newSetting);

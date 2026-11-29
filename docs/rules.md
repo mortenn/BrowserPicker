@@ -52,6 +52,27 @@ The rule opens the selected browser. The **Profile** column picks one of its pro
 
 Tick **Private** on a rule, or next to the source app box when you add one, to open its links in the browser's private mode (incognito or InPrivate, depending on the browser). This uses the same private-mode arguments as the shield button in the [picker](picker.md). The box is greyed out for a browser that has no private-mode arguments; hover over it to see why. If such a rule asks for private mode anyway, for example after a hand edit of the settings file, the browser opens the link normally and the log notes it.
 
+## Action
+
+The **Action** column says what a rule does with a matching link:
+
+| Action | What happens |
+|---|---|
+| **Open** (the default) | The link opens in the rule's browser and profile. |
+| **Show picker** | The picker is shown, even when the fallback browser or the only running browser would otherwise open the link. Use it for sites where you want to choose each time. |
+| **Do nothing** | The link is ignored: no browser opens and the picker isn't shown. Use it to block links you never want to open. |
+
+**Show picker** and **Do nothing** ignore the rule's browser, profile and private mode.
+
+## Arguments
+
+The **Arguments** column adds extra command-line arguments for that rule, placed right before the URL. For example:
+
+- `--new-window` opens the link in a new window in most browsers.
+- `--app=` opens the link in an app window in Chromium-based browsers (Chrome, Edge, Brave), which suits meeting links. An argument ending with `=` is joined to the URL.
+
+The arguments are added after the browser's own arguments, the profile's and, for private mode, the private mode arguments. Leave the column empty for none.
+
 ## Test your rules
 
 The **Test defaults** section shows which rule matches a URL and which browser would open it, with "(private mode)" after the browser when it opens in private mode. Paste a URL to try it.

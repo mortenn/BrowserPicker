@@ -26,6 +26,8 @@ public sealed class DefaultSetting(
 	private string? profile = initialProfile;
 	private string? source_app = Common.SourceApp.Normalize(initialSourceApp);
 	private bool private_mode;
+	private RuleAction action;
+	private string? arguments;
 	private bool deleted;
 
 	/// <summary>
@@ -158,6 +160,27 @@ public sealed class DefaultSetting(
 	{
 		get => private_mode;
 		set => SetProperty(ref private_mode, value);
+	}
+
+	/// <summary>
+	/// What the rule does with a link it matches. <see cref="RuleAction.Open"/> opens it in <see cref="Browser"/>;
+	/// the other actions ignore the browser and profile.
+	/// </summary>
+	public RuleAction Action
+	{
+		get => action;
+		set => SetProperty(ref action, value);
+	}
+
+	/// <summary>
+	/// Optional extra command-line arguments for the browser, added right before the URL, for example
+	/// <c>--new-window</c>. An argument ending with <c>=</c>, such as <c>--app=</c>, is joined to the URL.
+	/// Null when there are none.
+	/// </summary>
+	public string? Arguments
+	{
+		get => arguments;
+		set => SetProperty(ref arguments, string.IsNullOrWhiteSpace(value) ? null : value.Trim());
 	}
 
 	/// <summary>

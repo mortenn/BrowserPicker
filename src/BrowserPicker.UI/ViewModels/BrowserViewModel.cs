@@ -614,12 +614,28 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 	/// Launches the browser with the specified profile and privacy mode.
 	/// Called by <see cref="BrowserProfileViewModel"/> and auto-selection.
 	/// </summary>
-	internal void LaunchWithProfile(bool privacy, BrowserProfile? profile)
+	/// <param name="privacy">Open in the browser's private mode.</param>
+	/// <param name="profile">The profile to open, or null for the browser's default.</param>
+	/// <param name="arguments">Extra arguments from the rule that chose the browser, added right before the URL.</param>
+	internal void LaunchWithProfile(bool privacy, BrowserProfile? profile, string? arguments = null)
 	{
-		Launch(privacy, profile);
+		Launch(privacy, profile, arguments);
 	}
 
-	private void Launch(bool privacy, BrowserProfile? profile = null)
+	/// <summary>
+	/// Puts the rule's arguments after the privacy arguments, so both come right before the URL and an argument
+	/// ending with "=", such as "--app=", stays joined to the URL.
+	/// </summary>
+	private static string? JoinArguments(string? privacyArgs, string? ruleArguments)
+	{
+		if (string.IsNullOrWhiteSpace(ruleArguments))
+		{
+			return privacyArgs;
+		}
+		return string.IsNullOrWhiteSpace(privacyArgs) ? ruleArguments : privacyArgs.TrimEnd() + " " + ruleArguments;
+	}
+
+	private void Launch(bool privacy, BrowserProfile? profile = null, string? arguments = null)
 	{
 		if (parent_view_model.Url.TargetURL == null)
 		{
@@ -644,7 +660,7 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 			);
 
 			var profileArgs = profile?.CommandArgs ?? string.Empty;
-			var privacyArgs = privacy ? Model.PrivacyArgs : null;
+			var privacyArgs = JoinArguments(privacy ? Model.PrivacyArgs : null, arguments);
 			var rawUrl =
 				parent_view_model.Url.GetTargetUrl(
 					Model.ExpandFileUrls,
