@@ -1,3 +1,8 @@
+---
+title: Troubleshooting
+nav_order: 10
+---
+
 # Troubleshooting
 
 ## The link opened without asking me

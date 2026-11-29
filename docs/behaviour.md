@@ -1,3 +1,8 @@
+---
+title: Behaviour settings
+nav_order: 6
+---
+
 # Behaviour settings
 
 The **Behaviour** tab of the settings window controls how the picker looks and when it appears.

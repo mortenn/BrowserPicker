@@ -1,3 +1,8 @@
+---
+title: Settings file, backup and logs
+nav_order: 9
+---
+
 # Settings file, backup and logs
 
 ## Where settings are stored
@@ -54,6 +59,8 @@ You can also set them with environment variables, such as `Logging__LogLevel__De
 The **Level** list on the Feedback tab only filters what the viewer shows. It doesn't change what Browser Picker records.
 
 ### Diagnostic log file
+
+![The diagnostic log options on the Feedback tab](config_feedback_diagnostics.png)
 
 Each link starts a new Browser Picker process, so the log on the Feedback tab only shows the current window. To see how earlier links were handled, turn on **Write diagnostic log to file** on the Feedback tab. Every process then appends to a daily file in `%LOCALAPPDATA%\BrowserPicker\logs`, including the Debug lines that explain each decision, whatever the levels in `appsettings.json`.
 

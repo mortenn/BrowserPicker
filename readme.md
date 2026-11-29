@@ -1,12 +1,12 @@
 # Browser Picker
 A default browser replacement for Windows to let you pick your preferred browser on the fly or in accordance with your own rules.
 
-![Screenshot of Browser Picker with three options, of which 2 are running and 1 is not](docs/selector_two_running.png)
+![Screenshot of the Browser Picker window with four browsers, one of them running](docs/selector.png)
 
 You can easily configure it to use Firefox for `github.com` and `slashdot.org`, but leave Edge to handle `microsoft.com`  
 and even let Internet Explorer handle that old internal LOB app you'd rather not use but must.
 
-For step-by-step help, see the [user guide](docs/README.md). It also covers [corporate networks, proxies and DNS filters](docs/enterprise-networks.md).
+For step-by-step help, see the [user guide](https://mortenn.github.io/BrowserPicker/). It also covers [corporate networks, proxies and DNS filters](https://mortenn.github.io/BrowserPicker/enterprise-networks.html).
 
 ## Installation
 You can find the latest release on [GitHub](https://github.com/mortenn/BrowserPicker/releases).

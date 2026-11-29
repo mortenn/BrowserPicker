@@ -1,8 +1,14 @@
+---
+title: Home
+nav_order: 1
+permalink: /
+---
+
 # Browser Picker
 
 Browser Picker is a default browser replacement for Windows. When you open a link outside a browser, it lets you pick which browser (or browser profile) opens it, or it follows rules you set up.
 
-![The picker window with three browsers, two of them running](selector_two_running.png)
+![The picker window with four browsers, one of them running](selector.png)
 
 For example, you can open `github.com` in Firefox, `microsoft.com` in Edge, and an old internal app in Internet Explorer, and be asked for everything else.
 
