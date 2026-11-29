@@ -9,7 +9,7 @@ Rules send matching URLs straight to a browser, without showing the picker. Mana
 
 ![The Defaults tab with Hostname, Prefix and Folder rules](config_defaults_rules.png)
 
-Each rule has a match type, a pattern, a browser and, optionally, a profile or container of that browser. When several rules match a URL, the one with the longest match wins.
+Each rule has a match type, a pattern, a browser and, optionally, a source app and a profile or container of that browser. When several rules match a URL, the one with the longest match wins, but a rule with a source app beats a rule without one (see [Source app](#source-app)).
 
 Rules are checked against the real target: wrapped links (Outlook Safe Links, Teams, Facebook) are unwrapped first, and short links are expanded first when [short link expansion](security.md#automatic-probes) is on and finishes within the **URL resolution timeout**. So a rule for `github.com` also applies to a Safe Links link that leads to GitHub.
 
@@ -22,7 +22,7 @@ Rules are checked against the real target: wrapped links (Outlook Safe Links, Te
 | **Hostname** | The host name or the end of it, at a dot | `github.com` | `https://www.github.com/mortenn` | `https://example.com/github.com` |
 | **Prefix** | The start of the URL | `https://github.com/mortenn` | `https://github.com/mortenn/BrowserPicker` | `https://www.github.com/mortenn` |
 | **Regex** | A [.NET regular expression](https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expressions) run against the URL | `^https://[a-z]+\.example\.com/` | `https://dev.example.com/app` | `https://example.com/` |
-
+| **Contains** | Any part of the URL, matching case | `/wiki/` | `https://example.com/wiki/Home` | `https://example.com/Wiki/Home` |
 | **Folder** | Local or network files in a folder and its subfolders | `C:\Reports` | `C:\Reports\2026\q1.html` or `file:///C:/Reports/q1.html` | `C:\Reports2\q1.html` |
 
 Folder rules ignore case, match whole folder names only, and work for network shares such as `\\server\share\reports`. They match a file whether an app passes it as a path or as a `file:///` link.
@@ -30,6 +30,17 @@ Folder rules ignore case, match whole folder names only, and work for network sh
 **Default** is reserved for the fallback browser and becomes **Hostname** if you select it.
 
 A Hostname pattern matches the host name itself and its subdomains, ignoring case: `hub.com` matches `hub.com` and `www.hub.com`, but not `github.com`. Start the pattern with a dot (`.example.com`) to match only subdomains, or use a Regex rule to match one exact host.
+
+## Source app
+
+The **Source app** column limits a rule to links opened from one app. Enter the app's process name, the name of its `.exe` without the extension, for example `ms-teams` for the new Teams, `Teams` for classic Teams, `olk` for the new Outlook, `outlook` or `slack`. Case doesn't matter, and a trailing `.exe` is ignored.
+
+- A rule with both a pattern and a source app needs both to match.
+- Leave the pattern empty to send every link from that app to the rule's browser. For example, a rule with an empty pattern, source app `ms-teams` and Microsoft Edge with your work profile opens all links from Teams in that profile.
+- A rule with a source app beats any rule without one. Among rules with a source app, the longest match wins, so a `github.com` rule for `ms-teams` beats an empty-pattern rule for `ms-teams`.
+- Leave the source app empty for a rule that applies whichever app opened the link.
+
+Windows doesn't tell Browser Picker which app opened a link, so it uses the app whose window was in front when Browser Picker started. That is the app you clicked the link in. When it can't tell, for example for a link opened by a script in the background, the source app is unknown and rules with a source app don't match. Find an app's process name in the **Test defaults** section, which shows the app detected for the current link, or on the **Details** tab of Task Manager.
 
 ## Pick the browser
 
@@ -40,6 +51,8 @@ The rule opens the selected browser. The **Profile** column picks one of its pro
 ## Test your rules
 
 The **Test defaults** section shows which rule matches a URL and which browser would open it. Paste a URL to try it.
+
+The **Source app** box starts with the app detected when Browser Picker started, shown below it. Type another process name to test rules for that app, or clear it to test with an unknown source app.
 
 ![Testing a URL that matches no rule](config_defaults_test_no_match.png)
 

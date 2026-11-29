@@ -12,6 +12,9 @@ public static partial class LoggingExtensions
 	[LoggerMessage(EventId = 1001, Level = LogLevel.Debug, Message = "Application launched with arguments: {Args}")]
 	public static partial void LogApplicationLaunched(this ILogger logger, string args);
 
+	[LoggerMessage(EventId = 1041, Level = LogLevel.Debug, Message = "Source app: {SourceApp}")]
+	public static partial void LogSourceApp(this ILogger logger, string sourceApp);
+
 	[LoggerMessage(EventId = 1002, Level = LogLevel.Debug, Message = "Requested URL: {URL}")]
 	public static partial void LogRequestedUrl(this ILogger logger, string? url);
 
@@ -92,11 +95,12 @@ public static partial class LoggingExtensions
 	[LoggerMessage(
 		EventId = 1021,
 		Level = LogLevel.Debug,
-		Message = "Automation inputs: Url={Url}, AlwaysPrompt={AlwaysPrompt}, AlwaysUseDefaults={AlwaysUseDefaults}, AlwaysAskWithoutDefault={AlwaysAskWithoutDefault}, UseFallbackDefault={UseFallbackDefault}, FallbackBrowser={FallbackBrowser}"
+		Message = "Automation inputs: Url={Url}, SourceApp={SourceApp}, AlwaysPrompt={AlwaysPrompt}, AlwaysUseDefaults={AlwaysUseDefaults}, AlwaysAskWithoutDefault={AlwaysAskWithoutDefault}, UseFallbackDefault={UseFallbackDefault}, FallbackBrowser={FallbackBrowser}"
 	)]
 	public static partial void LogAutomationInputs(
 		this ILogger logger,
 		string? url,
+		string sourceApp,
 		bool alwaysPrompt,
 		bool alwaysUseDefaults,
 		bool alwaysAskWithoutDefault,
@@ -107,12 +111,13 @@ public static partial class LoggingExtensions
 	[LoggerMessage(
 		EventId = 1022,
 		Level = LogLevel.Debug,
-		Message = "Default candidate: Type={MatchType}, Pattern={Pattern}, Browser={Browser}, MatchLength={MatchLength}"
+		Message = "Default candidate: Type={MatchType}, Pattern={Pattern}, SourceApp={SourceApp}, Browser={Browser}, MatchLength={MatchLength}"
 	)]
 	public static partial void LogAutomationMatchCandidate(
 		this ILogger logger,
 		string matchType,
 		string? pattern,
+		string sourceApp,
 		string? browser,
 		int matchLength
 	);
@@ -189,11 +194,12 @@ public static partial class LoggingExtensions
 	[LoggerMessage(
 		EventId = 1033,
 		Level = LogLevel.Debug,
-		Message = "URL decision: received {ReceivedUrl}, evaluated {EvaluatedUrl}, matched {Match}, browser {Browser}, profile {Profile}"
+		Message = "URL decision: received {ReceivedUrl} from {SourceApp}, evaluated {EvaluatedUrl}, matched {Match}, browser {Browser}, profile {Profile}"
 	)]
 	public static partial void LogUrlDecision(
 		this ILogger logger,
 		string? receivedUrl,
+		string sourceApp,
 		string? evaluatedUrl,
 		string match,
 		string browser,

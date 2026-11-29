@@ -31,6 +31,11 @@ public partial class App
 
 	public static IBrowserPickerConfiguration? Settings { get; set; }
 
+	/// <summary>
+	/// Process name of the app that owned the foreground window when Browser Picker started, or null when unknown.
+	/// </summary>
+	public static string? SourceApp { get; set; }
+
 	/// <summary>Content area brushes updated when ThemeMode changes so inherited text/background are readable (avoids white-on-white).</summary>
 	public const string ContentBackgroundBrushKey = "ContentBackgroundBrush";
 

@@ -22,6 +22,9 @@ internal static class Program
 		// Restore it from SystemRoot / the Windows special folder so WPF can initialize. See issue #299.
 		WindowsEnvironment.EnsureWindowsDirectory();
 
+		// Find the app that opened the link before any window of ours can take the foreground.
+		App.SourceApp = SourceAppDetection.DetectForegroundApp();
+
 		var runtimeLogBuffer = new InMemoryLogBuffer();
 		var diagnosticFileLog = new DiagnosticFileLog();
 
@@ -89,6 +92,7 @@ internal static class Program
 		// so a rule that launches a browser straight away does not pay for them.
 		var logger = host.Services.GetRequiredService<ILogger<App>>();
 		logger.LogApplicationLaunched(args.Length == 0 ? "(none)" : string.Join(" ", args));
+		logger.LogSourceApp(Common.SourceApp.Display(App.SourceApp));
 #if !DEBUG && BROWSERPICKER_PORTABLE
 		var registrationResult = UserDefaultBrowserRegistration.RegisterForCurrentUserIfPortableRelease(
 			out var registrationDetail

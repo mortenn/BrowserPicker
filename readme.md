@@ -52,7 +52,7 @@ Please ensure Browser Picker can be started before you do this.
 When you open a link outside a browser, one of these things will happen, in order:
 
 1. If you have previously selected `Always ask`, the browser selection window is shown.
-2. If you have set up a configuration rule matching the URL being opened, the selected browser will be launched with the URL (when that browser is already running, or when *Use defaults even when browser is not running* is checked in Behaviour).
+2. If you have set up a configuration rule matching the URL being opened (and, when the rule names a source app, the app the link was opened from), the selected browser will be launched with the URL (when that browser is already running, or when *Use defaults even when browser is not running* is checked in Behaviour).
 3. If you only have one browser running, the link will be opened in that browser.
 4. If you have configured a fallback default browser, it will be used to open the URL (again only when running, or when the option above is checked).
 5. Otherwise, you will be presented with a simple window asking you which browser you want to use.  

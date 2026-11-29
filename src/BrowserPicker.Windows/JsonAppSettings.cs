@@ -762,7 +762,13 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		AddBrowser(model);
 	}
 
-	public void AddDefault(Common.MatchType matchType, string pattern, string? browser, string? profile = null)
+	public void AddDefault(
+		Common.MatchType matchType,
+		string pattern,
+		string? browser,
+		string? profile = null,
+		string? sourceApp = null
+	)
 	{
 		var setting = GetDefaultSetting(null, browser);
 		if (setting == null)
@@ -770,6 +776,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		setting.Type = matchType;
 		setting.Pattern = pattern;
 		setting.Profile = profile;
+		setting.SourceApp = sourceApp;
 		setting.PropertyChanged += DefaultSetting_PropertyChanged;
 		Defaults.Add(setting);
 		logger.LogDefaultSettingAdded(matchType.ToString(), pattern, browser);
@@ -976,7 +983,13 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 				? null
 				: BrowserList.FirstOrDefault(b => b.Id == setting.Browser || b.Name == setting.Browser)?.Id
 					?? setting.Browser;
-			var newSetting = new DefaultSetting(setting.Type, setting.Pattern, null, setting.Profile);
+			var newSetting = new DefaultSetting(
+				setting.Type,
+				setting.Pattern,
+				null,
+				setting.Profile,
+				setting.SourceApp
+			);
 			newSetting.PropertyChanged += DefaultSetting_PropertyChanged;
 			Defaults.Add(newSetting);
 			newSetting.Browser = browserId;

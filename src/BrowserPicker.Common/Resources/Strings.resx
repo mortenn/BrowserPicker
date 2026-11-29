@@ -345,6 +345,12 @@
   <data name="Defaults_Profile" xml:space="preserve">
     <value>Profile</value>
   </data>
+  <data name="Defaults_SourceApp" xml:space="preserve">
+    <value>Source app</value>
+  </data>
+  <data name="Defaults_SourceAppToolTip" xml:space="preserve">
+    <value>Optional. The process name of the app that opened the link, for example ms-teams or outlook. Leave the pattern empty to match every link from that app.</value>
+  </data>
   <data name="Defaults_UserChoice" xml:space="preserve">
     <value>User choice</value>
   </data>
@@ -681,8 +687,14 @@
   <data name="TestDefaults_Actual" xml:space="preserve">
     <value>Actual browser choice:</value>
   </data>
+  <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
+    <value>Detected when Browser Picker started: {0}</value>
+  </data>
   <data name="TestDefaults_Matched" xml:space="preserve">
     <value>Default browser matched:</value>
+  </data>
+  <data name="TestDefaults_SourceApp" xml:space="preserve">
+    <value>Source app:</value>
   </data>
   <data name="TestDefaults_Url" xml:space="preserve">
     <value>URL:</value>

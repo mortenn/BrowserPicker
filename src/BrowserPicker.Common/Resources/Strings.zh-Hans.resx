@@ -345,6 +345,12 @@
   <data name="Defaults_Profile" xml:space="preserve">
     <value>配置文件</value>
   </data>
+  <data name="Defaults_SourceApp" xml:space="preserve">
+    <value>来源应用</value>
+  </data>
+  <data name="Defaults_SourceAppToolTip" xml:space="preserve">
+    <value>可选。打开链接的应用的进程名称，例如 ms-teams 或 outlook。将模式留空即可匹配来自该应用的所有链接。</value>
+  </data>
   <data name="Defaults_UserChoice" xml:space="preserve">
     <value>由用户选择</value>
   </data>
@@ -681,8 +687,14 @@
   <data name="TestDefaults_Actual" xml:space="preserve">
     <value>实际选择的浏览器：</value>
   </data>
+  <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
+    <value>Browser Picker 启动时检测到：{0}</value>
+  </data>
   <data name="TestDefaults_Matched" xml:space="preserve">
     <value>匹配的默认浏览器：</value>
+  </data>
+  <data name="TestDefaults_SourceApp" xml:space="preserve">
+    <value>来源应用：</value>
   </data>
   <data name="TestDefaults_Url" xml:space="preserve">
     <value>URL：</value>
