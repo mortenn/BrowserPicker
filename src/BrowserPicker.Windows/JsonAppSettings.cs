@@ -33,6 +33,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	private bool always_prompt;
 	private bool always_use_defaults = true;
 	private bool always_ask_without_default;
+	private ForcePickerKeys force_picker_keys;
 	private bool only_count_browsers_on_current_desktop;
 	private int url_lookup_timeout_milliseconds = 2000;
 	private SerializableSettings.SortOrder sort_by = SerializableSettings.SortOrder.Automatic;
@@ -265,6 +266,15 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		set
 		{
 			if (SetProperty(ref only_count_browsers_on_current_desktop, value))
+				SaveToFile();
+		}
+	}
+	public ForcePickerKeys ForcePickerKeys
+	{
+		get => force_picker_keys;
+		set
+		{
+			if (SetProperty(ref force_picker_keys, value))
 				SaveToFile();
 		}
 	}
@@ -861,6 +871,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		always_prompt = s.AlwaysPrompt;
 		always_use_defaults = s.AlwaysUseDefaults;
 		always_ask_without_default = s.AlwaysAskWithoutDefault;
+		force_picker_keys = Enum.IsDefined(s.ForcePickerKeys) ? s.ForcePickerKeys : ForcePickerKeys.Alt;
 		only_count_browsers_on_current_desktop = s.OnlyCountBrowsersOnCurrentDesktop;
 		url_lookup_timeout_milliseconds = s.UrlLookupTimeoutMilliseconds;
 		sort_by = NormalizeSortOrder(s.SortBy);
@@ -902,6 +913,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		OnPropertyChanged(nameof(UseManualOrdering));
 		OnPropertyChanged(nameof(UseAlphabeticalOrdering));
 		OnPropertyChanged(nameof(AlwaysPrompt));
+		OnPropertyChanged(nameof(ForcePickerKeys));
 		OnPropertyChanged(nameof(OnlyCountBrowsersOnCurrentDesktop));
 		OnPropertyChanged(nameof(DisableNetworkAccess));
 		OnPropertyChanged(nameof(UrlLookupTimeoutMilliseconds));

@@ -66,6 +66,9 @@ public sealed class AppSettings : IApplicationSettings
 	public bool OnlyCountBrowsersOnCurrentDesktop { get; set; }
 
 	/// <inheritdoc />
+	public ForcePickerKeys ForcePickerKeys { get; set; }
+
+	/// <inheritdoc />
 	public int UrlLookupTimeoutMilliseconds { get; set; } = 2000;
 
 	/// <inheritdoc />

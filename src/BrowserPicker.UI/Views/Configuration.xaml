@@ -504,6 +504,17 @@
 							<CheckBox Content="{x:Static res:Strings.Config_AutoCloseOnFocusLost}" IsChecked="{Binding AutoCloseOnFocusLost}" ToolTip="{x:Static res:Strings.Config_AutoCloseOnFocusLostToolTip}" />
 							<CheckBox Content="{x:Static res:Strings.Config_AlwaysAskWithoutDefault}" IsChecked="{Binding Settings.AlwaysAskWithoutDefault}" />
 							<CheckBox Content="{x:Static res:Strings.Config_UseDefaultsWhenNotRunning}" IsChecked="{Binding Settings.AlwaysUseDefaults}" ToolTip="{x:Static res:Strings.Config_UseDefaultsWhenNotRunningToolTip}" />
+							<StackPanel Margin="5,4,0,5" Orientation="Horizontal" ToolTip="{x:Static res:Strings.Config_ForcePickerToolTip}">
+								<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Config_ForcePicker}" />
+								<ComboBox
+									MinWidth="120"
+									Margin="4,0,0,0"
+									VerticalAlignment="Center"
+									DisplayMemberPath="Label"
+									ItemsSource="{x:Static viewModels:ForcePickerKeysOptions.All}"
+									SelectedValue="{Binding Settings.ForcePickerKeys}"
+									SelectedValuePath="Keys" />
+							</StackPanel>
 							<CheckBox IsChecked="{Binding Settings.OnlyCountBrowsersOnCurrentDesktop}" ToolTip="{x:Static res:Strings.Config_OnlyCountBrowsersOnCurrentDesktopToolTip}">
 								<TextBlock Text="{x:Static res:Strings.Config_OnlyCountBrowsersOnCurrentDesktop}" TextWrapping="Wrap" />
 							</CheckBox>

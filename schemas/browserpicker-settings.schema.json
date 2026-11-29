@@ -17,6 +17,9 @@
     "AlwaysUseDefaults": {
       "type": "boolean"
     },
+    "ForcePickerKeys": {
+      "$ref": "#/definitions/ForcePickerKeys"
+    },
     "AlwaysAskWithoutDefault": {
       "type": "boolean"
     },
@@ -138,6 +141,28 @@
     }
   },
   "definitions": {
+    "ForcePickerKeys": {
+      "type": "integer",
+      "description": "",
+      "x-enumNames": [
+        "Alt",
+        "CtrlShift",
+        "CtrlAlt",
+        "AltShift",
+        "CapsLock",
+        "NumLock",
+        "ScrollLock"
+      ],
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
     "BrowserModel": {
       "allOf": [
         {
