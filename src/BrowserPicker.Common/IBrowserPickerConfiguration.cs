@@ -41,7 +41,14 @@ public interface IBrowserPickerConfiguration : IApplicationSettings, INotifyProp
 	/// <param name="pattern">The url fragment to match.</param>
 	/// <param name="browser">The browser id or display name to use for this rule.</param>
 	/// <param name="profile">Optional profile id to target within the browser.</param>
-	void AddDefault(MatchType matchType, string pattern, string browser, string? profile = null);
+	/// <param name="sourceApp">Optional process name of the app that must have opened the link.</param>
+	void AddDefault(
+		MatchType matchType,
+		string pattern,
+		string browser,
+		string? profile = null,
+		string? sourceApp = null
+	);
 
 	/// <summary>
 	/// Exports all the configuration to a json file

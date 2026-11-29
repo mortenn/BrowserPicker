@@ -929,7 +929,13 @@ public sealed class FeedbackViewModel : ModelBase
 
 		public void FindBrowsers() { }
 
-		public void AddDefault(MatchType matchType, string pattern, string browser, string? profile = null) { }
+		public void AddDefault(
+			MatchType matchType,
+			string pattern,
+			string browser,
+			string? profile = null,
+			string? sourceApp = null
+		) { }
 
 		public Task SaveAsync(string fileName) => Task.CompletedTask;
 

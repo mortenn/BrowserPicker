@@ -14,6 +14,7 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		string? pattern = null;
 		string? browser = null;
 		string? profile = null;
+		string? sourceApp = null;
 
 		if (reader.TokenType != JsonTokenType.StartObject)
 		{
@@ -48,13 +49,16 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 				case "Profile":
 					profile = reader.GetString();
 					break;
+				case "SourceApp":
+					sourceApp = reader.GetString();
+					break;
 				default:
 					reader.Skip();
 					break;
 			}
 		}
 
-		return new DefaultSetting(type, pattern, browser, profile);
+		return new DefaultSetting(type, pattern, browser, profile, sourceApp);
 	}
 
 	/// <inheritdoc />
@@ -67,6 +71,10 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		if (value.Profile != null)
 		{
 			writer.WriteString("Profile", value.Profile);
+		}
+		if (value.SourceApp != null)
+		{
+			writer.WriteString("SourceApp", value.SourceApp);
 		}
 		writer.WriteEndObject();
 	}

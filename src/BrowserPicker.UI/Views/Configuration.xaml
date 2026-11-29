@@ -734,6 +734,20 @@
 									<Style BasedOn="{StaticResource DefaultsGridEditorTextBoxStyle}" TargetType="TextBox" />
 								</DataGridTextColumn.EditingElementStyle>
 							</DataGridTextColumn>
+							<DataGridTextColumn Width="120" Binding="{Binding SourceApp}">
+								<DataGridTextColumn.Header>
+									<TextBlock Text="{x:Static res:Strings.Defaults_SourceApp}" ToolTip="{x:Static res:Strings.Defaults_SourceAppToolTip}" />
+								</DataGridTextColumn.Header>
+								<DataGridTextColumn.ElementStyle>
+									<Style TargetType="TextBlock">
+										<Setter Property="VerticalAlignment" Value="Center" />
+										<Setter Property="Padding" Value="5,0" />
+									</Style>
+								</DataGridTextColumn.ElementStyle>
+								<DataGridTextColumn.EditingElementStyle>
+									<Style BasedOn="{StaticResource DefaultsGridEditorTextBoxStyle}" TargetType="TextBox" />
+								</DataGridTextColumn.EditingElementStyle>
+							</DataGridTextColumn>
 							<DataGridTemplateColumn Width="*" MinWidth="140" Header="{x:Static res:Strings.Defaults_Browser}" SortMemberPath="Model.Name">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate DataType="common:DefaultSetting">
@@ -795,6 +809,7 @@
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="Auto" />
+							<ColumnDefinition Width="Auto" />
 						</Grid.ColumnDefinitions>
 						<ComboBox
 							MinWidth="100"
@@ -809,8 +824,17 @@
 							Padding="6,4"
 							VerticalContentAlignment="Center"
 							Text="{Binding NewDefaultPattern}" />
-						<ComboBox
+						<TextBox
 							Grid.Column="2"
+							Width="120"
+							MinHeight="28"
+							Margin="4,0,0,0"
+							Padding="6,4"
+							VerticalContentAlignment="Center"
+							Text="{Binding NewDefaultSourceApp}"
+							ToolTip="{x:Static res:Strings.Defaults_SourceAppToolTip}" />
+						<ComboBox
+							Grid.Column="3"
 							MinWidth="160"
 							Margin="4,0,0,0"
 							IsSynchronizedWithCurrentItem="False"
@@ -821,7 +845,7 @@
 							SelectedValuePath="Model.Id"
 							Style="{StaticResource BrowserComboBoxStyle}" />
 						<ComboBox
-							Grid.Column="3"
+							Grid.Column="4"
 							MinWidth="80"
 							MinHeight="28"
 							Margin="4,0,0,0"
@@ -842,7 +866,7 @@
 							</ComboBox.Style>
 						</ComboBox>
 						<Button
-							Grid.Column="4"
+							Grid.Column="5"
 							MinHeight="28"
 							Margin="4,0,0,0"
 							Padding="12,0"
@@ -861,6 +885,8 @@
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
 						</Grid.RowDefinitions>
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="Auto" />
@@ -875,17 +901,37 @@
 							Margin="0,4,0,8"
 							Text="{Binding TestDefaultsURL, UpdateSourceTrigger=PropertyChanged}" />
 
-						<TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.TestDefaults_Matched}" />
 						<TextBlock
 							Grid.Row="2"
+							Grid.Column="0"
+							Margin="0,4,8,0"
+							VerticalAlignment="Center"
+							Text="{x:Static res:Strings.TestDefaults_SourceApp}" />
+						<TextBox
+							Grid.Row="2"
+							Grid.Column="1"
+							Margin="8,4,0,0"
+							Text="{Binding TestDefaultsSourceApp, UpdateSourceTrigger=PropertyChanged}"
+							ToolTip="{x:Static res:Strings.Defaults_SourceAppToolTip}" />
+
+						<TextBlock
+							Grid.Row="3"
+							Grid.Column="1"
+							Margin="8,2,0,4"
+							Opacity="0.75"
+							Text="{Binding DetectedSourceApp, StringFormat={x:Static res:Strings.TestDefaults_DetectedSourceApp}}" />
+
+						<TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static res:Strings.TestDefaults_Matched}" />
+						<TextBlock
+							Grid.Row="4"
 							Grid.Column="1"
 							Margin="8,0,0,0"
 							Foreground="LightGreen"
 							Text="{Binding TestDefaultsResult}" />
 
-						<TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static res:Strings.TestDefaults_Actual}" />
+						<TextBlock Grid.Row="5" Grid.Column="0" Text="{x:Static res:Strings.TestDefaults_Actual}" />
 						<TextBlock
-							Grid.Row="3"
+							Grid.Row="5"
 							Grid.Column="1"
 							Margin="8,0,0,0"
 							Foreground="LightGreen"

@@ -113,6 +113,7 @@ public sealed class ApplicationViewModel : ModelBase
 		var url = arguments.Except(options).FirstOrDefault();
 		// TODO Refactor to use IoC
 		Url = new UrlHandler(App.Services.GetRequiredService<ILogger<UrlHandler>>(), url, settings);
+		SourceApp = App.SourceApp;
 		ConfigurationMode = url == null;
 		Choices = [];
 		Configuration = new ConfigurationViewModel(settings, this) { ParentViewModel = this };
@@ -163,10 +164,11 @@ public sealed class ApplicationViewModel : ModelBase
 			return true;
 		}
 
-		var (start, profile, reason) = GetBrowserToLaunch(Url.UnderlyingTargetURL ?? Url.TargetURL);
+		var (start, profile, reason) = GetBrowserToLaunch(Url.UnderlyingTargetURL ?? Url.TargetURL, SourceApp);
 		Logger.LogAutomationChoice(start?.Model.Name);
 		Logger.LogUrlDecision(
 			Url.TargetURL,
+			Common.SourceApp.Display(SourceApp),
 			Url.UnderlyingTargetURL ?? Url.TargetURL,
 			last_match_description,
 			start?.Model.Name ?? "(none, picker shown)",
@@ -195,15 +197,18 @@ public sealed class ApplicationViewModel : ModelBase
 	/// Determines and retrieves the appropriate browser (and optional profile) to launch based on the provided URL.
 	/// </summary>
 	/// <param name="targetUrl">The URL to match against browser rules and settings.</param>
+	/// <param name="sourceApp">Process name of the app that opened the link, or null when it is unknown.</param>
 	/// <returns>
 	/// The browser view model and optional profile to launch, and why it was chosen; or nulls when the picker should be shown.
 	/// </returns>
 	internal (BrowserViewModel? Browser, BrowserProfile? Profile, AutomaticLaunchReason Reason) GetBrowserToLaunch(
-		string? targetUrl
+		string? targetUrl,
+		string? sourceApp
 	)
 	{
 		Logger.LogAutomationInputs(
 			targetUrl,
+			Common.SourceApp.Display(sourceApp),
 			Configuration.Settings.AlwaysPrompt,
 			Configuration.Settings.AlwaysUseDefaults,
 			Configuration.Settings.AlwaysAskWithoutDefault,
@@ -215,7 +220,7 @@ public sealed class ApplicationViewModel : ModelBase
 			Logger.LogAutomationAlwaysPrompt();
 			return (null, null, AutomaticLaunchReason.None);
 		}
-		var (urlBrowserId, profileId, source) = GetBrowserToLaunchForUrl(targetUrl);
+		var (urlBrowserId, profileId, source) = GetBrowserToLaunchForUrl(targetUrl, sourceApp);
 		var browser = ResolveBrowser(urlBrowserId, includeDisabled: false);
 		var profile = ResolveProfile(browser, profileId);
 		Logger.LogAutomationBrowserSelected(browser?.Model.Name, browser?.IsRunning);
@@ -268,12 +273,14 @@ public sealed class ApplicationViewModel : ModelBase
 	/// Matches the given URL against configured rules to determine the preferred browser and profile for the URL.
 	/// </summary>
 	/// <param name="targetUrl">The URL to evaluate against browser rules.</param>
+	/// <param name="sourceApp">Process name of the app that opened the link, or null when it is unknown.</param>
 	/// <returns>A tuple of the browser id and optional profile id, or (null, null) if none is found.</returns>
 	private (string? BrowserId, string? ProfileId, AutomaticLaunchReason Source) GetBrowserToLaunchForUrl(
-		string? targetUrl
+		string? targetUrl,
+		string? sourceApp
 	)
 	{
-		var (matchedKey, profileId, source) = MatchBrowserKeyForUrl(targetUrl);
+		var (matchedKey, profileId, source) = MatchBrowserKeyForUrl(targetUrl, sourceApp);
 		if (string.IsNullOrWhiteSpace(matchedKey))
 		{
 			return (null, null, AutomaticLaunchReason.None);
@@ -297,14 +304,15 @@ public sealed class ApplicationViewModel : ModelBase
 	/// Matches the given URL against configured rules and returns the configured browser key and optional profile,
 	/// even when that browser is currently disabled.
 	/// </summary>
-	internal (string? BrowserKey, string? ProfileId) GetMatchedBrowserKeyForUrl(string? targetUrl)
+	internal (string? BrowserKey, string? ProfileId) GetMatchedBrowserKeyForUrl(string? targetUrl, string? sourceApp)
 	{
-		var (browserKey, profileId, _) = MatchBrowserKeyForUrl(targetUrl);
+		var (browserKey, profileId, _) = MatchBrowserKeyForUrl(targetUrl, sourceApp);
 		return (browserKey, profileId);
 	}
 
 	private (string? BrowserKey, string? ProfileId, AutomaticLaunchReason Source) MatchBrowserKeyForUrl(
-		string? targetUrl
+		string? targetUrl,
+		string? sourceApp
 	)
 	{
 		last_match_description = "no rule";
@@ -324,19 +332,24 @@ public sealed class ApplicationViewModel : ModelBase
 			Logger.LogAutomationInvalidUrl(targetUrl);
 			return (null, null, AutomaticLaunchReason.None);
 		}
+		// Rules with a source app come first, because they are more specific to this link; within each group the
+		// longest URL match wins, and equal matches keep the order of the rules (OrderBy is stable).
 		var auto = Configuration
-			.Settings.Defaults.Select(rule => new { rule, matchLength = rule.MatchLength(url) })
-			.Where(o => o.matchLength > 0)
+			.Settings.Defaults.Select(rule => (Rule: rule, MatchLength: rule.MatchLength(url, sourceApp)))
+			.Where(match => match.MatchLength > 0)
+			.OrderByDescending(match => match.Rule.HasSourceApp)
+			.ThenByDescending(match => match.MatchLength)
 			.ToList();
 
 		Logger.LogAutomationMatchesFound(auto.Count);
-		foreach (var match in auto.OrderByDescending(o => o.matchLength))
+		foreach (var match in auto)
 		{
 			Logger.LogAutomationMatchCandidate(
-				match.rule.Type.ToString(),
-				match.rule.Pattern,
-				match.rule.Browser,
-				match.matchLength
+				match.Rule.Type.ToString(),
+				match.Rule.Pattern,
+				match.Rule.SourceApp ?? "(any)",
+				match.Rule.Browser,
+				match.MatchLength
 			);
 		}
 
@@ -345,11 +358,13 @@ public sealed class ApplicationViewModel : ModelBase
 		string? matchedSource = null;
 		if (auto.Count > 0)
 		{
-			var best = auto.OrderByDescending(o => o.matchLength).First().rule;
+			var best = auto[0].Rule;
 			matchedKey = best.Browser;
 			matchedProfile = best.Profile;
 			matchedSource = "rule";
-			last_match_description = $"rule {best.Type} '{best.Pattern}'";
+			last_match_description = best.HasSourceApp
+				? $"rule {best.Type} '{best.Pattern}' from app '{best.SourceApp}'"
+				: $"rule {best.Type} '{best.Pattern}'";
 		}
 		else if (
 			Configuration.Settings.UseFallbackDefault
@@ -805,6 +820,12 @@ public sealed class ApplicationViewModel : ModelBase
 			// ignored
 		}
 	}
+
+	/// <summary>
+	/// Process name of the app that owned the foreground window when Browser Picker started, or null when unknown.
+	/// Rules with a source app condition are matched against it.
+	/// </summary>
+	public string? SourceApp { get; }
 
 	private bool configuration_mode;
 	private string last_match_description = "not evaluated";

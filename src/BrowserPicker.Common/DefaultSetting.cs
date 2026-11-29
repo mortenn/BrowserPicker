@@ -15,7 +15,8 @@ public sealed class DefaultSetting(
 	MatchType initialType,
 	string? initialPattern,
 	string? initialBrowser,
-	string? initialProfile = null
+	string? initialProfile = null,
+	string? initialSourceApp = null
 ) : ModelBase, INotifyPropertyChanging
 {
 	private readonly Guid id = Guid.NewGuid();
@@ -23,6 +24,7 @@ public sealed class DefaultSetting(
 	private string? pattern = initialPattern;
 	private string? browser = initialBrowser;
 	private string? profile = initialProfile;
+	private string? source_app = Common.SourceApp.Normalize(initialSourceApp);
 	private bool deleted;
 
 	/// <summary>
@@ -148,10 +150,35 @@ public sealed class DefaultSetting(
 	}
 
 	/// <summary>
-	/// True when the rule has a valid pattern, or is a default (fallback) rule with empty pattern.
+	/// Optional process name of the app that must have opened the link, for example <c>ms-teams</c>.
+	/// Null means the rule applies whichever app opened the link. Combined with the URL pattern; when set,
+	/// the pattern may be left empty to match every URL from that app.
+	/// </summary>
+	public string? SourceApp
+	{
+		get => source_app;
+		set
+		{
+			if (SetProperty(ref source_app, Common.SourceApp.Normalize(value)))
+			{
+				OnPropertyChanged(nameof(IsValid));
+			}
+		}
+	}
+
+	/// <summary>
+	/// True when the rule has a source app condition.
 	/// </summary>
 	[JsonIgnore]
-	public bool IsValid => !string.IsNullOrWhiteSpace(pattern) || pattern == string.Empty && Type == MatchType.Default;
+	public bool HasSourceApp => source_app != null;
+
+	/// <summary>
+	/// True when the rule has a valid pattern, is a default (fallback) rule with empty pattern,
+	/// or has a source app condition (the pattern may then be empty).
+	/// </summary>
+	[JsonIgnore]
+	public bool IsValid =>
+		!string.IsNullOrWhiteSpace(pattern) || pattern == string.Empty && Type == MatchType.Default || HasSourceApp;
 
 	/// <summary>
 	/// Command that marks this rule as deleted.
@@ -168,12 +195,28 @@ public sealed class DefaultSetting(
 	/// Longer matches take precedence when choosing a default browser.
 	/// </summary>
 	/// <param name="url">The URL to match.</param>
-	/// <returns>Match length, or 0 if the rule does not match.</returns>
-	public int MatchLength(Uri url)
+	/// <param name="sourceApp">
+	/// Process name of the app that opened the link, normalised once by <see cref="Common.SourceApp.Normalize"/>,
+	/// or null when it is unknown. A rule with a <see cref="SourceApp"/> condition never matches an unknown source app.
+	/// The rule's own source app is normalised when it is set, so neither side is normalised again here.
+	/// </param>
+	/// <returns>Match length, or 0 if the rule does not match. A source app rule with an empty pattern returns 1.</returns>
+	public int MatchLength(Uri url, string? sourceApp = null)
 	{
 		if (!IsValid)
 		{
 			return 0;
+		}
+		if (HasSourceApp)
+		{
+			if (sourceApp == null || !string.Equals(source_app, sourceApp, StringComparison.OrdinalIgnoreCase))
+			{
+				return 0;
+			}
+			if (string.IsNullOrWhiteSpace(pattern))
+			{
+				return 1;
+			}
 		}
 		return Type switch
 		{

@@ -51,6 +51,7 @@ public sealed class ConfigurationViewModel : ModelBase
 			ParentViewModel.Choices.Add(choice);
 		}
 		test_defaults_url = ParentViewModel.Url.UnderlyingTargetURL ?? ParentViewModel.Url.TargetURL;
+		test_defaults_source_app = ParentViewModel.SourceApp;
 	}
 
 	internal static IBrowserPickerConfiguration CreateDesignTimeSettings()
@@ -188,7 +189,13 @@ public sealed class ConfigurationViewModel : ModelBase
 
 		public IComparer<BrowserModel>? BrowserSorter => null;
 
-		public void AddDefault(MatchType matchType, string pattern, string browser, string? profile = null) { }
+		public void AddDefault(
+			MatchType matchType,
+			string pattern,
+			string browser,
+			string? profile = null,
+			string? sourceApp = null
+		) { }
 
 		public void FindBrowsers() { }
 
@@ -217,6 +224,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	public ConfigurationViewModel(IBrowserPickerConfiguration settings, ApplicationViewModel parentViewModel)
 	{
 		ParentViewModel = parentViewModel;
+		test_defaults_source_app = parentViewModel.SourceApp;
 		Defaults.CollectionChanged += Defaults_CollectionChanged;
 		Settings = settings;
 		ParentViewModel.Choices.CollectionChanged += Choices_CollectionChanged;
@@ -474,6 +482,15 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		get => new_fragment;
 		set => SetProperty(ref new_fragment, value);
+	}
+
+	/// <summary>
+	/// Gets or sets the optional source app (process name) for the new default rule being added.
+	/// </summary>
+	public string NewDefaultSourceApp
+	{
+		get => new_fragment_source_app;
+		set => SetProperty(ref new_fragment_source_app, value);
 	}
 
 	/// <summary>
@@ -926,13 +943,23 @@ public sealed class ConfigurationViewModel : ModelBase
 		}
 	}
 
-	private bool AddNewDefault(MatchType matchType, string pattern, string browser, string? profile = null)
+	private bool AddNewDefault(
+		MatchType matchType,
+		string pattern,
+		string browser,
+		string? profile = null,
+		string? sourceApp = null
+	)
 	{
-		if (string.IsNullOrWhiteSpace(pattern) || string.IsNullOrWhiteSpace(browser))
+		// A rule needs a URL pattern, a source app, or both.
+		if (
+			string.IsNullOrWhiteSpace(pattern) && string.IsNullOrWhiteSpace(sourceApp)
+			|| string.IsNullOrWhiteSpace(browser)
+		)
 		{
 			return false;
 		}
-		Settings.AddDefault(matchType, pattern, browser, profile);
+		Settings.AddDefault(matchType, pattern.Trim(), browser, profile, sourceApp);
 		OnPropertyChanged(nameof(TestDefaultsResult));
 		return true;
 	}
@@ -942,12 +969,21 @@ public sealed class ConfigurationViewModel : ModelBase
 	/// </summary>
 	private void AddDefaultSetting()
 	{
-		if (!AddNewDefault(NewDefaultMatchType, NewDefaultPattern, NewDefaultBrowser, NewDefaultProfile))
+		if (
+			!AddNewDefault(
+				NewDefaultMatchType,
+				NewDefaultPattern,
+				NewDefaultBrowser,
+				NewDefaultProfile,
+				NewDefaultSourceApp
+			)
+		)
 		{
 			return;
 		}
 
 		NewDefaultPattern = string.Empty;
+		NewDefaultSourceApp = string.Empty;
 		NewDefaultProfile = null;
 	}
 
@@ -1195,6 +1231,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	private const int TestDefaultsTabIndex = 5;
 	private const int FeedbackTabIndex = 7;
 	private string new_fragment = string.Empty;
+	private string new_fragment_source_app = string.Empty;
 	private string new_fragment_browser = string.Empty;
 	private string? new_fragment_profile;
 	private bool auto_add_default;
@@ -1221,6 +1258,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	private string default_browser_status_text = string.Empty;
 
 	private string? test_defaults_url;
+	private string? test_defaults_source_app;
 
 	/// <summary>
 	/// URL used to test which default rule would apply; used by the configuration UI.
@@ -1237,13 +1275,35 @@ public sealed class ConfigurationViewModel : ModelBase
 	}
 
 	/// <summary>
+	/// Source app (process name) used to test rules with a source app condition.
+	/// Starts as the app detected when Browser Picker started; empty means unknown.
+	/// </summary>
+	public string? TestDefaultsSourceApp
+	{
+		get => test_defaults_source_app;
+		set
+		{
+			SetProperty(ref test_defaults_source_app, value);
+			OnTestDefaultsStateChanged();
+		}
+	}
+
+	/// <summary>
+	/// The source app detected when Browser Picker started, for display in the tester.
+	/// </summary>
+	public string DetectedSourceApp => SourceApp.Display(ParentViewModel.SourceApp);
+
+	/// <summary>
 	/// The browser name that would be selected for <see cref="TestDefaultsURL"/> based on configured defaults only.
 	/// </summary>
 	public string TestDefaultsResult
 	{
 		get
 		{
-			var (idOrName, _) = ParentViewModel.GetMatchedBrowserKeyForUrl(test_defaults_url);
+			var (idOrName, _) = ParentViewModel.GetMatchedBrowserKeyForUrl(
+				test_defaults_url,
+				SourceApp.Normalize(test_defaults_source_app)
+			);
 			if (idOrName == null)
 			{
 				return Strings.Defaults_UserChoice;
@@ -1262,7 +1322,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		get
 		{
-			return ParentViewModel.GetBrowserToLaunch(test_defaults_url).Browser?.Model.Name
+			return ParentViewModel.GetBrowserToLaunch(test_defaults_url, test_defaults_source_app).Browser?.Model.Name
 				?? Strings.Defaults_UserChoice;
 		}
 	}

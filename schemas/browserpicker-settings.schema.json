@@ -297,6 +297,12 @@
                 "null",
                 "string"
               ]
+            },
+            "SourceApp": {
+              "type": [
+                "null",
+                "string"
+              ]
             }
           }
         }
