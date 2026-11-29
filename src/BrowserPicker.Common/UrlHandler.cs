@@ -617,6 +617,9 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		"mcaf.ee",
 		"su.pr",
 		"go.microsoft.com",
+		"linkprotect.cudasvc.com",
+		"dub.sh",
+		"shorturl.at",
 	];
 
 	private static readonly List<(string url, string parameter)> JumpPages =
