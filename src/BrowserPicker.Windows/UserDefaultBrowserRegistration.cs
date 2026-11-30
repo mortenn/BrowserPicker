@@ -177,6 +177,7 @@ public static class UserDefaultBrowserRegistration
 		urlAssociations.SetValue("ftp", ProgId, RegistryValueKind.String);
 		urlAssociations.SetValue("http", ProgId, RegistryValueKind.String);
 		urlAssociations.SetValue("https", ProgId, RegistryValueKind.String);
+		urlAssociations.SetValue("mailto", ProgId, RegistryValueKind.String);
 
 		using var shell = capabilities.CreateSubKey("shell");
 		shell.SetValue(null, "open", RegistryValueKind.String);
