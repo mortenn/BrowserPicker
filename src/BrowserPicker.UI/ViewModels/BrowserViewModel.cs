@@ -656,6 +656,10 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 			Logger.LogBrowserLaunching(Model.Name, profile?.Name ?? "(none)", Model.Command, args);
 			_ = Process.Start(process);
 		}
+		catch (ArgumentException e) when (e.ParamName == "url")
+		{
+			Logger.LogUrlRejected(Model.Name, e.Message);
+		}
 		catch (Exception e)
 		{
 			Logger.LogBrowserLaunchFailed(e, Model.Name, Model.Command);
