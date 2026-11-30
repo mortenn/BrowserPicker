@@ -300,6 +300,9 @@
   <data name="ConnectionCheck_ReviewNote" xml:space="preserve">
     <value>请先阅读隐私说明，准备好后再开始检查。</value>
   </data>
+  <data name="ConnectionCheck_RowConnection" xml:space="preserve">
+    <value>连接</value>
+  </data>
   <data name="ConnectionCheck_StatusCanceled" xml:space="preserve">
     <value>连接检查已取消</value>
   </data>
@@ -308,6 +311,9 @@
   </data>
   <data name="ConnectionCheck_StatusFailed" xml:space="preserve">
     <value>连接检查失败</value>
+  </data>
+  <data name="ConnectionCheck_StatusLookingUp" xml:space="preserve">
+    <value>正在查询域名信息...</value>
   </data>
   <data name="ConnectionCheck_StatusRunning" xml:space="preserve">
     <value>正在检查连接...</value>
@@ -561,6 +567,87 @@
   <data name="LogLevel_WarningAndAbove" xml:space="preserve">
     <value>Warning 及以上</value>
   </data>
+  <data name="Lookup_AgeDays" xml:space="preserve">
+    <value>{0} 天</value>
+  </data>
+  <data name="Lookup_AgeMonths" xml:space="preserve">
+    <value>{0} 个月</value>
+  </data>
+  <data name="Lookup_AgeOneDay" xml:space="preserve">
+    <value>1 天</value>
+  </data>
+  <data name="Lookup_AgeYears" xml:space="preserve">
+    <value>{0} 年</value>
+  </data>
+  <data name="Lookup_DateWithAge" xml:space="preserve">
+    <value>{0}（{1}前）</value>
+  </data>
+  <data name="Lookup_NotAvailable" xml:space="preserve">
+    <value>不可用</value>
+  </data>
+  <data name="Lookup_RdapBootstrapFailed" xml:space="preserve">
+    <value>无法加载 IANA 的 RDAP 列表。</value>
+  </data>
+  <data name="Lookup_RdapDisclosure" xml:space="preserve">
+    <value>域名注册查询会把域名 "{0}" 发送给其注册局的 RDAP 服务（通过 data.iana.org 上的 IANA 列表找到）。该服务可能会看到这次查询。</value>
+  </data>
+  <data name="Lookup_RdapHttpStatus" xml:space="preserve">
+    <value>RDAP 服务返回了 {0}。</value>
+  </data>
+  <data name="Lookup_RdapNoDomain" xml:space="preserve">
+    <value>此地址没有可查询的注册域名。</value>
+  </data>
+  <data name="Lookup_RdapNoRegistrationDate" xml:space="preserve">
+    <value>没有注册日期</value>
+  </data>
+  <data name="Lookup_RdapNoService" xml:space="preserve">
+    <value>没有为 .{0} 列出 RDAP 服务。</value>
+  </data>
+  <data name="Lookup_RdapNotFound" xml:space="preserve">
+    <value>注册局没有此域名的记录。</value>
+  </data>
+  <data name="Lookup_RdapRateLimited" xml:space="preserve">
+    <value>RDAP 服务正在限制请求。请稍后再试。</value>
+  </data>
+  <data name="Lookup_RdapRegisteredAgo" xml:space="preserve">
+    <value>注册于 {0}前</value>
+  </data>
+  <data name="Lookup_RdapTimeout" xml:space="preserve">
+    <value>RDAP 服务未及时响应。</value>
+  </data>
+  <data name="Lookup_RdapTitle" xml:space="preserve">
+    <value>域名注册</value>
+  </data>
+  <data name="Lookup_RdapUnexpectedAnswer" xml:space="preserve">
+    <value>RDAP 服务返回了意外的应答。</value>
+  </data>
+  <data name="Lookup_RdapUnreachable" xml:space="preserve">
+    <value>无法连接到 RDAP 服务。</value>
+  </data>
+  <data name="Lookup_RowDomain" xml:space="preserve">
+    <value>域名</value>
+  </data>
+  <data name="Lookup_RowExpires" xml:space="preserve">
+    <value>到期</value>
+  </data>
+  <data name="Lookup_RowLastChanged" xml:space="preserve">
+    <value>最后更改</value>
+  </data>
+  <data name="Lookup_RowRegistered" xml:space="preserve">
+    <value>注册时间</value>
+  </data>
+  <data name="Lookup_RowRegistrar" xml:space="preserve">
+    <value>注册商</value>
+  </data>
+  <data name="Lookup_RowResult" xml:space="preserve">
+    <value>结果</value>
+  </data>
+  <data name="Lookup_RowSource" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="Lookup_RowStatus" xml:space="preserve">
+    <value>状态</value>
+  </data>
   <data name="Picker_AlwaysAsk" xml:space="preserve">
     <value>总是询问</value>
   </data>
@@ -650,6 +737,12 @@
   </data>
   <data name="Security_IncludeCertificateRecordsToolTip" xml:space="preserve">
     <value>仅在单击“检查连接”时使用。CAA 需要进行 DNS 查询；CT 会检查证书中嵌入的证书透明度证据。</value>
+  </data>
+  <data name="Security_LookupDomainRegistration" xml:space="preserve">
+    <value>查询域名注册信息 (RDAP)</value>
+  </data>
+  <data name="Security_LookupDomainRegistrationToolTip" xml:space="preserve">
+    <value>仅在你点击“检查连接”时使用。会把域名（例如 example.com）而不是完整 URL 发送给 IANA 列出的注册局 RDAP 服务。</value>
   </data>
   <data name="Security_ManualProbes" xml:space="preserve">
     <value>手动探测</value>
