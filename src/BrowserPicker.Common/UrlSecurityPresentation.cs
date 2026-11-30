@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net;
+using BrowserPicker.Common.Resources;
 
 namespace BrowserPicker.Common;
 
@@ -66,7 +67,7 @@ public sealed record UrlSecurityPresentation(
 				Array.Empty<UrlDisplaySegment>(),
 				string.Empty,
 				UrlSecuritySchemeState.Neutral,
-				"No URL to inspect.",
+				Strings.Picker_UrlNothingToInspect,
 				string.Empty,
 				Array.Empty<UrlToolTipLine>(),
 				null
@@ -79,9 +80,9 @@ public sealed record UrlSecurityPresentation(
 				[new UrlDisplaySegment(displayUrl, UrlDisplaySegmentKind.Other)],
 				"URL",
 				UrlSecuritySchemeState.Neutral,
-				"This text is not an absolute URL.",
+				Strings.Picker_UrlNotAbsolute,
 				displayUrl,
-				[new UrlToolTipLine("URL", "This text is not an absolute URL.")],
+				[new UrlToolTipLine(Strings.Picker_UrlLabelUrl, Strings.Picker_UrlNotAbsolute)],
 				null
 			);
 		}
@@ -185,9 +186,9 @@ public sealed record UrlSecurityPresentation(
 	{
 		return
 		[
-			new UrlToolTipLine("Scheme", BuildSchemeToolTip(uri, UrlSecuritySchemeState.Neutral)),
-			new UrlToolTipLine("Path", filePath),
-			new UrlToolTipLine("Note", "No network request was made."),
+			new UrlToolTipLine(Strings.Picker_UrlLabelScheme, BuildSchemeToolTip(uri, UrlSecuritySchemeState.Neutral)),
+			new UrlToolTipLine(Strings.Picker_UrlLabelPath, filePath),
+			new UrlToolTipLine(Strings.Picker_UrlLabelNote, Strings.Picker_UrlNoNetworkRequest),
 		];
 	}
 
@@ -205,9 +206,9 @@ public sealed record UrlSecurityPresentation(
 	{
 		return schemeState switch
 		{
-			UrlSecuritySchemeState.Secure => "HTTPS (secure scheme; TLS was not checked)",
-			UrlSecuritySchemeState.Insecure => "HTTP (not encrypted)",
-			_ => $"{uri.Scheme.ToUpperInvariant()} (local scheme)",
+			UrlSecuritySchemeState.Secure => Strings.Picker_UrlSchemeHttps,
+			UrlSecuritySchemeState.Insecure => Strings.Picker_UrlSchemeHttp,
+			_ => string.Format(Strings.Picker_UrlSchemeLocal, uri.Scheme.ToUpperInvariant()),
 		};
 	}
 
@@ -218,16 +219,16 @@ public sealed record UrlSecurityPresentation(
 		string? asciiHost
 	)
 	{
-		var lines = new List<UrlToolTipLine> { new("Scheme", schemeToolTip) };
+		var lines = new List<UrlToolTipLine> { new(Strings.Picker_UrlLabelScheme, schemeToolTip) };
 
 		if (!string.IsNullOrWhiteSpace(unicodeHost))
 		{
-			lines.Add(new UrlToolTipLine("Host", unicodeHost));
+			lines.Add(new UrlToolTipLine(Strings.Picker_UrlLabelHost, unicodeHost));
 		}
 
 		if (!string.IsNullOrWhiteSpace(registrableDomain))
 		{
-			lines.Add(new UrlToolTipLine("Highlighted domain", registrableDomain));
+			lines.Add(new UrlToolTipLine(Strings.Picker_UrlLabelHighlightedDomain, registrableDomain));
 		}
 
 		if (
@@ -236,16 +237,19 @@ public sealed record UrlSecurityPresentation(
 			&& !string.Equals(unicodeHost, asciiHost, StringComparison.OrdinalIgnoreCase)
 		)
 		{
-			lines.Add(new UrlToolTipLine("IDN ASCII", asciiHost));
+			lines.Add(new UrlToolTipLine(Strings.Picker_UrlLabelIdnAscii, asciiHost));
 		}
 
-		lines.Add(new UrlToolTipLine("Note", "No network request was made."));
+		lines.Add(new UrlToolTipLine(Strings.Picker_UrlLabelNote, Strings.Picker_UrlNoNetworkRequest));
 		return lines;
 	}
 
 	private static string BuildToolTip(IReadOnlyList<UrlToolTipLine> lines)
 	{
-		return string.Join(Environment.NewLine, lines.Select(line => $"{line.Label}: {line.Value}"));
+		return string.Join(
+			Environment.NewLine,
+			lines.Select(line => string.Format(Strings.Common_LabelValue, line.Label, line.Value))
+		);
 	}
 
 	private static IReadOnlyList<UrlDisplaySegment> BuildSegments(

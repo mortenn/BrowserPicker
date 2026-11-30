@@ -456,12 +456,6 @@ public sealed class ConfigurationViewModel : ModelBase
 	}
 
 	/// <summary>
-	/// Match types available for per-URL rules. Excludes <see cref="MatchType.Default"/>, which is the special fallback and not a rule type.
-	/// </summary>
-	public static IEnumerable<MatchType> MatchTypesForRules { get; } =
-	[.. Enum.GetValues<MatchType>().Where(t => t != MatchType.Default)];
-
-	/// <summary>
 	/// Gets or sets the match type for defining a new default setting.
 	/// </summary>
 	public MatchType NewDefaultMatchType
@@ -1393,7 +1387,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	/// <summary>
 	/// The source app detected when Browser Picker started, for display in the tester.
 	/// </summary>
-	public string DetectedSourceApp => SourceApp.Display(ParentViewModel.SourceApp);
+	public string DetectedSourceApp => ParentViewModel.SourceApp ?? Strings.TestDefaults_UnknownSourceApp;
 
 	/// <summary>
 	/// The browser name that would be selected for <see cref="TestDefaultsURL"/> based on configured defaults only.

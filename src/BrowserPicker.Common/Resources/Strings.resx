@@ -96,11 +96,17 @@
   <data name="Common_Enabled" xml:space="preserve">
     <value>Enabled</value>
   </data>
+  <data name="Common_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
   <data name="Common_Feedback" xml:space="preserve">
     <value>Feedback</value>
   </data>
   <data name="Common_Hidden" xml:space="preserve">
     <value>Hidden</value>
+  </data>
+  <data name="Common_LabelValue" xml:space="preserve">
+    <value>{0}: {1}</value>
   </data>
   <data name="Common_Ok" xml:space="preserve">
     <value>OK</value>
@@ -297,11 +303,65 @@
   <data name="ConnectionCheck_BeforeYouStart" xml:space="preserve">
     <value>Before you start</value>
   </data>
+  <data name="ConnectionCheck_CaaAligned" xml:space="preserve">
+    <value>Aligned</value>
+  </data>
+  <data name="ConnectionCheck_CaaNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="ConnectionCheck_CaaUnaligned" xml:space="preserve">
+    <value>Unaligned</value>
+  </data>
   <data name="ConnectionCheck_CancelCheck" xml:space="preserve">
     <value>Cancel check</value>
   </data>
+  <data name="ConnectionCheck_CertificateExpiring" xml:space="preserve">
+    <value>Expiring</value>
+  </data>
+  <data name="ConnectionCheck_CertificateNotYetValid" xml:space="preserve">
+    <value>Not valid yet</value>
+  </data>
+  <data name="ConnectionCheck_ChainOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
   <data name="ConnectionCheck_Check" xml:space="preserve">
     <value>Check connection</value>
+  </data>
+  <data name="ConnectionCheck_CipherInsecure" xml:space="preserve">
+    <value>Insecure</value>
+  </data>
+  <data name="ConnectionCheck_CipherInsecureDetail" xml:space="preserve">
+    <value>Insecure. This connection used an obsolete TLS protocol.</value>
+  </data>
+  <data name="ConnectionCheck_CipherNotPostQuantum" xml:space="preserve">
+    <value>Not post-quantum</value>
+  </data>
+  <data name="ConnectionCheck_CipherNotPostQuantumDetail" xml:space="preserve">
+    <value>Not post-quantum. No obvious weak cipher was reported, but this is not a modern post-quantum TLS signal.</value>
+  </data>
+  <data name="ConnectionCheck_CipherPostQuantum" xml:space="preserve">
+    <value>Strong</value>
+  </data>
+  <data name="ConnectionCheck_CipherPostQuantumDetail" xml:space="preserve">
+    <value>Strong. Modern encryption with a post-quantum key exchange signal.</value>
+  </data>
+  <data name="ConnectionCheck_CipherStrongClassical" xml:space="preserve">
+    <value>Strong classical</value>
+  </data>
+  <data name="ConnectionCheck_CipherStrongClassicalDetail" xml:space="preserve">
+    <value>Strong classical (not post-quantum). Modern TLS encryption; no post-quantum key exchange was reported.</value>
+  </data>
+  <data name="ConnectionCheck_CipherUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="ConnectionCheck_CipherUnknownDetail" xml:space="preserve">
+    <value>Unknown. BrowserPicker could not read the negotiated cipher suite.</value>
+  </data>
+  <data name="ConnectionCheck_CipherWeak" xml:space="preserve">
+    <value>Weak</value>
+  </data>
+  <data name="ConnectionCheck_CipherWeakDetail" xml:space="preserve">
+    <value>Weak. The negotiated cipher uses older cryptography.</value>
   </data>
   <data name="ConnectionCheck_Confirm" xml:space="preserve">
     <value>Checking the TLS certificate will contact only the target host ({0}). The website and network proxies may see this connection.</value>
@@ -309,8 +369,77 @@
   <data name="ConnectionCheck_ConfirmWithRecords" xml:space="preserve">
     <value>Checking the TLS certificate will contact the target host ({0}) and may query DNS for CAA records. The website, DNS resolver, and network proxies may see this activity.</value>
   </data>
+  <data name="ConnectionCheck_HostMatchNo" xml:space="preserve">
+    <value>No ({0})</value>
+  </data>
+  <data name="ConnectionCheck_HostMatchYes" xml:space="preserve">
+    <value>Yes ({0})</value>
+  </data>
+  <data name="ConnectionCheck_LabelCaa" xml:space="preserve">
+    <value>CAA</value>
+  </data>
+  <data name="ConnectionCheck_LabelCaaAndTransparency" xml:space="preserve">
+    <value>CAA / certificate transparency</value>
+  </data>
+  <data name="ConnectionCheck_LabelCertificateTransparency" xml:space="preserve">
+    <value>Certificate transparency</value>
+  </data>
+  <data name="ConnectionCheck_LabelChain" xml:space="preserve">
+    <value>Chain</value>
+  </data>
+  <data name="ConnectionCheck_LabelCipherStrength" xml:space="preserve">
+    <value>Cipher strength</value>
+  </data>
+  <data name="ConnectionCheck_LabelCipherSuite" xml:space="preserve">
+    <value>Cipher suite</value>
+  </data>
+  <data name="ConnectionCheck_LabelCommonName" xml:space="preserve">
+    <value>Common name</value>
+  </data>
+  <data name="ConnectionCheck_LabelExpires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="ConnectionCheck_LabelHostMatch" xml:space="preserve">
+    <value>Host match</value>
+  </data>
+  <data name="ConnectionCheck_LabelIssuer" xml:space="preserve">
+    <value>Issuer</value>
+  </data>
+  <data name="ConnectionCheck_LabelProtocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="ConnectionCheck_LabelSanDnsNames" xml:space="preserve">
+    <value>SAN DNS names</value>
+  </data>
+  <data name="ConnectionCheck_LabelSubject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="ConnectionCheck_LabelTarget" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="ConnectionCheck_LabelValidation" xml:space="preserve">
+    <value>Validation</value>
+  </data>
+  <data name="ConnectionCheck_LabelValidFrom" xml:space="preserve">
+    <value>Valid from</value>
+  </data>
+  <data name="ConnectionCheck_NamesAndMore" xml:space="preserve">
+    <value>{0}, and {1} more</value>
+  </data>
   <data name="ConnectionCheck_NetworkDisabled" xml:space="preserve">
     <value>Network checks are disabled in settings.</value>
+  </data>
+  <data name="ConnectionCheck_NoCertificate" xml:space="preserve">
+    <value>The TLS handshake completed without a certificate.</value>
+  </data>
+  <data name="ConnectionCheck_NotChecked" xml:space="preserve">
+    <value>Not checked</value>
+  </data>
+  <data name="ConnectionCheck_RecordsNoCaa" xml:space="preserve">
+    <value>No CAA</value>
+  </data>
+  <data name="ConnectionCheck_RecordsReview" xml:space="preserve">
+    <value>Review</value>
   </data>
   <data name="ConnectionCheck_ReportCanceled" xml:space="preserve">
     <value>The connection check was canceled or timed out.</value>
@@ -318,11 +447,32 @@
   <data name="ConnectionCheck_ReportFailed" xml:space="preserve">
     <value>The connection check failed: {0}</value>
   </data>
+  <data name="ConnectionCheck_ReportHeading" xml:space="preserve">
+    <value>Connection check for {0}</value>
+  </data>
+  <data name="ConnectionCheck_ReportPrivacy" xml:space="preserve">
+    <value>Privacy: this check contacted only the target host ({0}:{1}). The website and network proxies may see the connection.</value>
+  </data>
+  <data name="ConnectionCheck_ReportPrivacyWithRecords" xml:space="preserve">
+    <value>Privacy: this check contacted the target host ({0}:{1}) and may have queried DNS for CAA records. The website, DNS resolver, and network proxies may see this activity.</value>
+  </data>
   <data name="ConnectionCheck_ReviewNote" xml:space="preserve">
     <value>Review the privacy note, then start the check when you are ready.</value>
   </data>
   <data name="ConnectionCheck_RowConnection" xml:space="preserve">
     <value>Connection</value>
+  </data>
+  <data name="ConnectionCheck_SectionCertificate" xml:space="preserve">
+    <value>Certificate</value>
+  </data>
+  <data name="ConnectionCheck_SectionEncryption" xml:space="preserve">
+    <value>Encryption</value>
+  </data>
+  <data name="ConnectionCheck_SectionOverview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="ConnectionCheck_SectionTransparency" xml:space="preserve">
+    <value>Transparency</value>
   </data>
   <data name="ConnectionCheck_StatusCanceled" xml:space="preserve">
     <value>Connection check canceled</value>
@@ -336,11 +486,26 @@
   <data name="ConnectionCheck_StatusLookingUp" xml:space="preserve">
     <value>Looking up domain information...</value>
   </data>
+  <data name="ConnectionCheck_StatusReady" xml:space="preserve">
+    <value>Ready</value>
+  </data>
   <data name="ConnectionCheck_StatusRunning" xml:space="preserve">
     <value>Checking connection...</value>
   </data>
   <data name="ConnectionCheck_StatusUnavailable" xml:space="preserve">
     <value>Cannot check this connection</value>
+  </data>
+  <data name="ConnectionCheck_TargetNoHost" xml:space="preserve">
+    <value>This URL does not include a host name to check.</value>
+  </data>
+  <data name="ConnectionCheck_TargetNotAbsolute" xml:space="preserve">
+    <value>This is not an absolute URL, so there is no TLS host to check.</value>
+  </data>
+  <data name="ConnectionCheck_TargetNotHttps" xml:space="preserve">
+    <value>TLS certificate checks are only available for HTTPS URLs. This URL uses {0}.</value>
+  </data>
+  <data name="ConnectionCheck_TargetNoUrl" xml:space="preserve">
+    <value>No URL is available to check.</value>
   </data>
   <data name="ConnectionCheck_ToolTipDefault" xml:space="preserve">
     <value>Check the TLS certificate. This contacts the target host and may be visible to the website or proxies.</value>
@@ -356,6 +521,24 @@
   </data>
   <data name="ConnectionCheck_ToolTipWarnings" xml:space="preserve">
     <value>Connection check found warnings</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyInconclusive" xml:space="preserve">
+    <value>Inconclusive. The certificate has a transparency extension, but BrowserPicker could not read its timestamps.</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyNormalMany" xml:space="preserve">
+    <value>Looks normal. The certificate includes {0} transparency timestamps, newest {1}.</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyNormalOne" xml:space="preserve">
+    <value>Looks normal. The certificate includes 1 transparency timestamp, newest {0}.</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyNoSct" xml:space="preserve">
+    <value>No embedded SCT extension found</value>
+  </data>
+  <data name="ConnectionCheck_Valid" xml:space="preserve">
+    <value>Valid</value>
+  </data>
+  <data name="ConnectionCheck_ValidationProblems" xml:space="preserve">
+    <value>Problems found ({0})</value>
   </data>
   <data name="Crash_Details" xml:space="preserve">
     <value>Exception details:</value>
@@ -377,6 +560,9 @@
   </data>
   <data name="Defaults_MatchBy" xml:space="preserve">
     <value>Match by</value>
+  </data>
+  <data name="Defaults_NoProfile" xml:space="preserve">
+    <value>(none)</value>
   </data>
   <data name="Defaults_Pattern" xml:space="preserve">
     <value>Pattern</value>
@@ -807,6 +993,21 @@
   <data name="Lookup_UrlhausUnreachable" xml:space="preserve">
     <value>URLhaus could not be reached.</value>
   </data>
+  <data name="MatchType_Contains" xml:space="preserve">
+    <value>Contains</value>
+  </data>
+  <data name="MatchType_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="MatchType_Hostname" xml:space="preserve">
+    <value>Hostname</value>
+  </data>
+  <data name="MatchType_Prefix" xml:space="preserve">
+    <value>Prefix</value>
+  </data>
+  <data name="MatchType_Regex" xml:space="preserve">
+    <value>Regex</value>
+  </data>
   <data name="Picker_AlwaysAsk" xml:space="preserve">
     <value>Always ask</value>
   </data>
@@ -839,6 +1040,45 @@
   </data>
   <data name="Picker_ShowProfiles" xml:space="preserve">
     <value>Show profiles</value>
+  </data>
+  <data name="Picker_UrlLabelHighlightedDomain" xml:space="preserve">
+    <value>Highlighted domain</value>
+  </data>
+  <data name="Picker_UrlLabelHost" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="Picker_UrlLabelIdnAscii" xml:space="preserve">
+    <value>IDN ASCII</value>
+  </data>
+  <data name="Picker_UrlLabelNote" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Picker_UrlLabelPath" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="Picker_UrlLabelScheme" xml:space="preserve">
+    <value>Scheme</value>
+  </data>
+  <data name="Picker_UrlLabelUrl" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="Picker_UrlNoNetworkRequest" xml:space="preserve">
+    <value>No network request was made.</value>
+  </data>
+  <data name="Picker_UrlNotAbsolute" xml:space="preserve">
+    <value>This text is not an absolute URL.</value>
+  </data>
+  <data name="Picker_UrlNothingToInspect" xml:space="preserve">
+    <value>No URL to inspect.</value>
+  </data>
+  <data name="Picker_UrlSchemeHttp" xml:space="preserve">
+    <value>HTTP (not encrypted)</value>
+  </data>
+  <data name="Picker_UrlSchemeHttps" xml:space="preserve">
+    <value>HTTPS (secure scheme; TLS was not checked)</value>
+  </data>
+  <data name="Picker_UrlSchemeLocal" xml:space="preserve">
+    <value>{0} (local scheme)</value>
   </data>
   <data name="Privacy_OpenInPrivacyMode" xml:space="preserve">
     <value>Open in privacy mode</value>
@@ -996,8 +1236,20 @@
   <data name="TestDefaults_SourceApp" xml:space="preserve">
     <value>Source app:</value>
   </data>
+  <data name="TestDefaults_UnknownSourceApp" xml:space="preserve">
+    <value>(unknown)</value>
+  </data>
   <data name="TestDefaults_Url" xml:space="preserve">
     <value>URL:</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>System</value>
   </data>
   <data name="UrlEditor_Heading" xml:space="preserve">
     <value>Edit target URL</value>

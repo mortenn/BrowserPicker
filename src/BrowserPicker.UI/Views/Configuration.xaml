@@ -120,12 +120,6 @@
 
 			<converters:IconFileToImageConverter x:Key="IconConverter" />
 
-			<ObjectDataProvider x:Key="ThemeModes" MethodName="GetValues" ObjectType="{x:Type system:Enum}">
-				<ObjectDataProvider.MethodParameters>
-					<x:Type TypeName="common:ThemeMode" />
-				</ObjectDataProvider.MethodParameters>
-			</ObjectDataProvider>
-
 			<DataTemplate x:Key="BrowserIcon" DataType="{x:Type viewModels:BrowserViewModel}">
 				<Image Margin="0,0,0,0" d:DataContext="{DynamicResource DefaultIcon}" DataContext="{Binding Model.IconPath, Converter={StaticResource IconConverter}}">
 					<Image.Style>
@@ -447,7 +441,13 @@
 							<TextBlock Margin="0,4,0,6" FontWeight="Bold" Text="{x:Static res:Strings.Config_Appearance}" />
 							<StackPanel Margin="0,0,0,8" Orientation="Horizontal">
 								<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Config_Theme}" />
-								<ComboBox Width="120" VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource ThemeModes}}" SelectedItem="{Binding Settings.ThemeMode}" />
+								<ComboBox
+									Width="120"
+									VerticalAlignment="Center"
+									DisplayMemberPath="Label"
+									ItemsSource="{x:Static viewModels:ThemeModeOptions.All}"
+									SelectedValue="{Binding Settings.ThemeMode}"
+									SelectedValuePath="Mode" />
 							</StackPanel>
 							<StackPanel Margin="0,0,0,8" Orientation="Horizontal">
 								<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Config_FontSize}" />
@@ -758,9 +758,11 @@
 									<DataTemplate DataType="common:DefaultSetting">
 										<ComboBox
 											MinWidth="130"
+											DisplayMemberPath="Label"
 											IsSynchronizedWithCurrentItem="False"
-											ItemsSource="{x:Static viewModels:ConfigurationViewModel.MatchTypesForRules}"
-											SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged}"
+											ItemsSource="{x:Static viewModels:MatchTypeOptions.ForRules}"
+											SelectedValue="{Binding Type, UpdateSourceTrigger=PropertyChanged}"
+											SelectedValuePath="Type"
 											Style="{StaticResource DefaultsGridComboBoxStyle}" />
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
@@ -897,8 +899,10 @@
 							MinWidth="100"
 							MinHeight="28"
 							VerticalContentAlignment="Center"
-							ItemsSource="{x:Static viewModels:ConfigurationViewModel.MatchTypesForRules}"
-							SelectedItem="{Binding NewDefaultMatchType}" />
+							DisplayMemberPath="Label"
+							ItemsSource="{x:Static viewModels:MatchTypeOptions.ForRules}"
+							SelectedValue="{Binding NewDefaultMatchType}"
+							SelectedValuePath="Type" />
 						<TextBox
 							Grid.Column="1"
 							MinHeight="28"

@@ -30,7 +30,7 @@ public sealed class ConnectionCheckViewModel : ModelBase
 	private readonly bool skip_confirmation;
 	private readonly IReadOnlyList<IExternalLookup> lookups = [];
 	private CancellationTokenSource? cancellation;
-	private string status = "Ready";
+	private string status = Strings.ConnectionCheck_StatusReady;
 	private string? reportText;
 	private ConnectionCheckIndicatorState result_state;
 	private bool has_summary;
@@ -93,11 +93,10 @@ public sealed class ConnectionCheckViewModel : ModelBase
 
 	public ObservableCollection<ConnectionCheckSectionViewModel> Sections { get; } = [];
 
-	public ConnectionCheckSectionViewModel? OverviewSection =>
-		Sections.FirstOrDefault(section => section.Title == "Overview");
+	public ConnectionCheckSectionViewModel? OverviewSection => Sections.FirstOrDefault(section => section.IsOverview);
 
 	public IEnumerable<ConnectionCheckSectionViewModel> CollapsibleSections =>
-		Sections.Where(section => section.Title != "Overview");
+		Sections.Where(section => !section.IsOverview);
 
 	public string Status
 	{
@@ -297,42 +296,55 @@ public sealed class ConnectionCheckViewModel : ModelBase
 		Details.Clear();
 		Sections.Clear();
 		AddSection(
-			"Overview",
+			Strings.ConnectionCheck_SectionOverview,
 			string.Empty,
 			[
-				new ConnectionCheckDetailViewModel("Target", summary.Uri.ToString()),
-				new ConnectionCheckDetailViewModel("Validation", summary.ValidationText),
-				new ConnectionCheckDetailViewModel("Host match", summary.HostMatchText),
-				new ConnectionCheckDetailViewModel("Chain", summary.ChainText),
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelTarget, summary.Uri.ToString()),
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelValidation, summary.ValidationText),
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelHostMatch, summary.HostMatchText),
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelChain, summary.ChainText),
+			],
+			isOverview: true
+		);
+		AddSection(
+			Strings.ConnectionCheck_SectionCertificate,
+			FormatCertificateValidity(GetCertificateValidity(summary)),
+			[
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelIssuer, summary.Issuer),
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelSubject, summary.Subject),
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelCommonName, summary.CommonName),
+				new ConnectionCheckDetailViewModel(
+					Strings.ConnectionCheck_LabelSanDnsNames,
+					summary.SubjectAlternativeNamesText
+				),
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelValidFrom, summary.ValidFromText),
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelExpires, summary.ExpiresText),
 			]
 		);
 		AddSection(
-			"Certificate",
-			FormatCertificateSummary(summary),
+			Strings.ConnectionCheck_SectionEncryption,
+			summary.CipherStrengthName ?? Strings.ConnectionCheck_CipherUnknown,
 			[
-				new ConnectionCheckDetailViewModel("Issuer", summary.Issuer),
-				new ConnectionCheckDetailViewModel("Subject", summary.Subject),
-				new ConnectionCheckDetailViewModel("Common name", summary.CommonName),
-				new ConnectionCheckDetailViewModel("SAN DNS names", summary.SubjectAlternativeNamesText),
-				new ConnectionCheckDetailViewModel("Valid from", summary.ValidFromText),
-				new ConnectionCheckDetailViewModel("Expires", summary.ExpiresText),
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelProtocol, summary.ProtocolText),
+				new ConnectionCheckDetailViewModel(
+					Strings.ConnectionCheck_LabelCipherStrength,
+					summary.CipherStrengthText
+				),
+				new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelCipherSuite, summary.CipherSuiteText),
 			]
 		);
 		AddSection(
-			"Encryption",
-			FormatCipherSummary(summary.CipherStrengthText),
+			Strings.ConnectionCheck_SectionTransparency,
+			FormatRecordsSummary(summary.CertificateAuthorityAuthorization, summary.TransparencyState),
 			[
-				new ConnectionCheckDetailViewModel("Protocol", summary.ProtocolText),
-				new ConnectionCheckDetailViewModel("Cipher strength", summary.CipherStrengthText),
-				new ConnectionCheckDetailViewModel("Cipher suite", summary.CipherSuiteText),
-			]
-		);
-		AddSection(
-			"Transparency",
-			FormatRecordsSummary(summary.CertificateAuthorityAuthorizationText, summary.CertificateTransparencyText),
-			[
-				new ConnectionCheckDetailViewModel("CAA", summary.CertificateAuthorityAuthorizationText),
-				new ConnectionCheckDetailViewModel("Certificate transparency", summary.CertificateTransparencyText),
+				new ConnectionCheckDetailViewModel(
+					Strings.ConnectionCheck_LabelCaa,
+					summary.CertificateAuthorityAuthorizationText
+				),
+				new ConnectionCheckDetailViewModel(
+					Strings.ConnectionCheck_LabelCertificateTransparency,
+					summary.CertificateTransparencyText
+				),
 			]
 		);
 		ReportText = null;
@@ -340,12 +352,21 @@ public sealed class ConnectionCheckViewModel : ModelBase
 		HasSummary = true;
 	}
 
-	private void AddSection(string title, string summary, IEnumerable<ConnectionCheckDetailViewModel> details)
+	/// <summary>
+	/// Adds a section with the rows that have a value. The overview section is shown above the others
+	/// and is found by <paramref name="isOverview"/>, not by its title, because the title is translated.
+	/// </summary>
+	private void AddSection(
+		string title,
+		string summary,
+		IEnumerable<ConnectionCheckDetailViewModel> details,
+		bool isOverview = false
+	)
 	{
 		var rows = details.Where(detail => !string.IsNullOrWhiteSpace(detail.Value)).ToArray();
 		if (rows.Length > 0)
 		{
-			Sections.Add(new ConnectionCheckSectionViewModel(title, summary, rows));
+			Sections.Add(new ConnectionCheckSectionViewModel(title, summary, rows, isOverview));
 			foreach (var row in rows)
 			{
 				Details.Add(row);
@@ -353,41 +374,43 @@ public sealed class ConnectionCheckViewModel : ModelBase
 		}
 	}
 
-	private static string FormatCertificateSummary(TlsCertificateSummary summary)
+	private static CertificateValidity GetCertificateValidity(TlsCertificateSummary summary)
 	{
 		var now = DateTimeOffset.Now;
 		if (summary.ValidFrom > now)
 		{
-			return "Not valid yet";
+			return CertificateValidity.NotYetValid;
 		}
 
-		return summary.Expires <= now.AddDays(30) ? "Expiring" : "Valid";
+		return summary.Expires <= now.AddDays(30) ? CertificateValidity.Expiring : CertificateValidity.Valid;
 	}
 
-	private static string FormatCipherSummary(string? cipherStrength)
+	private static string FormatCertificateValidity(CertificateValidity validity) =>
+		validity switch
+		{
+			CertificateValidity.NotYetValid => Strings.ConnectionCheck_CertificateNotYetValid,
+			CertificateValidity.Expiring => Strings.ConnectionCheck_CertificateExpiring,
+			_ => Strings.ConnectionCheck_Valid,
+		};
+
+	private static string FormatRecordsSummary(
+		CertificateAuthorityAuthorizationStatus caa,
+		CertificateTransparencyState ct
+	)
 	{
-		if (string.IsNullOrWhiteSpace(cipherStrength))
+		if (caa == CertificateAuthorityAuthorizationStatus.Aligned && ct == CertificateTransparencyState.LooksNormal)
 		{
-			return "Unknown";
+			return Strings.ConnectionCheck_CaaAligned;
 		}
 
-		var end = cipherStrength.IndexOfAny(['.', '(']);
-		return end > 0 ? cipherStrength[..end].Trim() : cipherStrength;
-	}
-
-	private static string FormatRecordsSummary(string caa, string ct)
-	{
-		if (caa == "Aligned" && ct.StartsWith("Looks normal", StringComparison.OrdinalIgnoreCase))
+		if (caa == CertificateAuthorityAuthorizationStatus.NotChecked || ct == CertificateTransparencyState.NotChecked)
 		{
-			return "Aligned";
+			return Strings.ConnectionCheck_NotChecked;
 		}
 
-		if (caa == "Not checked" || ct == "Not checked")
-		{
-			return "Not checked";
-		}
-
-		return caa == "None" ? "No CAA" : "Review";
+		return caa == CertificateAuthorityAuthorizationStatus.None
+			? Strings.ConnectionCheck_RecordsNoCaa
+			: Strings.ConnectionCheck_RecordsReview;
 	}
 
 	private static ConnectionCheckIndicatorState ClassifySummary(TlsCertificateSummary summary)
@@ -396,20 +419,17 @@ public sealed class ConnectionCheckViewModel : ModelBase
 			summary.PolicyErrors != System.Net.Security.SslPolicyErrors.None
 			|| !summary.HostNameMatchesCertificate
 			|| summary.ChainStatus.Count > 0
-			|| IsBadCipher(summary.CipherStrengthText)
-			|| summary.CertificateAuthorityAuthorizationText == "Unaligned"
+			|| summary.CipherStrength is TlsCipherStrength.Insecure or TlsCipherStrength.Weak
+			|| summary.CertificateAuthorityAuthorization == CertificateAuthorityAuthorizationStatus.Unaligned
 		)
 		{
 			return ConnectionCheckIndicatorState.Error;
 		}
 
 		if (
-			FormatCertificateSummary(summary) != "Valid"
-			|| IsIncompleteTransparency(
-				summary.CertificateAuthorityAuthorizationText,
-				summary.CertificateTransparencyText
-			)
-			|| IsUnknownCipher(summary.CipherStrengthText)
+			GetCertificateValidity(summary) != CertificateValidity.Valid
+			|| IsIncompleteTransparency(summary.CertificateAuthorityAuthorization, summary.TransparencyState)
+			|| summary.CipherStrength is TlsCipherStrength.Unknown or TlsCipherStrength.NotPostQuantum
 		)
 		{
 			return ConnectionCheckIndicatorState.Warning;
@@ -418,28 +438,16 @@ public sealed class ConnectionCheckViewModel : ModelBase
 		return ConnectionCheckIndicatorState.Good;
 	}
 
-	private static bool IsBadCipher(string? cipherStrength)
+	private static bool IsIncompleteTransparency(
+		CertificateAuthorityAuthorizationStatus caa,
+		CertificateTransparencyState ct
+	)
 	{
-		return StartsWithAny(cipherStrength, "Insecure", "Weak");
-	}
-
-	private static bool IsUnknownCipher(string? cipherStrength)
-	{
-		return StartsWithAny(cipherStrength, "Unknown", "Not post-quantum");
-	}
-
-	private static bool IsIncompleteTransparency(string caa, string ct)
-	{
-		return caa is "None" or "Not checked"
-			|| ct == "Not checked"
-			|| ct.StartsWith("No embedded", StringComparison.OrdinalIgnoreCase)
-			|| ct.StartsWith("Inconclusive", StringComparison.OrdinalIgnoreCase);
-	}
-
-	private static bool StartsWithAny(string? value, params string[] prefixes)
-	{
-		return !string.IsNullOrWhiteSpace(value)
-			&& prefixes.Any(prefix => value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+		return caa is CertificateAuthorityAuthorizationStatus.None or CertificateAuthorityAuthorizationStatus.NotChecked
+			|| ct
+				is CertificateTransparencyState.NotChecked
+					or CertificateTransparencyState.NoEmbeddedTimestamps
+					or CertificateTransparencyState.Inconclusive;
 	}
 
 	private static bool IsDnsResolutionFailure(SocketException ex)
@@ -450,6 +458,13 @@ public sealed class ConnectionCheckViewModel : ModelBase
 	private DelegateCommand? start;
 	private DelegateCommand? cancel;
 	private DelegateCommand? close;
+
+	private enum CertificateValidity
+	{
+		Valid,
+		Expiring,
+		NotYetValid,
+	}
 }
 
 public sealed record ConnectionCheckDetailViewModel(string Label, string? Value);
@@ -457,5 +472,6 @@ public sealed record ConnectionCheckDetailViewModel(string Label, string? Value)
 public sealed record ConnectionCheckSectionViewModel(
 	string Title,
 	string Summary,
-	IReadOnlyList<ConnectionCheckDetailViewModel> Details
+	IReadOnlyList<ConnectionCheckDetailViewModel> Details,
+	bool IsOverview = false
 );

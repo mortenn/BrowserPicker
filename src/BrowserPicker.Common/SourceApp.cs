@@ -8,7 +8,7 @@ namespace BrowserPicker.Common;
 public static class SourceApp
 {
 	/// <summary>
-	/// How an unknown source app is shown in the log and the tester.
+	/// How an unknown source app is shown in the log.
 	/// </summary>
 	public const string UnknownDisplayName = "(unknown)";
 
