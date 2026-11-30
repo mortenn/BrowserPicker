@@ -151,6 +151,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		public bool HideManualConnectionCheck { get; set; }
 		public bool SkipConnectionCheckConfirmation { get; set; }
 		public bool LookupDomainRegistration { get; set; }
+		public bool LookupCrtSh { get; set; }
 
 		public bool AutoSizeWindow { get; set; } = true;
 		public bool CenterOnPrimaryMonitor { get; set; }
@@ -1020,6 +1021,7 @@ public sealed class ConfigurationViewModel : ModelBase
 			case nameof(IApplicationSettings.HideManualConnectionCheck):
 			case nameof(IApplicationSettings.SkipConnectionCheckConfirmation):
 			case nameof(IApplicationSettings.LookupDomainRegistration):
+			case nameof(IApplicationSettings.LookupCrtSh):
 				OnPropertyChanged(nameof(SelectedSecurityProfile));
 				apply_security_profile?.RaiseCanExecuteChanged();
 				break;

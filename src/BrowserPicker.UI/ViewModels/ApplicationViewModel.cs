@@ -643,6 +643,10 @@ public sealed class ApplicationViewModel : ModelBase
 		{
 			lookups.Add(new RdapDomainLookup());
 		}
+		if (Configuration.Settings.LookupCrtSh)
+		{
+			lookups.Add(new CertificateHistoryLookup());
+		}
 		return lookups;
 	}
 

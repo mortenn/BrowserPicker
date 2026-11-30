@@ -579,8 +579,44 @@
   <data name="Lookup_AgeYears" xml:space="preserve">
     <value>{0} 年</value>
   </data>
+  <data name="Lookup_CertificateHistoryDisclosure" xml:space="preserve">
+    <value>证书历史查询会把主机名 "{0}" 发送到 crt.sh（由 Sectigo 运营的公开证书透明度搜索服务）。</value>
+  </data>
+  <data name="Lookup_CtFirstCertificateAgo" xml:space="preserve">
+    <value>首个证书签发于 {0}前</value>
+  </data>
+  <data name="Lookup_CtHttpStatus" xml:space="preserve">
+    <value>crt.sh 返回了 {0}。该服务经常繁忙；请稍后再试。</value>
+  </data>
+  <data name="Lookup_CtIssuersMore" xml:space="preserve">
+    <value>{0} 等，另有 {1} 个</value>
+  </data>
+  <data name="Lookup_CtNoCertificates" xml:space="preserve">
+    <value>未找到证书</value>
+  </data>
+  <data name="Lookup_CtNoCertificatesDetail" xml:space="preserve">
+    <value>没有已记录的证书包含此主机名。仅由通配符证书（例如 *.example.com）覆盖的站点不会以自己的名称列出。</value>
+  </data>
+  <data name="Lookup_CtRateLimited" xml:space="preserve">
+    <value>crt.sh 正在限制请求。请稍后再试。</value>
+  </data>
+  <data name="Lookup_CtTimeout" xml:space="preserve">
+    <value>crt.sh 未及时响应。该服务经常繁忙；请稍后再试。</value>
+  </data>
+  <data name="Lookup_CtTitle" xml:space="preserve">
+    <value>证书历史</value>
+  </data>
+  <data name="Lookup_CtUnexpectedAnswer" xml:space="preserve">
+    <value>crt.sh 返回了意外的应答。</value>
+  </data>
+  <data name="Lookup_CtUnreachable" xml:space="preserve">
+    <value>无法连接到 crt.sh，或其应答过大。</value>
+  </data>
   <data name="Lookup_DateWithAge" xml:space="preserve">
     <value>{0}（{1}前）</value>
+  </data>
+  <data name="Lookup_NoHost" xml:space="preserve">
+    <value>此地址没有可查询的主机名。</value>
   </data>
   <data name="Lookup_NotAvailable" xml:space="preserve">
     <value>不可用</value>
@@ -624,14 +660,29 @@
   <data name="Lookup_RdapUnreachable" xml:space="preserve">
     <value>无法连接到 RDAP 服务。</value>
   </data>
+  <data name="Lookup_RowCertificates" xml:space="preserve">
+    <value>证书数</value>
+  </data>
   <data name="Lookup_RowDomain" xml:space="preserve">
     <value>域名</value>
   </data>
   <data name="Lookup_RowExpires" xml:space="preserve">
     <value>到期</value>
   </data>
+  <data name="Lookup_RowFirstIssued" xml:space="preserve">
+    <value>首次签发</value>
+  </data>
+  <data name="Lookup_RowHost" xml:space="preserve">
+    <value>主机</value>
+  </data>
+  <data name="Lookup_RowIssuers" xml:space="preserve">
+    <value>签发者</value>
+  </data>
   <data name="Lookup_RowLastChanged" xml:space="preserve">
     <value>最后更改</value>
+  </data>
+  <data name="Lookup_RowLatestIssued" xml:space="preserve">
+    <value>最近签发</value>
   </data>
   <data name="Lookup_RowRegistered" xml:space="preserve">
     <value>注册时间</value>
@@ -737,6 +788,12 @@
   </data>
   <data name="Security_IncludeCertificateRecordsToolTip" xml:space="preserve">
     <value>仅在单击“检查连接”时使用。CAA 需要进行 DNS 查询；CT 会检查证书中嵌入的证书透明度证据。</value>
+  </data>
+  <data name="Security_LookupCrtSh" xml:space="preserve">
+    <value>查询证书历史 (crt.sh)</value>
+  </data>
+  <data name="Security_LookupCrtShToolTip" xml:space="preserve">
+    <value>仅在你点击“检查连接”时使用。会把主机名（例如 www.example.com）而不是完整 URL 发送到 crt.sh（由 Sectigo 运营的公开证书透明度搜索服务）。</value>
   </data>
   <data name="Security_LookupDomainRegistration" xml:space="preserve">
     <value>查询域名注册信息 (RDAP)</value>
