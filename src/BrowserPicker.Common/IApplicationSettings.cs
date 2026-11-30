@@ -34,6 +34,11 @@ public interface IApplicationSettings : ISecuritySettings
 	bool OnlyCountBrowsersOnCurrentDesktop { get; set; }
 
 	/// <summary>
+	/// The keys that, held as a link opens, show the picker instead of opening the link automatically.
+	/// </summary>
+	ForcePickerKeys ForcePickerKeys { get; set; }
+
+	/// <summary>
 	/// Timeout for resolving underlying URL for an address
 	/// </summary>
 	int UrlLookupTimeoutMilliseconds { get; set; }

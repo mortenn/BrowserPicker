@@ -110,6 +110,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		public bool AlwaysPrompt { get; set; } = true;
 		public bool AlwaysUseDefaults { get; set; } = true;
 		public bool AlwaysAskWithoutDefault { get; set; }
+		public ForcePickerKeys ForcePickerKeys { get; set; }
 		public bool OnlyCountBrowsersOnCurrentDesktop { get; set; }
 		public int UrlLookupTimeoutMilliseconds { get; set; } = 2000;
 		public SerializableSettings.SortOrder SortBy { get; set; } = SerializableSettings.SortOrder.Alphabetical;

@@ -156,6 +156,12 @@
   <data name="Config_FontSize" xml:space="preserve">
     <value>字体大小：</value>
   </data>
+  <data name="Config_ForcePicker" xml:space="preserve">
+    <value>按住以显示选择窗口：</value>
+  </data>
+  <data name="Config_ForcePickerToolTip" xml:space="preserve">
+    <value>打开链接时，若按住所选的键或所选的锁定键已开启，即使规则会自动打开该链接，也会显示选择窗口。</value>
+  </data>
   <data name="Config_GroupProfiles" xml:space="preserve">
     <value>将配置文件归入所属浏览器</value>
   </data>
@@ -545,6 +551,27 @@
   </data>
   <data name="FileFilter_Json" xml:space="preserve">
     <value>JSON 文件 (*.json)|*.json|所有文件|*.*</value>
+  </data>
+  <data name="ForcePickerKeys_Alt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="ForcePickerKeys_AltShift" xml:space="preserve">
+    <value>Alt+Shift</value>
+  </data>
+  <data name="ForcePickerKeys_CapsLock" xml:space="preserve">
+    <value>Caps Lock 已开启</value>
+  </data>
+  <data name="ForcePickerKeys_CtrlAlt" xml:space="preserve">
+    <value>Ctrl+Alt</value>
+  </data>
+  <data name="ForcePickerKeys_CtrlShift" xml:space="preserve">
+    <value>Ctrl+Shift</value>
+  </data>
+  <data name="ForcePickerKeys_NumLock" xml:space="preserve">
+    <value>Num Lock 已开启</value>
+  </data>
+  <data name="ForcePickerKeys_ScrollLock" xml:space="preserve">
+    <value>Scroll Lock 已开启</value>
   </data>
   <data name="Loading_ScanningUrl" xml:space="preserve">
     <value>正在扫描 URL...</value>

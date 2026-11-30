@@ -156,6 +156,12 @@
   <data name="Config_FontSize" xml:space="preserve">
     <value>Font size: </value>
   </data>
+  <data name="Config_ForcePicker" xml:space="preserve">
+    <value>Hold to show the picker:</value>
+  </data>
+  <data name="Config_ForcePickerToolTip" xml:space="preserve">
+    <value>When the selected keys are held, or the selected lock key is on, as a link opens, the picker is shown even when a rule would open the link automatically.</value>
+  </data>
   <data name="Config_GroupProfiles" xml:space="preserve">
     <value>Group profiles under browser</value>
   </data>
@@ -545,6 +551,27 @@
   </data>
   <data name="FileFilter_Json" xml:space="preserve">
     <value>JSON Files (*.json)|*.json|All Files|*.*</value>
+  </data>
+  <data name="ForcePickerKeys_Alt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="ForcePickerKeys_AltShift" xml:space="preserve">
+    <value>Alt+Shift</value>
+  </data>
+  <data name="ForcePickerKeys_CapsLock" xml:space="preserve">
+    <value>Caps Lock on</value>
+  </data>
+  <data name="ForcePickerKeys_CtrlAlt" xml:space="preserve">
+    <value>Ctrl+Alt</value>
+  </data>
+  <data name="ForcePickerKeys_CtrlShift" xml:space="preserve">
+    <value>Ctrl+Shift</value>
+  </data>
+  <data name="ForcePickerKeys_NumLock" xml:space="preserve">
+    <value>Num Lock on</value>
+  </data>
+  <data name="ForcePickerKeys_ScrollLock" xml:space="preserve">
+    <value>Scroll Lock on</value>
   </data>
   <data name="Loading_ScanningUrl" xml:space="preserve">
     <value>Scanning URL...</value>

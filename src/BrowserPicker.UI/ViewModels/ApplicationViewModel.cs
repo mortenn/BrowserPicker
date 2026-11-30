@@ -153,14 +153,14 @@ public sealed class ApplicationViewModel : ModelBase
 			return true;
 		}
 
-		if (
-			Url.TargetURL == null
-			|| Keyboard.Modifiers == ModifierKeys.Alt
-			|| Configuration.Settings.AlwaysPrompt
-			|| ConfigurationMode
-			|| force_choice
-		)
+		if (Url.TargetURL == null || Configuration.Settings.AlwaysPrompt || ConfigurationMode || force_choice)
 		{
+			return true;
+		}
+
+		if (IsHeld(Configuration.Settings.ForcePickerKeys))
+		{
+			Logger.LogForcePickerKeysHeld(Configuration.Settings.ForcePickerKeys);
 			return true;
 		}
 
@@ -192,6 +192,23 @@ public sealed class ApplicationViewModel : ModelBase
 		start.LaunchWithProfile(false, profile);
 		return false;
 	}
+
+	/// <summary>
+	/// True when the chosen keys are held as the link opens. Key combinations must match exactly, so Alt+Shift
+	/// does not count as Alt and holding the Windows key cancels any of them. The lock keys only need to be on.
+	/// </summary>
+	private static bool IsHeld(ForcePickerKeys keys) =>
+		keys switch
+		{
+			ForcePickerKeys.CapsLock when Keyboard.IsKeyToggled(Key.CapsLock) => true,
+			ForcePickerKeys.NumLock when Keyboard.IsKeyToggled(Key.NumLock) => true,
+			ForcePickerKeys.ScrollLock when Keyboard.IsKeyToggled(Key.Scroll) => true,
+			ForcePickerKeys.Alt when Keyboard.Modifiers == ModifierKeys.Alt => true,
+			ForcePickerKeys.CtrlShift when Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) => true,
+			ForcePickerKeys.CtrlAlt when Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Alt) => true,
+			ForcePickerKeys.AltShift when Keyboard.Modifiers == (ModifierKeys.Alt | ModifierKeys.Shift) => true,
+			_ => false,
+		};
 
 	/// <summary>
 	/// Determines and retrieves the appropriate browser (and optional profile) to launch based on the provided URL.

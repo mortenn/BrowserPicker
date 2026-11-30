@@ -51,7 +51,7 @@ Please ensure Browser Picker can be started before you do this.
 
 When you open a link outside a browser, one of these things will happen, in order:
 
-1. If you have previously selected `Always ask`, the browser selection window is shown.
+1. If you have previously selected `Always ask`, or you hold the keys set in *Hold to show the picker* in Behaviour (`[alt]` by default) when the link opens, the browser selection window is shown.
 2. If you have set up a configuration rule matching the URL being opened (and, when the rule names a source app, the app the link was opened from), the selected browser will be launched with the URL (when that browser is already running, or when *Use defaults even when browser is not running* is checked in Behaviour).
 3. If you only have one browser running, the link will be opened in that browser.
 4. If you have configured a fallback default browser, it will be used to open the URL (again only when running, or when the option above is checked).
@@ -185,6 +185,10 @@ When unchecked, the selection window is shown if your default browser is not run
 > [ ] Only count browsers with a window on this virtual desktop
 
 When checked, a browser only counts as running when one of its windows is on the virtual desktop you are using. If you keep a different browser on each desktop, links that no rule picks open in the browser on the current desktop. If Windows can't tell which desktop a window is on, this setting has no effect.
+
+> Hold to show the picker: [Alt v]
+
+Holding these keys when a link opens shows the selection window, even when a rule would open the link automatically. The default is `[alt]`; choose Ctrl+Shift, Ctrl+Alt or Alt+Shift if your apps use Alt for their menus. With *Caps Lock on*, *Num Lock on* or *Scroll Lock on*, links show the selection window while that key is on; Num Lock is on by default on most keyboards, so pick it only if you normally keep it off.
 
 > [ ] Update order in browser list based on usage
 

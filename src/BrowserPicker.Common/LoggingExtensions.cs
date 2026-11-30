@@ -195,6 +195,13 @@ public static partial class LoggingExtensions
 	)]
 	public static partial void LogVirtualDesktopCheckUnavailable(this ILogger logger, Exception? exception);
 
+	[LoggerMessage(
+		EventId = 1042,
+		Level = LogLevel.Information,
+		Message = "Showing the picker because the force-picker keys ({Keys}) were held when the link opened"
+	)]
+	public static partial void LogForcePickerKeysHeld(this ILogger logger, ForcePickerKeys keys);
+
 	[LoggerMessage(EventId = 1029, Level = LogLevel.Debug, Message = "Target URL is not a valid absolute Uri: {Url}")]
 	public static partial void LogAutomationInvalidUrl(this ILogger logger, string? url);
 
