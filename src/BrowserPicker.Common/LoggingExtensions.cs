@@ -314,7 +314,7 @@ public static partial class LoggingExtensions
 		Level = LogLevel.Information,
 		Message = "Portable browser registration check completed with {Result}. {Detail}"
 	)]
-	public static partial void LogPortableRegistrationChecked(this ILogger logger, Enum result, string detail);
+	public static partial void LogPortableRegistrationChecked(this ILogger logger, Enum result, string? detail);
 
 	[LoggerMessage(
 		EventId = 1064,

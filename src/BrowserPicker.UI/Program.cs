@@ -97,7 +97,7 @@ internal static class Program
 		var registrationResult = UserDefaultBrowserRegistration.RegisterForCurrentUserIfPortableRelease(
 			out var registrationDetail
 		);
-		logger.LogPortableRegistrationChecked(registrationResult, registrationDetail ?? string.Empty);
+		logger.LogPortableRegistrationChecked(registrationResult, registrationDetail);
 #endif
 
 		app.Run();
