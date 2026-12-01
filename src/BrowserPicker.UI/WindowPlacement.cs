@@ -44,27 +44,52 @@ internal static partial class WindowPlacement
 		if (monitor == IntPtr.Zero && GetCursorPos(out var cursor))
 			monitor = MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST);
 
-		var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
-		if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info))
+		if (GetWorkArea(window, monitor) is not { } area)
 		{
 			CenterOnPrimary(window, size);
 			return;
 		}
 
+		window.Left = area.Left + Math.Max(0, (area.Width - size.Width) / 2);
+		window.Top = area.Top + Math.Max(0, (area.Height - size.Height) / 2);
+	}
+
+	/// <summary>
+	/// Places <paramref name="window"/> in the bottom-right corner of the work area of the monitor under the mouse
+	/// cursor, <paramref name="margin"/> away from its edges, where Windows shows its own notifications.
+	/// </summary>
+	public static void PlaceAtBottomRight(Window window, Size size, double margin)
+	{
+		var monitor = GetCursorPos(out var cursor) ? MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST) : IntPtr.Zero;
+		var area = GetWorkArea(window, monitor) ?? SystemParameters.WorkArea;
+		window.Left = area.Right - size.Width - margin;
+		window.Top = area.Bottom - size.Height - margin;
+	}
+
+	/// <summary>
+	/// The work area of <paramref name="monitor"/> in the DIP coordinates WPF uses for Left/Top, or null when it is
+	/// not known.
+	/// </summary>
+	private static Rect? GetWorkArea(Window window, IntPtr monitor)
+	{
+		var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+		if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info))
+			return null;
+
 		// Work area is in physical pixels; convert to the DIP coordinate space WPF uses for Left/Top.
+		var hwnd = new WindowInteropHelper(window).Handle;
 		var source = hwnd != IntPtr.Zero ? HwndSource.FromHwnd(hwnd) : null;
 		var fromDevice = source?.CompositionTarget?.TransformFromDevice;
 		var scaleX = fromDevice?.M11 ?? 96.0 / GetSystemDpi();
 		var scaleY = fromDevice?.M22 ?? scaleX;
 
 		var work = info.rcWork;
-		var left = work.Left * scaleX;
-		var top = work.Top * scaleY;
-		var width = (work.Right - work.Left) * scaleX;
-		var height = (work.Bottom - work.Top) * scaleY;
-
-		window.Left = left + Math.Max(0, (width - size.Width) / 2);
-		window.Top = top + Math.Max(0, (height - size.Height) / 2);
+		return new Rect(
+			work.Left * scaleX,
+			work.Top * scaleY,
+			(work.Right - work.Left) * scaleX,
+			(work.Bottom - work.Top) * scaleY
+		);
 	}
 
 	private static Size EstimateSize(Window window)

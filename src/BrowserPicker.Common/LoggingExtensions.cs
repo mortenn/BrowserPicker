@@ -308,4 +308,18 @@ public static partial class LoggingExtensions
 		Message = "Gave up reloading settings from {Path}; the next change will try again"
 	)]
 	public static partial void LogSettingsReloadGaveUp(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1095,
+		Level = LogLevel.Debug,
+		Message = "Showing a notification that the link opened in {Browser} (profile {Profile})"
+	)]
+	public static partial void LogLaunchNotification(this ILogger logger, string browser, string profile);
+
+	[LoggerMessage(
+		EventId = 1096,
+		Level = LogLevel.Warning,
+		Message = "Could not show the notification after opening the link; exiting without it"
+	)]
+	public static partial void LogLaunchNotificationFailed(this ILogger logger, Exception exception);
 }

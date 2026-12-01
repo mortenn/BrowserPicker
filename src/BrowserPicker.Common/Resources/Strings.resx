@@ -789,6 +789,12 @@
   <data name="ForcePickerKeys_ScrollLock" xml:space="preserve">
     <value>Scroll Lock on</value>
   </data>
+  <data name="LaunchNotification_Opened" xml:space="preserve">
+    <value>Opened in {0}</value>
+  </data>
+  <data name="LaunchNotification_OpenedWithProfile" xml:space="preserve">
+    <value>Opened in {0} ({1})</value>
+  </data>
   <data name="Loading_ScanningUrl" xml:space="preserve">
     <value>Scanning URL...</value>
   </data>

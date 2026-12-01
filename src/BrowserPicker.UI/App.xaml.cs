@@ -11,12 +11,17 @@ using BrowserPicker.Common;
 using BrowserPicker.Common.Resources;
 using BrowserPicker.UI.ViewModels;
 using BrowserPicker.UI.Views;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Win32;
 
 namespace BrowserPicker.UI;
 
 public partial class App
 {
+	private static ILogger<App> Logger => Services?.GetService<ILogger<App>>() ?? NullLogger<App>.Instance;
+
 	private const int LoadingWindowDelayMilliseconds = 300;
 
 	/// <summary>How long shutdown waits for background work to observe cancellation before closing anyway.</summary>
@@ -498,6 +503,14 @@ public partial class App
 
 	private static void ExitApplication(object? sender, EventArgs args)
 	{
+		// After an automatic launch the browser has already started; show the notification, and exit when it closes.
+		if (Current is App { ViewModel: { LaunchNotification: { } message } viewModel })
+		{
+			viewModel.LaunchNotification = null;
+			if (ShowLaunchNotification(message))
+				return;
+		}
+
 		ApplicationCancellationToken.Cancel();
 		StartShutdownWatchdog();
 
@@ -513,6 +526,30 @@ public partial class App
 		finally
 		{
 			Current.Shutdown();
+		}
+	}
+
+	/// <summary>
+	/// Shows which browser opened the link, without taking the focus from it. The window closes itself after a few
+	/// seconds or when clicked, and closing it exits the application. Background work is cancelled now, since nothing
+	/// needs it once the browser has started, so the exit that follows does not wait for it.
+	/// </summary>
+	/// <returns><see langword="true"/> when the notification is shown; otherwise exit right away.</returns>
+	private static bool ShowLaunchNotification(string message)
+	{
+		ApplicationCancellationToken.Cancel();
+		try
+		{
+			EnsureThemeResources();
+			var window = new LaunchNotificationWindow { DataContext = message };
+			window.Closed += ExitApplication;
+			window.Show();
+			return true;
+		}
+		catch (Exception exception)
+		{
+			Logger.LogLaunchNotificationFailed(exception);
+			return false;
 		}
 	}
 

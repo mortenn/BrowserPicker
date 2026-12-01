@@ -659,10 +659,12 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 		catch (ArgumentException e) when (e.ParamName == "url")
 		{
 			Logger.LogUrlRejected(Model.Name, e.Message);
+			parent_view_model.LaunchNotification = null;
 		}
 		catch (Exception e)
 		{
 			Logger.LogBrowserLaunchFailed(e, Model.Name, Model.Command);
+			parent_view_model.LaunchNotification = null;
 		}
 		if (parent_view_model.OnShutdown != null)
 		{
