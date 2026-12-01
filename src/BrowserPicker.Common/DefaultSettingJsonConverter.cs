@@ -64,6 +64,7 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 					if (
 						!string.IsNullOrEmpty(actionStr)
 						&& Enum.TryParse<RuleAction>(actionStr, true, out var parsedAction)
+						&& Enum.IsDefined(parsedAction)
 					)
 						action = parsedAction;
 					reader.Skip();

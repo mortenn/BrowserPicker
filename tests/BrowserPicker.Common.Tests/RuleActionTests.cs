@@ -60,6 +60,16 @@ public class RuleActionTests
 		rule!.Action.Should().Be(RuleAction.Open);
 	}
 
+	[Fact]
+	public void UndefinedNumericActionInJsonLoadsAsOpen()
+	{
+		const string json = """{"Type":"Hostname","Pattern":"example.com","Browser":"firefox","Action":"5"}""";
+
+		var rule = JsonSerializer.Deserialize<DefaultSetting>(json);
+
+		rule!.Action.Should().Be(RuleAction.Open);
+	}
+
 	[Theory]
 	[InlineData(null, null)]
 	[InlineData("", null)]
