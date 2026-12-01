@@ -136,7 +136,7 @@
     <value>Show the picker when rules tie</value>
   </data>
   <data name="Config_AskOnRuleTieToolTip" xml:space="preserve">
-    <value>When checked, the picker is shown when two or more rules match a URL equally well but point to different browsers or profiles. When unchecked, one of those rules is used without asking.</value>
+    <value>When checked, the picker is shown when two or more rules match a URL equally well but differ in browser, profile, private mode, action or arguments. When unchecked, one of those rules is used without asking.</value>
   </data>
   <data name="Config_AutoCloseOnFocusLost" xml:space="preserve">
     <value>Auto close on focus lost</value>
@@ -552,6 +552,18 @@
   <data name="Crash_Title" xml:space="preserve">
     <value>An unhandled exception has occurred</value>
   </data>
+  <data name="Defaults_Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Defaults_ActionToolTip" xml:space="preserve">
+    <value>What the rule does with a matching link: open it in the rule's browser, show the picker, or ignore the link.</value>
+  </data>
+  <data name="Defaults_Arguments" xml:space="preserve">
+    <value>Arguments</value>
+  </data>
+  <data name="Defaults_ArgumentsToolTip" xml:space="preserve">
+    <value>Optional extra command-line arguments for this rule, added right before the URL. For example --new-window, or --app= to open a Chromium-based browser in an app window.</value>
+  </data>
   <data name="Defaults_Browser" xml:space="preserve">
     <value>Browser</value>
   </data>
@@ -566,6 +578,9 @@
   </data>
   <data name="Defaults_Pattern" xml:space="preserve">
     <value>Pattern</value>
+  </data>
+  <data name="Defaults_PatternPlaceholder" xml:space="preserve">
+    <value>Pattern, e.g. example.com</value>
   </data>
   <data name="Defaults_PrivateMode" xml:space="preserve">
     <value>Private</value>
@@ -1119,6 +1134,15 @@
   <data name="Registration_Unregister" xml:space="preserve">
     <value>Unregister for current user</value>
   </data>
+  <data name="RuleAction_DoNothing" xml:space="preserve">
+    <value>Do nothing</value>
+  </data>
+  <data name="RuleAction_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="RuleAction_ShowPicker" xml:space="preserve">
+    <value>Show picker</value>
+  </data>
   <data name="Security_ApplyProfile" xml:space="preserve">
     <value>Apply profile</value>
   </data>
@@ -1229,6 +1253,9 @@
   </data>
   <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
     <value>Detected when Browser Picker started: {0}</value>
+  </data>
+  <data name="TestDefaults_DoNothing" xml:space="preserve">
+    <value>Nothing (the link is ignored)</value>
   </data>
   <data name="TestDefaults_Matched" xml:space="preserve">
     <value>Default browser matched:</value>

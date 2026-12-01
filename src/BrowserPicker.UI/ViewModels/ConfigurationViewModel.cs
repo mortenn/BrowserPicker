@@ -502,15 +502,6 @@ public sealed class ConfigurationViewModel : ModelBase
 	}
 
 	/// <summary>
-	/// Gets or sets the optional source app (process name) for the new default rule being added.
-	/// </summary>
-	public string NewDefaultSourceApp
-	{
-		get => new_fragment_source_app;
-		set => SetProperty(ref new_fragment_source_app, value);
-	}
-
-	/// <summary>
 	/// Gets or sets the browser id or display name for the new default rule being added.
 	/// </summary>
 	public string NewDefaultBrowser
@@ -579,6 +570,12 @@ public sealed class ConfigurationViewModel : ModelBase
 	/// True when the selected browser for the new default rule has profiles to choose from.
 	/// </summary>
 	public bool HasNewDefaultProfileChoices => NewDefaultProfileChoices.Any();
+
+	/// <summary>
+	/// True when any browser has a profile that is not disabled. The rules grid hides its profile column otherwise.
+	/// </summary>
+	public bool HasAnyProfiles =>
+		ParentViewModel.Choices.Any(c => !c.Model.Removed && c.Model.Profiles.Any(p => !p.Disabled));
 
 	/// <summary>
 	/// Command to add a new default rule using <see cref="NewDefaultMatchType"/>, <see cref="NewDefaultPattern"/>, and <see cref="NewDefaultBrowser"/>.
@@ -1040,19 +1037,15 @@ public sealed class ConfigurationViewModel : ModelBase
 		string pattern,
 		string browser,
 		string? profile = null,
-		string? sourceApp = null,
 		bool privateMode = false
 	)
 	{
-		// A rule needs a URL pattern, a source app, or both.
-		if (
-			string.IsNullOrWhiteSpace(pattern) && string.IsNullOrWhiteSpace(sourceApp)
-			|| string.IsNullOrWhiteSpace(browser)
-		)
+		// A source app is set in the grid after the rule is added.
+		if (string.IsNullOrWhiteSpace(pattern) || string.IsNullOrWhiteSpace(browser))
 		{
 			return false;
 		}
-		Settings.AddDefault(matchType, pattern.Trim(), browser, profile, sourceApp, privateMode);
+		Settings.AddDefault(matchType, pattern.Trim(), browser, profile, privateMode: privateMode);
 		OnPropertyChanged(nameof(TestDefaultsResult));
 		return true;
 	}
@@ -1068,7 +1061,6 @@ public sealed class ConfigurationViewModel : ModelBase
 				NewDefaultPattern,
 				NewDefaultBrowser,
 				NewDefaultProfile,
-				NewDefaultSourceApp,
 				NewDefaultPrivateMode
 			)
 		)
@@ -1077,7 +1069,6 @@ public sealed class ConfigurationViewModel : ModelBase
 		}
 
 		NewDefaultPattern = string.Empty;
-		NewDefaultSourceApp = string.Empty;
 		NewDefaultProfile = null;
 		NewDefaultPrivateMode = false;
 	}
@@ -1277,6 +1268,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		}
 
 		OnTestDefaultsStateChanged();
+		OnPropertyChanged(nameof(HasAnyProfiles));
 		ParentViewModel.RebuildPickerChoices();
 	}
 
@@ -1291,6 +1283,7 @@ public sealed class ConfigurationViewModel : ModelBase
 
 		if (e.PropertyName is nameof(BrowserModel.Disabled) or nameof(BrowserModel.Removed))
 		{
+			OnPropertyChanged(nameof(HasAnyProfiles));
 			ParentViewModel.RebuildPickerChoices();
 		}
 	}
@@ -1347,7 +1340,6 @@ public sealed class ConfigurationViewModel : ModelBase
 	private const int TestDefaultsTabIndex = 5;
 	private const int FeedbackTabIndex = 7;
 	private string new_fragment = string.Empty;
-	private string new_fragment_source_app = string.Empty;
 	private string new_fragment_browser = string.Empty;
 	private string? new_fragment_profile;
 	private bool new_fragment_private_mode;
@@ -1420,10 +1412,14 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		get
 		{
-			var (idOrName, _, privateMode) = ParentViewModel.GetMatchedBrowserKeyForUrl(
+			var (idOrName, _, privateMode, action) = ParentViewModel.GetMatchedBrowserKeyForUrl(
 				test_defaults_url,
 				SourceApp.Normalize(test_defaults_source_app)
 			);
+			if (action == RuleAction.DoNothing)
+			{
+				return Strings.TestDefaults_DoNothing;
+			}
 			if (idOrName == null)
 			{
 				return Strings.Defaults_UserChoice;
@@ -1443,10 +1439,14 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		get
 		{
-			var (browser, _, privateMode, _) = ParentViewModel.GetBrowserToLaunch(
+			var (browser, _, privateMode, reason, _) = ParentViewModel.GetBrowserToLaunch(
 				test_defaults_url,
 				test_defaults_source_app
 			);
+			if (reason == AutomaticLaunchReason.DoNothing)
+			{
+				return Strings.TestDefaults_DoNothing;
+			}
 			if (browser == null)
 			{
 				return Strings.Defaults_UserChoice;

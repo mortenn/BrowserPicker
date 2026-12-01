@@ -88,7 +88,7 @@
 			</Style>
 			<Style x:Key="DefaultsGridComboBoxStyle" BasedOn="{StaticResource BrowserComboBoxStyle}" TargetType="ComboBox">
 				<Setter Property="MinHeight" Value="28" />
-				<Setter Property="Padding" Value="5,0,28,0" />
+				<Setter Property="Padding" Value="5,0,4,0" />
 				<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
 				<Setter Property="Background" Value="Transparent" />
 				<Setter Property="BorderBrush" Value="Transparent" />
@@ -712,6 +712,7 @@
 					</Grid.RowDefinitions>
 					<TextBlock Margin="5" Text="{x:Static res:Strings.Defaults_Heading}" />
 					<DataGrid
+						x:Name="RulesGrid"
 						Grid.Row="1"
 						Margin="4,0,4,0"
 						AutoGenerateColumns="False"
@@ -724,7 +725,8 @@
 						ItemsSource="{Binding Defaults}"
 						RowHeight="36"
 						ScrollViewer.CanContentScroll="False"
-						ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+						ScrollViewer.HorizontalScrollBarVisibility="Auto"
+						ScrollViewer.ScrollChanged="RulesGrid_ScrollChanged"
 						ScrollViewer.VerticalScrollBarVisibility="Auto">
 						<DataGrid.RowStyle>
 							<Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="DataGridRow">
@@ -753,11 +755,11 @@
 							</Style>
 						</DataGrid.CellStyle>
 						<DataGrid.Columns>
-							<DataGridTemplateColumn Width="150" Header="{x:Static res:Strings.Defaults_MatchBy}">
+							<DataGridTemplateColumn x:Name="MatchByColumn" Width="120" Header="{x:Static res:Strings.Defaults_MatchBy}">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate DataType="common:DefaultSetting">
 										<ComboBox
-											MinWidth="130"
+											MinWidth="110"
 											DisplayMemberPath="Label"
 											IsSynchronizedWithCurrentItem="False"
 											ItemsSource="{x:Static viewModels:MatchTypeOptions.ForRules}"
@@ -767,7 +769,12 @@
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
 							</DataGridTemplateColumn>
-							<DataGridTextColumn Width="*" Binding="{Binding Pattern}" Header="{x:Static res:Strings.Defaults_Pattern}">
+							<DataGridTextColumn
+								x:Name="PatternColumn"
+								Width="100"
+								MinWidth="80"
+								Binding="{Binding Pattern}"
+								Header="{x:Static res:Strings.Defaults_Pattern}">
 								<DataGridTextColumn.ElementStyle>
 									<Style TargetType="TextBlock">
 										<Setter Property="VerticalAlignment" Value="Center" />
@@ -778,21 +785,7 @@
 									<Style BasedOn="{StaticResource DefaultsGridEditorTextBoxStyle}" TargetType="TextBox" />
 								</DataGridTextColumn.EditingElementStyle>
 							</DataGridTextColumn>
-							<DataGridTextColumn Width="120" Binding="{Binding SourceApp}">
-								<DataGridTextColumn.Header>
-									<TextBlock Text="{x:Static res:Strings.Defaults_SourceApp}" ToolTip="{x:Static res:Strings.Defaults_SourceAppToolTip}" />
-								</DataGridTextColumn.Header>
-								<DataGridTextColumn.ElementStyle>
-									<Style TargetType="TextBlock">
-										<Setter Property="VerticalAlignment" Value="Center" />
-										<Setter Property="Padding" Value="5,0" />
-									</Style>
-								</DataGridTextColumn.ElementStyle>
-								<DataGridTextColumn.EditingElementStyle>
-									<Style BasedOn="{StaticResource DefaultsGridEditorTextBoxStyle}" TargetType="TextBox" />
-								</DataGridTextColumn.EditingElementStyle>
-							</DataGridTextColumn>
-							<DataGridTemplateColumn Width="*" MinWidth="140" Header="{x:Static res:Strings.Defaults_Browser}" SortMemberPath="Model.Name">
+							<DataGridTemplateColumn x:Name="BrowserColumn" Width="150" Header="{x:Static res:Strings.Defaults_Browser}" SortMemberPath="Model.Name">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate DataType="common:DefaultSetting">
 										<ComboBox
@@ -807,7 +800,7 @@
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
 							</DataGridTemplateColumn>
-							<DataGridTemplateColumn Width="*" MinWidth="180" Header="{x:Static res:Strings.Defaults_Profile}">
+							<DataGridTemplateColumn x:Name="ProfileColumn" Width="110" Header="{x:Static res:Strings.Defaults_Profile}">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate DataType="common:DefaultSetting">
 										<ComboBox
@@ -827,6 +820,54 @@
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
 							</DataGridTemplateColumn>
+							<DataGridTemplateColumn x:Name="DeleteColumn" Width="42">
+								<DataGridTemplateColumn.CellTemplate>
+									<DataTemplate DataType="common:DefaultSetting">
+										<Button
+											Width="22"
+											Height="22"
+											Margin="0"
+											Padding="0"
+											HorizontalAlignment="Center"
+											VerticalAlignment="Center"
+											Command="{Binding Remove}"
+											Content="×"
+											FontSize="14"
+											FontWeight="SemiBold" />
+									</DataTemplate>
+								</DataGridTemplateColumn.CellTemplate>
+							</DataGridTemplateColumn>
+							<DataGridTemplateColumn Width="140">
+								<DataGridTemplateColumn.Header>
+									<TextBlock Text="{x:Static res:Strings.Defaults_Action}" ToolTip="{x:Static res:Strings.Defaults_ActionToolTip}" />
+								</DataGridTemplateColumn.Header>
+								<DataGridTemplateColumn.CellTemplate>
+									<DataTemplate DataType="common:DefaultSetting">
+										<ComboBox
+											MinWidth="120"
+											DisplayMemberPath="Label"
+											IsSynchronizedWithCurrentItem="False"
+											ItemsSource="{x:Static viewModels:RuleActionOptions.All}"
+											SelectedValue="{Binding Action, UpdateSourceTrigger=PropertyChanged}"
+											SelectedValuePath="Action"
+											Style="{StaticResource DefaultsGridComboBoxStyle}" />
+									</DataTemplate>
+								</DataGridTemplateColumn.CellTemplate>
+							</DataGridTemplateColumn>
+							<DataGridTextColumn Width="110" Binding="{Binding SourceApp}">
+								<DataGridTextColumn.Header>
+									<TextBlock Text="{x:Static res:Strings.Defaults_SourceApp}" ToolTip="{x:Static res:Strings.Defaults_SourceAppToolTip}" />
+								</DataGridTextColumn.Header>
+								<DataGridTextColumn.ElementStyle>
+									<Style TargetType="TextBlock">
+										<Setter Property="VerticalAlignment" Value="Center" />
+										<Setter Property="Padding" Value="5,0" />
+									</Style>
+								</DataGridTextColumn.ElementStyle>
+								<DataGridTextColumn.EditingElementStyle>
+									<Style BasedOn="{StaticResource DefaultsGridEditorTextBoxStyle}" TargetType="TextBox" />
+								</DataGridTextColumn.EditingElementStyle>
+							</DataGridTextColumn>
 							<DataGridTemplateColumn Width="70" Header="{x:Static res:Strings.Defaults_PrivateMode}">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate DataType="common:DefaultSetting">
@@ -866,30 +907,26 @@
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
 							</DataGridTemplateColumn>
-							<DataGridTemplateColumn Width="42">
-								<DataGridTemplateColumn.CellTemplate>
-									<DataTemplate DataType="common:DefaultSetting">
-										<Button
-											Width="22"
-											Height="22"
-											Margin="0"
-											Padding="0"
-											HorizontalAlignment="Center"
-											VerticalAlignment="Center"
-											Command="{Binding Remove}"
-											Content="×"
-											FontSize="14"
-											FontWeight="SemiBold" />
-									</DataTemplate>
-								</DataGridTemplateColumn.CellTemplate>
-							</DataGridTemplateColumn>
+							<DataGridTextColumn Width="110" Binding="{Binding Arguments}">
+								<DataGridTextColumn.Header>
+									<TextBlock Text="{x:Static res:Strings.Defaults_Arguments}" ToolTip="{x:Static res:Strings.Defaults_ArgumentsToolTip}" />
+								</DataGridTextColumn.Header>
+								<DataGridTextColumn.ElementStyle>
+									<Style TargetType="TextBlock">
+										<Setter Property="VerticalAlignment" Value="Center" />
+										<Setter Property="Padding" Value="5,0" />
+									</Style>
+								</DataGridTextColumn.ElementStyle>
+								<DataGridTextColumn.EditingElementStyle>
+									<Style BasedOn="{StaticResource DefaultsGridEditorTextBoxStyle}" TargetType="TextBox" />
+								</DataGridTextColumn.EditingElementStyle>
+							</DataGridTextColumn>
 						</DataGrid.Columns>
 					</DataGrid>
 					<Grid Grid.Row="2" Margin="0,8,0,0">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="*" />
-							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="Auto" />
@@ -903,24 +940,38 @@
 							ItemsSource="{x:Static viewModels:MatchTypeOptions.ForRules}"
 							SelectedValue="{Binding NewDefaultMatchType}"
 							SelectedValuePath="Type" />
-						<TextBox
-							Grid.Column="1"
-							MinHeight="28"
-							Margin="4,0,0,0"
-							Padding="6,4"
-							VerticalContentAlignment="Center"
-							Text="{Binding NewDefaultPattern}" />
-						<TextBox
-							Grid.Column="2"
-							Width="120"
-							MinHeight="28"
-							Margin="4,0,0,0"
-							Padding="6,4"
-							VerticalContentAlignment="Center"
-							Text="{Binding NewDefaultSourceApp}"
-							ToolTip="{x:Static res:Strings.Defaults_SourceAppToolTip}" />
+						<Grid Grid.Column="1" Margin="4,0,0,0">
+							<TextBox
+								x:Name="NewDefaultPatternBox"
+								MinHeight="28"
+								Padding="6,4"
+								VerticalContentAlignment="Center"
+								Text="{Binding NewDefaultPattern}" />
+							<TextBlock
+								Margin="9,0,6,0"
+								VerticalAlignment="Center"
+								Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
+								IsHitTestVisible="False"
+								Opacity="0.5"
+								Text="{x:Static res:Strings.Defaults_PatternPlaceholder}"
+								TextTrimming="CharacterEllipsis">
+								<TextBlock.Style>
+									<Style TargetType="TextBlock">
+										<Setter Property="Visibility" Value="Collapsed" />
+										<Style.Triggers>
+											<DataTrigger Binding="{Binding Text, ElementName=NewDefaultPatternBox}" Value="">
+												<Setter Property="Visibility" Value="Visible" />
+											</DataTrigger>
+											<DataTrigger Binding="{Binding Text, ElementName=NewDefaultPatternBox}" Value="{x:Null}">
+												<Setter Property="Visibility" Value="Visible" />
+											</DataTrigger>
+										</Style.Triggers>
+									</Style>
+								</TextBlock.Style>
+							</TextBlock>
+						</Grid>
 						<ComboBox
-							Grid.Column="3"
+							Grid.Column="2"
 							MinWidth="160"
 							Margin="4,0,0,0"
 							IsSynchronizedWithCurrentItem="False"
@@ -931,7 +982,7 @@
 							SelectedValuePath="Model.Id"
 							Style="{StaticResource BrowserComboBoxStyle}" />
 						<ComboBox
-							Grid.Column="4"
+							Grid.Column="3"
 							MinWidth="80"
 							MinHeight="28"
 							Margin="4,0,0,0"
@@ -952,7 +1003,7 @@
 							</ComboBox.Style>
 						</ComboBox>
 						<CheckBox
-							Grid.Column="5"
+							Grid.Column="4"
 							Margin="6,0,2,0"
 							VerticalAlignment="Center"
 							Content="{x:Static res:Strings.Defaults_PrivateMode}"
@@ -971,7 +1022,7 @@
 							</CheckBox.Style>
 						</CheckBox>
 						<Button
-							Grid.Column="6"
+							Grid.Column="5"
 							MinHeight="28"
 							Margin="4,0,0,0"
 							Padding="12,0"

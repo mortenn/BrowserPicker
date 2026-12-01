@@ -136,7 +136,7 @@
     <value>规则匹配程度相同时显示选择器</value>
   </data>
   <data name="Config_AskOnRuleTieToolTip" xml:space="preserve">
-    <value>选中时，如果两条或更多规则对某个 URL 的匹配程度相同，但指向不同的浏览器或配置文件，则显示选择器。未选中时，直接使用其中一条规则，不会询问。</value>
+    <value>选中时，如果两条或更多规则对某个 URL 的匹配程度相同，但在浏览器、配置文件、隐私模式、操作或参数上有所不同，则显示选择器。未选中时，直接使用其中一条规则，不会询问。</value>
   </data>
   <data name="Config_AutoCloseOnFocusLost" xml:space="preserve">
     <value>失去焦点时自动关闭</value>
@@ -552,6 +552,18 @@
   <data name="Crash_Title" xml:space="preserve">
     <value>发生了未处理的异常</value>
   </data>
+  <data name="Defaults_Action" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="Defaults_ActionToolTip" xml:space="preserve">
+    <value>规则对匹配链接的处理方式：在规则的浏览器中打开、显示选择器，或忽略该链接。</value>
+  </data>
+  <data name="Defaults_Arguments" xml:space="preserve">
+    <value>参数</value>
+  </data>
+  <data name="Defaults_ArgumentsToolTip" xml:space="preserve">
+    <value>可选。此规则额外的命令行参数，添加在 URL 之前。例如 --new-window，或使用 --app= 在应用窗口中打开基于 Chromium 的浏览器。</value>
+  </data>
   <data name="Defaults_Browser" xml:space="preserve">
     <value>浏览器</value>
   </data>
@@ -566,6 +578,9 @@
   </data>
   <data name="Defaults_Pattern" xml:space="preserve">
     <value>模式</value>
+  </data>
+  <data name="Defaults_PatternPlaceholder" xml:space="preserve">
+    <value>模式，例如 example.com</value>
   </data>
   <data name="Defaults_PrivateMode" xml:space="preserve">
     <value>隐私</value>
@@ -1119,6 +1134,15 @@
   <data name="Registration_Unregister" xml:space="preserve">
     <value>为当前用户取消注册</value>
   </data>
+  <data name="RuleAction_DoNothing" xml:space="preserve">
+    <value>不执行任何操作</value>
+  </data>
+  <data name="RuleAction_Open" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="RuleAction_ShowPicker" xml:space="preserve">
+    <value>显示选择器</value>
+  </data>
   <data name="Security_ApplyProfile" xml:space="preserve">
     <value>应用预设</value>
   </data>
@@ -1229,6 +1253,9 @@
   </data>
   <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
     <value>Browser Picker 启动时检测到：{0}</value>
+  </data>
+  <data name="TestDefaults_DoNothing" xml:space="preserve">
+    <value>无（忽略该链接）</value>
   </data>
   <data name="TestDefaults_Matched" xml:space="preserve">
     <value>匹配的默认浏览器：</value>

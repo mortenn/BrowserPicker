@@ -189,6 +189,20 @@ public static partial class LoggingExtensions
 	public static partial void LogAutomationRuleTie(this ILogger logger);
 
 	[LoggerMessage(
+		EventId = 1051,
+		Level = LogLevel.Information,
+		Message = "Ignoring the link: the matching rule {Rule} is set to do nothing"
+	)]
+	public static partial void LogAutomationRuleDoNothing(this ILogger logger, string rule);
+
+	[LoggerMessage(
+		EventId = 1052,
+		Level = LogLevel.Information,
+		Message = "Showing the picker: the matching rule {Rule} is set to show the picker"
+	)]
+	public static partial void LogAutomationRuleShowPicker(this ILogger logger, string rule);
+
+	[LoggerMessage(
 		EventId = 1040,
 		Level = LogLevel.Information,
 		Message = "Opening the link in {BrowserName} without showing the picker: {Reason}"
