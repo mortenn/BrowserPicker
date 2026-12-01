@@ -169,11 +169,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		}
 
 		File.Copy(legacyPath, settings_path, overwrite: false);
-		logger.LogInformation(
-			"Copied portable settings fallback from {Source} to {Destination}",
-			legacyPath,
-			settings_path
-		);
+		logger.LogPortableSettingsCopied(legacyPath, settings_path);
 		return true;
 	}
 #endif
@@ -213,7 +209,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 			{
 				persist_to_file = false;
 				settings_file_error = ex.Message;
-				this.logger.LogWarning(ex, "Failed to load settings from {Path}; using defaults", settings_path);
+				this.logger.LogSettingsLoadFailed(ex, settings_path);
 			}
 		}
 		else if (migrateFrom != null)
@@ -255,7 +251,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		UpdateDefaults(snapshot.Defaults);
 		UpdateKeybindings(snapshot.KeyBindings);
 		SaveToFile();
-		logger.LogInformation("Migrated configuration from registry to {Path}", settings_path);
+		logger.LogSettingsMigratedFromRegistry(settings_path);
 	}
 
 	public bool FirstTime
@@ -1198,11 +1194,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 			{
 				persist_to_file = false;
 				settings_file_error = error;
-				logger.LogWarning(
-					"Failed to parse settings from {Path}; keeping in-memory defaults without persisting: {Error}",
-					settings_path,
-					error
-				);
+				logger.LogSettingsParseFailed(settings_path, error);
 				return;
 			}
 
@@ -1235,7 +1227,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 
 		if (!SettingsFileLock.WaitOne(SettingsLockTimeout))
 		{
-			logger.LogWarning("Timed out waiting to save settings to {Path}", settings_path);
+			logger.LogSettingsSaveLockTimeout(settings_path);
 			return;
 		}
 
@@ -1245,7 +1237,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		}
 		catch (Exception ex)
 		{
-			logger.LogWarning(ex, "Failed to save settings to {Path}", settings_path);
+			logger.LogSettingsSaveFailed(ex, settings_path);
 		}
 		finally
 		{

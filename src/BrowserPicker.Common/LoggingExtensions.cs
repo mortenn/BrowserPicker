@@ -308,4 +308,45 @@ public static partial class LoggingExtensions
 		Message = "Gave up reloading settings from {Path}; the next change will try again"
 	)]
 	public static partial void LogSettingsReloadGaveUp(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1063,
+		Level = LogLevel.Information,
+		Message = "Portable browser registration check completed with {Result}. {Detail}"
+	)]
+	public static partial void LogPortableRegistrationChecked(this ILogger logger, Enum result, string detail);
+
+	[LoggerMessage(
+		EventId = 1064,
+		Level = LogLevel.Information,
+		Message = "Copied portable settings fallback from {Source} to {Destination}"
+	)]
+	public static partial void LogPortableSettingsCopied(this ILogger logger, string source, string destination);
+
+	[LoggerMessage(
+		EventId = 1065,
+		Level = LogLevel.Warning,
+		Message = "Failed to load settings from {Path}; using defaults"
+	)]
+	public static partial void LogSettingsLoadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1066,
+		Level = LogLevel.Information,
+		Message = "Migrated configuration from registry to {Path}"
+	)]
+	public static partial void LogSettingsMigratedFromRegistry(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1067,
+		Level = LogLevel.Warning,
+		Message = "Failed to parse settings from {Path}; keeping in-memory defaults without persisting: {Error}"
+	)]
+	public static partial void LogSettingsParseFailed(this ILogger logger, string path, string error);
+
+	[LoggerMessage(EventId = 1068, Level = LogLevel.Warning, Message = "Timed out waiting to save settings to {Path}")]
+	public static partial void LogSettingsSaveLockTimeout(this ILogger logger, string path);
+
+	[LoggerMessage(EventId = 1069, Level = LogLevel.Warning, Message = "Failed to save settings to {Path}")]
+	public static partial void LogSettingsSaveFailed(this ILogger logger, Exception exception, string path);
 }
