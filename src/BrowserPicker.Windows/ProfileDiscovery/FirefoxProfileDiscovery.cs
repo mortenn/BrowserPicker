@@ -57,14 +57,14 @@ public static class FirefoxProfileDiscovery
 
 		if (!Directory.Exists(root))
 		{
-			logger?.LogDebug("Firefox data directory not found: {Path}", root);
+			logger?.LogFirefoxDataDirectoryNotFound(root);
 			return [];
 		}
 
 		var iniPath = Path.Combine(root, "profiles.ini");
 		if (!File.Exists(iniPath))
 		{
-			logger?.LogDebug("profiles.ini not found at {Path}", iniPath);
+			logger?.LogFirefoxProfilesIniNotFound(iniPath);
 			return [];
 		}
 
@@ -89,7 +89,7 @@ public static class FirefoxProfileDiscovery
 			return [.. ReadContainers(activeProfilePath, logger).Select(c => CreateContainer(c, null, true))];
 		}
 
-		logger?.LogDebug("Could not determine active Firefox profile for {Exe}", browserExePath);
+		logger?.LogFirefoxActiveProfileUnknown(browserExePath);
 		return [];
 	}
 
@@ -176,7 +176,7 @@ public static class FirefoxProfileDiscovery
 		}
 		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 		{
-			logger?.LogDebug(ex, "Could not read profiles.ini at {Path}", iniPath);
+			logger?.LogFirefoxProfilesIniReadFailed(ex, iniPath);
 		}
 
 		return new ProfilesIni(entries, installDefaults);
@@ -263,12 +263,12 @@ public static class FirefoxProfileDiscovery
 					if (!compatiblePlatform)
 						continue;
 
-					logger?.LogDebug("Matched Firefox profile {Name} to installation {Dir}", entry.Name, installDir);
+					logger?.LogFirefoxProfileMatchedInstallation(entry.Name, installDir);
 					matches.Add(entry with { LastMajorVersion = ReadLastMajorVersion(compatPath) });
 				}
 				catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 				{
-					logger?.LogDebug(ex, "Could not read compatibility.ini at {Path}", compatPath);
+					logger?.LogFirefoxCompatibilityIniReadFailed(ex, compatPath);
 				}
 			}
 		}
@@ -308,11 +308,7 @@ public static class FirefoxProfileDiscovery
 			{
 				var legacy = !IsInstallDefault(ini, p) && p.LastMajorVersion < DedicatedProfilesVersion;
 				if (legacy)
-					logger?.LogDebug(
-						"Ignoring Firefox profile {Name}: last used by Firefox {Version}, before dedicated profiles",
-						p.Name,
-						p.LastMajorVersion
-					);
+					logger?.LogFirefoxLegacyProfileIgnored(p.Name, p.LastMajorVersion);
 				return !legacy;
 			}),
 		];
@@ -334,7 +330,7 @@ public static class FirefoxProfileDiscovery
 		var fallback = entries.Select(e => FullPath(root, e)).FirstOrDefault(Directory.Exists);
 
 		if (fallback != null)
-			logger?.LogDebug("No compatibility.ini match for {Exe}, falling back to {Path}", browserExePath, fallback);
+			logger?.LogFirefoxFallbackProfile(browserExePath, fallback);
 
 		return fallback;
 	}
@@ -392,7 +388,7 @@ public static class FirefoxProfileDiscovery
 			_ => null,
 		};
 		if (defaultProfile == null)
-			logger?.LogDebug("Several Firefox profiles are installation defaults; launching each with -P");
+			logger?.LogFirefoxSeveralInstallDefaults();
 
 		var result = new List<BrowserProfile>();
 		foreach (var profile in installed.OrderBy(p => p == defaultProfile ? 0 : 1))
@@ -402,7 +398,7 @@ public static class FirefoxProfileDiscovery
 			result.AddRange(
 				ReadContainers(FullPath(root, profile), logger).Select(c => CreateContainer(c, profile, isDefault))
 			);
-			logger?.LogDebug("Discovered Firefox profile: {Name} (default={IsDefault})", profile.Name, isDefault);
+			logger?.LogFirefoxProfileDiscovered(profile.Name, isDefault);
 		}
 		return result;
 	}
@@ -509,17 +505,12 @@ public static class FirefoxProfileDiscovery
 					)
 				);
 
-				logger?.LogDebug(
-					"Discovered Firefox container: {Name} (color={Color}, icon={Icon})",
-					name,
-					color,
-					icon
-				);
+				logger?.LogFirefoxContainerDiscovered(name, color, icon);
 			}
 		}
 		catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
 		{
-			logger?.LogDebug(ex, "Could not read containers.json at {Path}", containersFile);
+			logger?.LogFirefoxContainersReadFailed(ex, containersFile);
 		}
 
 		return containers;
