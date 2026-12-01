@@ -597,9 +597,6 @@
   <data name="Defaults_SourceApp" xml:space="preserve">
     <value>Source app</value>
   </data>
-  <data name="Defaults_SourceAppPlaceholder" xml:space="preserve">
-    <value>Source app (optional)</value>
-  </data>
   <data name="Defaults_SourceAppToolTip" xml:space="preserve">
     <value>Optional. The process name of the app that opened the link, for example ms-teams or outlook. Leave the pattern empty to match every link from that app.</value>
   </data>

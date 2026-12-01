@@ -597,9 +597,6 @@
   <data name="Defaults_SourceApp" xml:space="preserve">
     <value>来源应用</value>
   </data>
-  <data name="Defaults_SourceAppPlaceholder" xml:space="preserve">
-    <value>来源应用（可选）</value>
-  </data>
   <data name="Defaults_SourceAppToolTip" xml:space="preserve">
     <value>可选。打开链接的应用的进程名称，例如 ms-teams 或 outlook。将模式留空即可匹配来自该应用的所有链接。</value>
   </data>

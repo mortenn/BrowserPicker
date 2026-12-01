@@ -33,10 +33,10 @@ A Hostname pattern matches the host name itself and its subdomains, ignoring cas
 
 ## Source app
 
-The **Source app** column limits a rule to links opened from one app. Enter the app's process name, the name of its `.exe` without the extension, for example `ms-teams` for the new Teams, `Teams` for classic Teams, `olk` for the new Outlook, `outlook` or `slack`. Case doesn't matter, and a trailing `.exe` is ignored.
+The **Source app** column limits a rule to links opened from one app. Enter the app's process name, the name of its `.exe` without the extension, for example `ms-teams` for the new Teams, `Teams` for classic Teams, `olk` for the new Outlook, `outlook` or `slack`. Case doesn't matter, and a trailing `.exe` is ignored. To give a new rule a source app, add the rule first and then enter the source app in its row.
 
 - A rule with both a pattern and a source app needs both to match.
-- Leave the pattern empty to send every link from that app to the rule's browser. For example, a rule with an empty pattern, source app `ms-teams` and Microsoft Edge with your work profile opens all links from Teams in that profile.
+- Clear the pattern of a rule with a source app to send every link from that app to the rule's browser. For example, a rule with an empty pattern, source app `ms-teams` and Microsoft Edge with your work profile opens all links from Teams in that profile.
 - A rule with a source app beats any rule without one. Among rules with a source app, the longest match wins, so a `github.com` rule for `ms-teams` beats an empty-pattern rule for `ms-teams`.
 - Leave the source app empty for a rule that applies whichever app opened the link.
 
@@ -50,7 +50,7 @@ The rule opens the selected browser. The **Profile** column picks one of its pro
 
 ## Private mode
 
-Tick **Private** on a rule, or next to the source app box when you add one, to open its links in the browser's private mode (incognito or InPrivate, depending on the browser). This uses the same private-mode arguments as the shield button in the [picker](picker.md). The box is greyed out for a browser that has no private-mode arguments; hover over it to see why. If such a rule asks for private mode anyway, for example after a hand edit of the settings file, the browser opens the link normally and the log notes it.
+Tick **Private** on a rule, or next to the browser when you add one, to open its links in the browser's private mode (incognito or InPrivate, depending on the browser). This uses the same private-mode arguments as the shield button in the [picker](picker.md). The box is greyed out for a browser that has no private-mode arguments; hover over it to see why. If such a rule asks for private mode anyway, for example after a hand edit of the settings file, the browser opens the link normally and the log notes it.
 
 ## Action
 
