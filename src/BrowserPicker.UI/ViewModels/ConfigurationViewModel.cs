@@ -572,6 +572,12 @@ public sealed class ConfigurationViewModel : ModelBase
 	public bool HasNewDefaultProfileChoices => NewDefaultProfileChoices.Any();
 
 	/// <summary>
+	/// True when any browser has a profile that is not disabled. The rules grid hides its profile column otherwise.
+	/// </summary>
+	public bool HasAnyProfiles =>
+		ParentViewModel.Choices.Any(c => !c.Model.Removed && c.Model.Profiles.Any(p => !p.Disabled));
+
+	/// <summary>
 	/// Command to add a new default rule using <see cref="NewDefaultMatchType"/>, <see cref="NewDefaultPattern"/>, and <see cref="NewDefaultBrowser"/>.
 	/// </summary>
 	public ICommand AddDefault => add_default ??= new DelegateCommand(AddDefaultSetting);
@@ -1262,6 +1268,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		}
 
 		OnTestDefaultsStateChanged();
+		OnPropertyChanged(nameof(HasAnyProfiles));
 		ParentViewModel.RebuildPickerChoices();
 	}
 
@@ -1276,6 +1283,7 @@ public sealed class ConfigurationViewModel : ModelBase
 
 		if (e.PropertyName is nameof(BrowserModel.Disabled) or nameof(BrowserModel.Removed))
 		{
+			OnPropertyChanged(nameof(HasAnyProfiles));
 			ParentViewModel.RebuildPickerChoices();
 		}
 	}

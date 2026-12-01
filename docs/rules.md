@@ -48,7 +48,7 @@ Windows doesn't tell Browser Picker which app opened a link, so it uses the app 
 
 ![The browser list for a rule](config_defaults_browsers.png)
 
-The rule opens the selected browser. The **Profile** column picks one of its profiles or containers, or **(none)** to open the browser without choosing one. Changing the browser clears a profile the new browser doesn't have. By default the rule only applies when that browser is already running; see **Use defaults even when browser is not running** in [Behaviour](behaviour.md).
+The rule opens the selected browser. The **Profile** column picks one of its profiles or containers, or **(none)** to open the browser without choosing one. The column is hidden while none of your browsers has profiles. Changing the browser clears a profile the new browser doesn't have. By default the rule only applies when that browser is already running; see **Use defaults even when browser is not running** in [Behaviour](behaviour.md).
 
 ## Private mode
 

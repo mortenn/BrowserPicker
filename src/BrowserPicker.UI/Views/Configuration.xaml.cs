@@ -27,6 +27,10 @@ public partial class Configuration
 		ApplyContentTheme();
 		EnsureFeedbackViewModelLoaded();
 		RefreshDefaultBrowserStatus();
+		view_model = DataContext as ConfigurationViewModel;
+		if (view_model != null)
+			view_model.PropertyChanged += ViewModel_PropertyChanged;
+		UpdateProfileColumn();
 
 		// The user changes the default browser in Windows Settings, then comes back to this window.
 		host_window = Window.GetWindow(this);
@@ -39,6 +43,9 @@ public partial class Configuration
 		if (host_window != null)
 			host_window.Activated -= HostWindow_Activated;
 		host_window = null;
+		if (view_model != null)
+			view_model.PropertyChanged -= ViewModel_PropertyChanged;
+		view_model = null;
 	}
 
 	private void HostWindow_Activated(object? sender, System.EventArgs e) => RefreshDefaultBrowserStatus();
@@ -81,7 +88,38 @@ public partial class Configuration
 		}
 
 		EnsureFeedbackViewModelLoaded();
+		// Profile discovery doesn't announce new profiles, so check again whenever a tab is opened.
+		UpdateProfileColumn();
 	}
+
+	private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName == nameof(ConfigurationViewModel.HasAnyProfiles))
+			UpdateProfileColumn();
+	}
+
+	/// <summary>
+	/// Hides the profile column of the rules grid when no browser has profiles, and gives its width to the pattern.
+	/// A column isn't part of the visual tree, so its visibility is set here instead of through a binding.
+	/// </summary>
+	private void UpdateProfileColumn()
+	{
+		if (view_model == null)
+		{
+			return;
+		}
+
+		var visibility = view_model.HasAnyProfiles ? Visibility.Visible : Visibility.Collapsed;
+		if (ProfileColumn.Visibility == visibility)
+		{
+			return;
+		}
+
+		ProfileColumn.Visibility = visibility;
+		FitPatternColumn();
+	}
+
+	private ConfigurationViewModel? view_model;
 
 	/// <summary>
 	/// Sizes the pattern column so the match type, pattern, browser, profile and delete columns fill the visible
