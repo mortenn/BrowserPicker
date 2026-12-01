@@ -192,6 +192,12 @@
   <data name="Config_LookupTimeout" xml:space="preserve">
     <value>Lookup timeout</value>
   </data>
+  <data name="Config_NotifyAfterAutomaticLaunch" xml:space="preserve">
+    <value>Show a notification after opening a link automatically</value>
+  </data>
+  <data name="Config_NotifyAfterAutomaticLaunchToolTip" xml:space="preserve">
+    <value>When checked, a small notification in the corner of the screen names the browser and profile for about 3 seconds after a link opens without the picker. Click it to close it sooner. It never takes the focus from the browser.</value>
+  </data>
   <data name="Config_OnlyCountBrowsersOnCurrentDesktop" xml:space="preserve">
     <value>Only count browsers with a window on this virtual desktop</value>
   </data>
@@ -782,6 +788,12 @@
   </data>
   <data name="ForcePickerKeys_ScrollLock" xml:space="preserve">
     <value>Scroll Lock on</value>
+  </data>
+  <data name="LaunchNotification_Opened" xml:space="preserve">
+    <value>Opened in {0}</value>
+  </data>
+  <data name="LaunchNotification_OpenedWithProfile" xml:space="preserve">
+    <value>Opened in {0} ({1})</value>
   </data>
   <data name="Loading_ScanningUrl" xml:space="preserve">
     <value>Scanning URL...</value>
