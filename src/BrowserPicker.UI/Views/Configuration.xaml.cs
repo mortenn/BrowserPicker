@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using System;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using BrowserPicker.Common;
@@ -81,6 +82,44 @@ public partial class Configuration
 
 		EnsureFeedbackViewModelLoaded();
 	}
+
+	/// <summary>
+	/// Sizes the pattern column so the match type, pattern, browser, profile and delete columns fill the visible
+	/// width of the rules grid. The less-used columns after them stay out of view until the grid is scrolled.
+	/// Star widths can't do this, because they share the whole scrollable width instead.
+	/// </summary>
+	private void RulesGrid_ScrollChanged(object sender, ScrollChangedEventArgs e)
+	{
+		if (e.ViewportWidthChange == 0 || e.OriginalSource is not ScrollViewer { TemplatedParent: DataGrid })
+		{
+			return;
+		}
+
+		rules_viewport = (ScrollViewer)e.OriginalSource;
+		FitPatternColumn();
+	}
+
+	private void FitPatternColumn()
+	{
+		if (rules_viewport == null)
+		{
+			return;
+		}
+
+		var used = RulesGrid.CellsPanelHorizontalOffset;
+		foreach (var column in (DataGridColumn[])[MatchByColumn, BrowserColumn, ProfileColumn, DeleteColumn])
+		{
+			if (column.Visibility == Visibility.Visible)
+			{
+				used += column.Width.DisplayValue;
+			}
+		}
+
+		var width = Math.Floor(rules_viewport.ViewportWidth - used);
+		PatternColumn.Width = new DataGridLength(Math.Max(PatternColumn.MinWidth, width));
+	}
+
+	private ScrollViewer? rules_viewport;
 
 	private void EnsureFeedbackViewModelLoaded()
 	{
