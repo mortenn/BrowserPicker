@@ -500,9 +500,12 @@ public sealed class ApplicationViewModel : ModelBase
 
 	/// <summary>
 	/// Returns true when the longest match in the winning group is shared by two or more rules that point to
-	/// different browsers or profiles, whatever their match type. Rules that agree on the target are not a tie.
-	/// The fallback (<see cref="MatchType.Default"/>) rule is not counted. Only the group that wins by precedence
-	/// can tie: when a rule with a source app matches, rules without one are not counted, however long their match.
+	/// different browsers or profiles, differ in <see cref="DefaultSetting.PrivateMode"/>, or do different things with
+	/// the link (<see cref="DefaultSetting.Action"/>, <see cref="DefaultSetting.Arguments"/>), whatever their match
+	/// type. Rules that agree on all of these are not a tie; rules that don't open a browser are compared by their
+	/// action only. The fallback (<see cref="MatchType.Default"/>) rule is not counted. Only the group that wins by
+	/// precedence can tie: when a rule with a source app matches, rules without one are not counted, however long
+	/// their match.
 	/// </summary>
 	/// <param name="matches">The rules that match the link, with their match length.</param>
 	/// <param name="resolveBrowser">
@@ -526,11 +529,17 @@ public sealed class ApplicationViewModel : ModelBase
 		return rules
 				.Where(m => m.MatchLength == longest)
 				// Profile ids are compared without case, as when the profile is resolved at launch.
+				// Rules that don't open a browser are compared by their action only.
 				.Select(m =>
-					(
-						Browser: resolveBrowser(m.Rule.Browser),
-						Profile: string.IsNullOrEmpty(m.Rule.Profile) ? null : m.Rule.Profile.ToUpperInvariant()
-					)
+					m.Rule.Action != RuleAction.Open
+						? (Action: m.Rule.Action, Browser: null, Profile: null, PrivateMode: false, Arguments: null)
+						: (
+							Action: m.Rule.Action,
+							Browser: resolveBrowser(m.Rule.Browser),
+							Profile: string.IsNullOrEmpty(m.Rule.Profile) ? null : m.Rule.Profile.ToUpperInvariant(),
+							m.Rule.PrivateMode,
+							m.Rule.Arguments
+						)
 				)
 				.Distinct()
 				.Count() > 1;

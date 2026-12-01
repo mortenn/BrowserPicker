@@ -136,7 +136,7 @@
     <value>规则匹配程度相同时显示选择器</value>
   </data>
   <data name="Config_AskOnRuleTieToolTip" xml:space="preserve">
-    <value>选中时，如果两条或更多规则对某个 URL 的匹配程度相同，但指向不同的浏览器或配置文件，则显示选择器。未选中时，直接使用其中一条规则，不会询问。</value>
+    <value>选中时，如果两条或更多规则对某个 URL 的匹配程度相同，但在浏览器、配置文件、隐私模式、操作或参数上有所不同，则显示选择器。未选中时，直接使用其中一条规则，不会询问。</value>
   </data>
   <data name="Config_AutoCloseOnFocusLost" xml:space="preserve">
     <value>失去焦点时自动关闭</value>

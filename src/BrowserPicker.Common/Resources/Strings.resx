@@ -136,7 +136,7 @@
     <value>Show the picker when rules tie</value>
   </data>
   <data name="Config_AskOnRuleTieToolTip" xml:space="preserve">
-    <value>When checked, the picker is shown when two or more rules match a URL equally well but point to different browsers or profiles. When unchecked, one of those rules is used without asking.</value>
+    <value>When checked, the picker is shown when two or more rules match a URL equally well but differ in browser, profile, private mode, action or arguments. When unchecked, one of those rules is used without asking.</value>
   </data>
   <data name="Config_AutoCloseOnFocusLost" xml:space="preserve">
     <value>Auto close on focus lost</value>
