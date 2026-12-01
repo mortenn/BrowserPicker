@@ -349,4 +349,40 @@ public static partial class LoggingExtensions
 
 	[LoggerMessage(EventId = 1069, Level = LogLevel.Warning, Message = "Failed to save settings to {Path}")]
 	public static partial void LogSettingsSaveFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(EventId = 1070, Level = LogLevel.Debug, Message = "Chromium User Data directory not found: {Path}")]
+	public static partial void LogChromiumUserDataNotFound(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1071,
+		Level = LogLevel.Debug,
+		Message = "Only {Count} Chromium profile(s) found, no profile selection needed"
+	)]
+	public static partial void LogChromiumSingleProfile(this ILogger logger, int count);
+
+	[LoggerMessage(EventId = 1072, Level = LogLevel.Debug, Message = "Discovered Chromium profile: {Id} ({Name})")]
+	public static partial void LogChromiumProfileDiscovered(this ILogger logger, string id, string name);
+
+	[LoggerMessage(EventId = 1073, Level = LogLevel.Debug, Message = "Chromium Local State not found: {Path}")]
+	public static partial void LogChromiumLocalStateNotFound(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1074,
+		Level = LogLevel.Debug,
+		Message = "Skipping Local State file larger than {Limit} bytes ({Size} bytes): {Path}"
+	)]
+	public static partial void LogChromiumLocalStateTooLarge(this ILogger logger, long limit, long size, string path);
+
+	[LoggerMessage(EventId = 1075, Level = LogLevel.Debug, Message = "Could not read profiles from {Path}")]
+	public static partial void LogChromiumProfilesReadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1076,
+		Level = LogLevel.Debug,
+		Message = "Skipping Preferences file larger than {Limit} bytes ({Size} bytes): {Path}"
+	)]
+	public static partial void LogChromiumPreferencesTooLarge(this ILogger logger, long limit, long size, string path);
+
+	[LoggerMessage(EventId = 1077, Level = LogLevel.Debug, Message = "Could not read profile name from {Path}")]
+	public static partial void LogChromiumProfileNameReadFailed(this ILogger logger, Exception exception, string path);
 }
