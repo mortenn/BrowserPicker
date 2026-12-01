@@ -2,6 +2,8 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using BrowserPicker.Common;
 using BrowserPicker.UI.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -155,6 +157,59 @@ public partial class Configuration
 
 		var width = Math.Floor(rules_viewport.ViewportWidth - used);
 		PatternColumn.Width = new DataGridLength(Math.Max(PatternColumn.MinWidth, width));
+		_ = Dispatcher.BeginInvoke(TrimPatternColumnOverflow, System.Windows.Threading.DispatcherPriority.Loaded);
+	}
+
+	/// <summary>
+	/// The column widths don't include the pixels the grid adds around its cells, so after layout the delete
+	/// column can end a few pixels past the visible width. Measure where it really ends and give the overflow
+	/// back from the pattern column, so the delete button is never clipped.
+	/// </summary>
+	private void TrimPatternColumnOverflow()
+	{
+		if (rules_viewport == null || rules_viewport.HorizontalOffset > 0)
+		{
+			return;
+		}
+
+		var deleteHeader = FindColumnHeader(RulesGrid, DeleteColumn);
+		if (deleteHeader == null || !deleteHeader.IsVisible)
+		{
+			return;
+		}
+
+		var right = deleteHeader
+			.TransformToAncestor(rules_viewport)
+			.Transform(new Point(deleteHeader.ActualWidth, 0))
+			.X;
+		var overflow = Math.Ceiling(right - rules_viewport.ViewportWidth);
+		if (overflow <= 0)
+		{
+			return;
+		}
+
+		PatternColumn.Width = new DataGridLength(
+			Math.Max(PatternColumn.MinWidth, PatternColumn.Width.DisplayValue - overflow)
+		);
+	}
+
+	private static DataGridColumnHeader? FindColumnHeader(DependencyObject parent, DataGridColumn column)
+	{
+		for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+		{
+			var child = VisualTreeHelper.GetChild(parent, i);
+			if (child is DataGridColumnHeader header && header.Column == column)
+			{
+				return header;
+			}
+
+			if (FindColumnHeader(child, column) is { } found)
+			{
+				return found;
+			}
+		}
+
+		return null;
 	}
 
 	private ScrollViewer? rules_viewport;
