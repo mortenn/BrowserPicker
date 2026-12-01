@@ -1206,6 +1206,9 @@
   <data name="Security_UrlhausKeySaved" xml:space="preserve">
     <value>An Auth-Key is saved in Windows Credential Manager.</value>
   </data>
+  <data name="SettingsFile_LoadError" xml:space="preserve">
+    <value>Browser Picker could not load its settings file. Changes you make here are not saved until the file is fixed. Browser Picker loads the file again as soon as you save it.</value>
+  </data>
   <data name="Shorteners_Additional" xml:space="preserve">
     <value>Additional shorteners</value>
   </data>

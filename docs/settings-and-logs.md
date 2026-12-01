@@ -14,7 +14,18 @@ nav_order: 9
 
 Older versions stored settings in the registry under `HKEY_CURRENT_USER\Software\BrowserPicker`. When there is no `settings.json` yet, Browser Picker copies those settings into a new file on first start. A portable build that has no file of its own copies the installed build's `settings.json` instead.
 
-Close Browser Picker before you edit the file by hand. The repository has a [JSON schema](https://github.com/mortenn/BrowserPicker/blob/main/schemas/browserpicker-settings.schema.json) that editors such as Visual Studio Code can use to check your changes.
+## Edit the settings file by hand
+
+The settings window is the main way to configure Browser Picker, but you can also edit `settings.json` in a text editor. This helps with changes the window doesn't make easy, such as adding many rules at once.
+
+- **Check your changes with the schema.** The file starts with a `$schema` line that points to the [JSON schema](https://github.com/mortenn/BrowserPicker/blob/main/schemas/browserpicker-settings.schema.json). Editors such as Visual Studio Code use it to complete property names and flag mistakes as you type.
+- **Changes apply to the next link.** Each link starts a new Browser Picker process, which reads the file when it starts.
+- **The settings window reloads the file.** While the settings window is open, it reloads `settings.json` shortly after you save it, so the window shows your edit. You don't need to close it first.
+- **Errors are shown at the top of the settings window.** If the file can't be read, for example because of a missing comma or a value of the wrong type, the window shows the error with its line number. Browser Picker keeps using the settings it already had and doesn't save changes until you fix the file, so your edit isn't overwritten. When you save a fixed file, the error goes away. A link opened while the file has errors uses the default settings.
+- **Comments and trailing commas are allowed,** but Browser Picker writes the file again whenever a setting changes, for example when you pick a browser and its usage count goes up. That rewrite removes comments and changes the formatting.
+- **If you change the same setting in the window and in the file, the last change wins.** Settings changed in the window are saved straight away.
+
+Make a backup first (see below), so you can go back if an edit goes wrong.
 
 ## Back up and restore
 

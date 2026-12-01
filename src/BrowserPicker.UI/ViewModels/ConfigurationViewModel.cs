@@ -245,8 +245,23 @@ public sealed class ConfigurationViewModel : ModelBase
 			Defaults.Add(setting);
 		}
 		settings.PropertyChanged += Configuration_PropertyChanged;
+		if (settings is JsonAppSettings jsonSettings)
+		{
+			jsonSettings.SettingsFileReloaded += (_, _) => ParentViewModel.RefreshDiscoveredProfiles();
+		}
 		RefreshBrowserRegistrationState();
 	}
+
+	/// <summary>
+	/// Why the settings file could not be loaded, or <see langword="null"/> when it loaded.
+	/// Shown at the top of the settings window.
+	/// </summary>
+	public string? SettingsFileError => (Settings as JsonAppSettings)?.SettingsFileError;
+
+	/// <summary>
+	/// True when <see cref="SettingsFileError"/> is set.
+	/// </summary>
+	public bool HasSettingsFileError => !string.IsNullOrEmpty(SettingsFileError);
 
 	/// <summary>
 	/// Handles changes in the Defaults collection and updates property change handlers.
@@ -1083,6 +1098,15 @@ public sealed class ConfigurationViewModel : ModelBase
 					dispatcher.BeginInvoke(UpdateSettings);
 				else
 					UpdateSettings();
+				break;
+
+			case nameof(JsonAppSettings.SettingsFileError):
+				OnPropertyChanged(nameof(SettingsFileError));
+				OnPropertyChanged(nameof(HasSettingsFileError));
+				break;
+
+			case nameof(IApplicationSettings.UrlShorteners):
+				OnPropertyChanged(nameof(AdditionalUrlShorteners));
 				break;
 
 			case nameof(JsonAppSettings.AutoCloseOnFocusLost):

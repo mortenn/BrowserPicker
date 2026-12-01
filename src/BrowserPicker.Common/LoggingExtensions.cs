@@ -264,4 +264,48 @@ public static partial class LoggingExtensions
 
 	[LoggerMessage(EventId = 1054, Level = LogLevel.Warning, Message = "Did not open the link in {Browser}: {Reason}")]
 	public static partial void LogUrlRejected(this ILogger logger, string browser, string reason);
+
+	[LoggerMessage(
+		EventId = 1055,
+		Level = LogLevel.Debug,
+		Message = "Skipping settings save for {Path} because the file could not be loaded"
+	)]
+	public static partial void LogSettingsSaveSkipped(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1056,
+		Level = LogLevel.Debug,
+		Message = "Timed out waiting to reload settings from {Path}"
+	)]
+	public static partial void LogSettingsReloadLockTimeout(this ILogger logger, string path);
+
+	[LoggerMessage(EventId = 1057, Level = LogLevel.Debug, Message = "Settings file {Path} is not readable yet")]
+	public static partial void LogSettingsFileNotReadable(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1058,
+		Level = LogLevel.Warning,
+		Message = "Settings file {Path} has errors and was not reloaded: {Error}"
+	)]
+	public static partial void LogSettingsFileInvalid(this ILogger logger, string path, string error);
+
+	[LoggerMessage(EventId = 1059, Level = LogLevel.Information, Message = "Reloaded settings after {Path} changed")]
+	public static partial void LogSettingsReloaded(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1060,
+		Level = LogLevel.Warning,
+		Message = "Unable to watch settings file {Path} for changes"
+	)]
+	public static partial void LogSettingsWatchFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(EventId = 1061, Level = LogLevel.Warning, Message = "Failed to reload settings from {Path}")]
+	public static partial void LogSettingsReloadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1062,
+		Level = LogLevel.Warning,
+		Message = "Gave up reloading settings from {Path}; the next change will try again"
+	)]
+	public static partial void LogSettingsReloadGaveUp(this ILogger logger, string path);
 }

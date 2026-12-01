@@ -76,9 +76,34 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		AllowTrailingCommas = true,
 		ReadCommentHandling = JsonCommentHandling.Skip,
 	};
+
+	// JsonNode.Parse does not take the serializer options, so comments and trailing commas need these as well.
+	private static readonly JsonDocumentOptions JsonDocumentOptions = new()
+	{
+		AllowTrailingCommas = true,
+		CommentHandling = JsonCommentHandling.Skip,
+	};
 	private static readonly TimeSpan SettingsLockTimeout = TimeSpan.FromSeconds(2);
 	private static readonly TimeSpan SettingsReadRetryDelay = TimeSpan.FromMilliseconds(100);
 	private static readonly Mutex SettingsFileLock = new(false, "Global\\BrowserPicker.SettingsLock");
+
+	/// <summary>How long the file must be quiet before a change is reloaded; editors often write in several steps.</summary>
+	private static readonly TimeSpan ReloadDebounce = TimeSpan.FromMilliseconds(300);
+
+	/// <summary>How many times a reload is retried while the file stays locked or browser discovery is running.</summary>
+	private const int MaxReloadRetries = 10;
+
+	/// <summary>The file text this instance last read or wrote. A change event with the same text is our own save.</summary>
+	private string? last_synced_text;
+	private bool reloading;
+	private string? settings_file_error;
+	private Task discovery = Task.CompletedTask;
+	private readonly Lock watch_lock = new();
+	private int watch_count;
+	private FileSystemWatcher? watcher;
+	private Timer? reload_timer;
+	private SynchronizationContext? watch_context;
+	private int reload_retries;
 
 	/// <summary>
 	/// Full path to the installed-app JSON settings file (%LocalAppData%\BrowserPicker\settings.json).
@@ -160,9 +185,15 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	/// <param name="logger">Logger for configuration operations.</param>
 	/// <param name="migrateFrom">When the JSON file does not exist, copy all settings from this source and save to JSON.</param>
 	public JsonAppSettings(ILogger<JsonAppSettings> logger, IApplicationSettings? migrateFrom = null)
+		: this(logger, GetSettingsFilePath(), migrateFrom) { }
+
+	/// <summary>
+	/// Initializes JSON-backed settings stored at <paramref name="settingsPath"/>. Used by tests to work on a temporary file.
+	/// </summary>
+	internal JsonAppSettings(ILogger<JsonAppSettings> logger, string settingsPath, IApplicationSettings? migrateFrom)
 	{
 		this.logger = logger;
-		settings_path = GetSettingsFilePath();
+		settings_path = settingsPath;
 		sorter = new BrowserSorter(this);
 		BrowserList = [];
 		Defaults = [];
@@ -181,6 +212,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 			catch (Exception ex)
 			{
 				persist_to_file = false;
+				settings_file_error = ex.Message;
 				this.logger.LogWarning(ex, "Failed to load settings from {Path}; using defaults", settings_path);
 			}
 		}
@@ -872,7 +904,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	}
 
 	public Task Start(CancellationToken cancellationToken) =>
-		Task.Run(() => FindBrowsers(cancellationToken), cancellationToken);
+		discovery = Task.Run(() => FindBrowsers(cancellationToken), cancellationToken);
 
 	public string BackupLog
 	{
@@ -946,6 +978,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		lookup_crt_sh = s.LookupCrtSh;
 		lookup_urlhaus = s.LookupUrlhaus;
 		auto_close_on_focus_lost = s.AutoCloseOnFocusLost;
+		auto_size_window = s.AutoSizeWindow;
 		center_on_primary_monitor = s.CenterOnPrimaryMonitor;
 		url_shorteners = s.UrlShorteners;
 		window_width = NormalizeMainWindowDimension(s.WindowWidth, MinWindowWidth);
@@ -975,6 +1008,14 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		OnPropertyChanged(nameof(AlwaysPrompt));
 		OnPropertyChanged(nameof(ForcePickerKeys));
 		OnPropertyChanged(nameof(AskOnRuleTie));
+		OnPropertyChanged(nameof(AlwaysUseDefaults));
+		OnPropertyChanged(nameof(AlwaysAskWithoutDefault));
+		OnPropertyChanged(nameof(DisableTransparency));
+		OnPropertyChanged(nameof(WindowOpacity));
+		OnPropertyChanged(nameof(AutoSizeWindow));
+		OnPropertyChanged(nameof(UrlShorteners));
+		OnPropertyChanged(nameof(ProfileDisplayMode));
+		OnPropertyChanged(nameof(PersistProfileExpansion));
 		OnPropertyChanged(nameof(OnlyCountBrowsersOnCurrentDesktop));
 		OnPropertyChanged(nameof(DisableNetworkAccess));
 		OnPropertyChanged(nameof(UrlLookupTimeoutMilliseconds));
@@ -1151,13 +1192,16 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		try
 		{
 			var text = ReadSettingsTextWithRetry();
-			var settings = DeserializeSettings(text, settings_path, out var upgradedLegacySecurity);
+			last_synced_text = text;
+			var settings = DeserializeSettings(text, settings_path, out var upgradedLegacySecurity, out var error);
 			if (settings == null)
 			{
 				persist_to_file = false;
+				settings_file_error = error;
 				logger.LogWarning(
-					"Failed to parse settings from {Path}; keeping in-memory defaults without persisting",
-					settings_path
+					"Failed to parse settings from {Path}; keeping in-memory defaults without persisting: {Error}",
+					settings_path,
+					error
 				);
 				return;
 			}
@@ -1177,9 +1221,15 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 
 	private void SaveToFile()
 	{
+		// A reload applies the file's own contents, so writing them back would only reformat the user's file.
+		if (reloading)
+		{
+			return;
+		}
+
 		if (!persist_to_file)
 		{
-			logger.LogDebug("Skipping settings save for {Path} because the initial load failed", settings_path);
+			logger.LogSettingsSaveSkipped(settings_path);
 			return;
 		}
 
@@ -1209,7 +1259,15 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		{
 			try
 			{
-				return File.ReadAllText(settings_path);
+				// Share write and delete access so reading never makes a text editor's save of the file fail.
+				using var stream = new FileStream(
+					settings_path,
+					FileMode.Open,
+					FileAccess.Read,
+					FileShare.ReadWrite | FileShare.Delete
+				);
+				using var reader = new StreamReader(stream);
+				return reader.ReadToEnd();
 			}
 			catch (IOException) when (attempt < 3)
 			{
@@ -1240,13 +1298,255 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		{
 			File.Move(tempPath, settings_path);
 		}
+
+		// Remember what we wrote so the change event for our own save is not taken for a hand edit.
+		last_synced_text = json;
+	}
+
+	/// <summary>
+	/// Why the settings file could not be loaded, or <see langword="null"/> when it loaded. While this is set,
+	/// changes made in the app are not saved, so a file that is being edited by hand is not overwritten.
+	/// </summary>
+	public string? SettingsFileError
+	{
+		get => settings_file_error;
+		private set => SetProperty(ref settings_file_error, value);
+	}
+
+	/// <summary>
+	/// Raised after <see cref="ReloadFromFile"/> applied a changed settings file.
+	/// </summary>
+	public event EventHandler? SettingsFileReloaded;
+
+	/// <summary>
+	/// Reads the settings file and applies it when it changed since this instance last read or wrote it.
+	/// The file is never written by a reload. Call on the UI thread, like any other settings change.
+	/// </summary>
+	public SettingsFileReloadResult ReloadFromFile()
+	{
+		if (!File.Exists(settings_path))
+		{
+			return SettingsFileReloadResult.Unchanged;
+		}
+
+		if (!SettingsFileLock.WaitOne(SettingsLockTimeout))
+		{
+			logger.LogSettingsReloadLockTimeout(settings_path);
+			return SettingsFileReloadResult.Unavailable;
+		}
+
+		try
+		{
+			string text;
+			try
+			{
+				text = ReadSettingsTextWithRetry();
+			}
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+			{
+				logger.LogSettingsFileNotReadable(ex, settings_path);
+				return SettingsFileReloadResult.Unavailable;
+			}
+
+			if (text == last_synced_text)
+			{
+				return SettingsFileReloadResult.Unchanged;
+			}
+
+			last_synced_text = text;
+			var settings = DeserializeSettings(text, settings_path, out _, out var error);
+			if (settings == null)
+			{
+				// Keep the settings that are in use, and stop saving so the file being edited is not overwritten.
+				persist_to_file = false;
+				SettingsFileError = error;
+				logger.LogSettingsFileInvalid(settings_path, error);
+				return SettingsFileReloadResult.Invalid;
+			}
+
+			reloading = true;
+			try
+			{
+				ApplyImportedSettings(settings);
+			}
+			finally
+			{
+				reloading = false;
+			}
+
+			persist_to_file = true;
+			SettingsFileError = null;
+			logger.LogSettingsReloaded(settings_path);
+		}
+		finally
+		{
+			SettingsFileLock.ReleaseMutex();
+		}
+
+		SettingsFileReloaded?.Invoke(this, EventArgs.Empty);
+		return SettingsFileReloadResult.Reloaded;
+	}
+
+	/// <summary>
+	/// Starts watching the settings file and reloads it shortly after it changes. Calls nest: each call needs a
+	/// matching <see cref="StopWatchingFile"/>. Reloads run on the <see cref="SynchronizationContext"/> of the
+	/// first caller, so call this from the UI thread. Also checks once for changes made since the file was read.
+	/// </summary>
+	public void StartWatchingFile()
+	{
+		lock (watch_lock)
+		{
+			if (watch_count++ > 0)
+			{
+				return;
+			}
+
+			watch_context = SynchronizationContext.Current;
+			reload_retries = 0;
+			reload_timer = new Timer(_ => PostReload(), null, Timeout.Infinite, Timeout.Infinite);
+			try
+			{
+				var directory = Path.GetDirectoryName(settings_path);
+				if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
+				{
+					watcher = new FileSystemWatcher(directory, Path.GetFileName(settings_path))
+					{
+						NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
+					};
+					watcher.Changed += OnSettingsFileEvent;
+					watcher.Created += OnSettingsFileEvent;
+					watcher.Renamed += OnSettingsFileEvent;
+					watcher.EnableRaisingEvents = true;
+				}
+			}
+			catch (Exception ex)
+			{
+				logger.LogSettingsWatchFailed(ex, settings_path);
+				watcher?.Dispose();
+				watcher = null;
+			}
+
+			ScheduleReload(TimeSpan.Zero);
+		}
+	}
+
+	/// <summary>
+	/// Stops watching the settings file once every <see cref="StartWatchingFile"/> call has been matched.
+	/// </summary>
+	public void StopWatchingFile()
+	{
+		lock (watch_lock)
+		{
+			if (watch_count == 0 || --watch_count > 0)
+			{
+				return;
+			}
+
+			watcher?.Dispose();
+			watcher = null;
+			reload_timer?.Dispose();
+			reload_timer = null;
+			watch_context = null;
+		}
+	}
+
+	private void OnSettingsFileEvent(object sender, FileSystemEventArgs e)
+	{
+		if (!string.Equals(e.FullPath, settings_path, StringComparison.OrdinalIgnoreCase))
+		{
+			return;
+		}
+
+		lock (watch_lock)
+		{
+			reload_retries = 0;
+			ScheduleReload(ReloadDebounce);
+		}
+	}
+
+	private void ScheduleReload(TimeSpan delay)
+	{
+		// Restarting the timer on every event is the debounce: the reload runs once the file has been quiet.
+		reload_timer?.Change(delay, Timeout.InfiniteTimeSpan);
+	}
+
+	private void PostReload()
+	{
+		SynchronizationContext? context;
+		lock (watch_lock)
+		{
+			if (reload_timer == null)
+			{
+				return;
+			}
+
+			context = watch_context;
+		}
+
+		if (context != null)
+		{
+			context.Post(_ => RunScheduledReload(), null);
+		}
+		else
+		{
+			RunScheduledReload();
+		}
+	}
+
+	private void RunScheduledReload()
+	{
+		lock (watch_lock)
+		{
+			if (reload_timer == null)
+			{
+				return;
+			}
+
+			// Discovery changes the browser list on a background thread; reloading at the same time would race it.
+			if (!discovery.IsCompleted)
+			{
+				RetryReloadLater();
+				return;
+			}
+		}
+
+		SettingsFileReloadResult result;
+		try
+		{
+			result = ReloadFromFile();
+		}
+		catch (Exception ex)
+		{
+			logger.LogSettingsReloadFailed(ex, settings_path);
+			return;
+		}
+
+		if (result == SettingsFileReloadResult.Unavailable)
+		{
+			lock (watch_lock)
+			{
+				RetryReloadLater();
+			}
+		}
+	}
+
+	private void RetryReloadLater()
+	{
+		if (++reload_retries > MaxReloadRetries)
+		{
+			logger.LogSettingsReloadGaveUp(settings_path);
+			return;
+		}
+
+		ScheduleReload(ReloadDebounce);
 	}
 
 	public void TryImportSettingsJson(string json, string sourceDescription)
 	{
-		var settings = DeserializeSettings(json, sourceDescription, out _);
+		var settings = DeserializeSettings(json, sourceDescription, out _, out var error);
 		if (settings == null)
 		{
+			AppendBackupLog(error);
 			return;
 		}
 
@@ -1255,6 +1555,9 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		// Discover this machine's again so they replace them. Hidden state and usage carry over where the ids match.
 		DiscoverProfiles();
 		AppendBackupLog(string.Format(Strings.Backup_Imported, sourceDescription));
+		// An import replaces everything, so it may also replace a settings file that could not be loaded.
+		persist_to_file = true;
+		SettingsFileError = null;
 		SaveToFile();
 	}
 
@@ -1270,22 +1573,24 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	private SerializableSettings? DeserializeSettings(
 		string json,
 		string sourceDescription,
-		out bool upgradedLegacySecurity
+		out bool upgradedLegacySecurity,
+		out string error
 	)
 	{
 		upgradedLegacySecurity = false;
+		error = string.Empty;
 		try
 		{
-			var rootNode = JsonNode.Parse(UnwrapJsonDocument(json));
+			var rootNode = JsonNode.Parse(UnwrapJsonDocument(json), documentOptions: JsonDocumentOptions);
 			if (rootNode is not JsonObject root)
 			{
-				AppendBackupLog(string.Format(Strings.Backup_ImportNotObject, sourceDescription));
+				error = string.Format(Strings.Backup_ImportNotObject, sourceDescription);
 				return null;
 			}
 
 			if (!LooksLikeSettingsDocument(root))
 			{
-				AppendBackupLog(string.Format(Strings.Backup_ImportNotSettings, sourceDescription));
+				error = string.Format(Strings.Backup_ImportNotSettings, sourceDescription);
 				return null;
 			}
 
@@ -1296,12 +1601,13 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 				return settings;
 			}
 
-			AppendBackupLog(string.Format(Strings.Backup_ImportNotDeserialized, sourceDescription));
+			error = string.Format(Strings.Backup_ImportNotDeserialized, sourceDescription);
 			return null;
 		}
-		catch (JsonException ex)
+		catch (Exception ex)
+			when (ex is JsonException or NotSupportedException or InvalidOperationException or FormatException)
 		{
-			AppendBackupLog(string.Format(Strings.Backup_ImportFailed, sourceDescription, ex.Message));
+			error = string.Format(Strings.Backup_ImportFailed, sourceDescription, ex.Message);
 			return null;
 		}
 	}
