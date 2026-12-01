@@ -385,4 +385,77 @@ public static partial class LoggingExtensions
 
 	[LoggerMessage(EventId = 1077, Level = LogLevel.Debug, Message = "Could not read profile name from {Path}")]
 	public static partial void LogChromiumProfileNameReadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(EventId = 1078, Level = LogLevel.Debug, Message = "Firefox data directory not found: {Path}")]
+	public static partial void LogFirefoxDataDirectoryNotFound(this ILogger logger, string path);
+
+	[LoggerMessage(EventId = 1079, Level = LogLevel.Debug, Message = "profiles.ini not found at {Path}")]
+	public static partial void LogFirefoxProfilesIniNotFound(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1080,
+		Level = LogLevel.Debug,
+		Message = "Could not determine active Firefox profile for {Exe}"
+	)]
+	public static partial void LogFirefoxActiveProfileUnknown(this ILogger logger, string? exe);
+
+	[LoggerMessage(EventId = 1081, Level = LogLevel.Debug, Message = "Could not read profiles.ini at {Path}")]
+	public static partial void LogFirefoxProfilesIniReadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1082,
+		Level = LogLevel.Debug,
+		Message = "Matched Firefox profile {Name} to installation {Dir}"
+	)]
+	public static partial void LogFirefoxProfileMatchedInstallation(this ILogger logger, string name, string dir);
+
+	[LoggerMessage(EventId = 1083, Level = LogLevel.Debug, Message = "Could not read compatibility.ini at {Path}")]
+	public static partial void LogFirefoxCompatibilityIniReadFailed(
+		this ILogger logger,
+		Exception exception,
+		string path
+	);
+
+	[LoggerMessage(
+		EventId = 1084,
+		Level = LogLevel.Debug,
+		Message = "Ignoring Firefox profile {Name}: last used by Firefox {Version}, before dedicated profiles"
+	)]
+	public static partial void LogFirefoxLegacyProfileIgnored(this ILogger logger, string name, int? version);
+
+	[LoggerMessage(
+		EventId = 1085,
+		Level = LogLevel.Debug,
+		Message = "No compatibility.ini match for {Exe}, falling back to {Path}"
+	)]
+	public static partial void LogFirefoxFallbackProfile(this ILogger logger, string? exe, string path);
+
+	[LoggerMessage(
+		EventId = 1086,
+		Level = LogLevel.Debug,
+		Message = "Several Firefox profiles are installation defaults; launching each with -P"
+	)]
+	public static partial void LogFirefoxSeveralInstallDefaults(this ILogger logger);
+
+	[LoggerMessage(
+		EventId = 1087,
+		Level = LogLevel.Debug,
+		Message = "Discovered Firefox profile: {Name} (default={IsDefault})"
+	)]
+	public static partial void LogFirefoxProfileDiscovered(this ILogger logger, string name, bool isDefault);
+
+	[LoggerMessage(
+		EventId = 1088,
+		Level = LogLevel.Debug,
+		Message = "Discovered Firefox container: {Name} (color={Color}, icon={Icon})"
+	)]
+	public static partial void LogFirefoxContainerDiscovered(
+		this ILogger logger,
+		string name,
+		string? color,
+		string? icon
+	);
+
+	[LoggerMessage(EventId = 1089, Level = LogLevel.Debug, Message = "Could not read containers.json at {Path}")]
+	public static partial void LogFirefoxContainersReadFailed(this ILogger logger, Exception exception, string path);
 }
