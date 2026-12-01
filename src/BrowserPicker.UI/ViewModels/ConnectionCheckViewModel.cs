@@ -257,12 +257,13 @@ public sealed class ConnectionCheckViewModel : ModelBase
 		{
 			// The TLS check failed, so there is no overview yet; keep its error next to the lookup results.
 			AddSection(
-				"Overview",
+				Strings.ConnectionCheck_SectionOverview,
 				string.Empty,
 				[
-					new ConnectionCheckDetailViewModel("Target", target.ToString()),
+					new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_LabelTarget, target.ToString()),
 					new ConnectionCheckDetailViewModel(Strings.ConnectionCheck_RowConnection, ReportText),
-				]
+				],
+				isOverview: true
 			);
 			ReportText = null;
 		}
