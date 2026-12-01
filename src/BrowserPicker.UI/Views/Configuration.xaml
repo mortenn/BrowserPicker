@@ -106,6 +106,7 @@
 			<converters:ComboBoxBrowserItemFlagConverter x:Key="ComboBoxBrowserItemFlagConverter" />
 			<converters:SecurityProfileSelectionConverter x:Key="SecurityProfileSelectionConverter" />
 			<converters:DefaultSettingProfileChoicesConverter x:Key="DefaultSettingProfileChoicesConverter" />
+			<converters:DefaultSettingPrivateModeConverter x:Key="DefaultSettingPrivateModeConverter" />
 			<Style x:Key="VisibleBrowserComboItemStyle" BasedOn="{StaticResource {x:Type ComboBoxItem}}" TargetType="ComboBoxItem">
 				<Style.Triggers>
 					<DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource ComboBoxBrowserItemFlagConverter}, ConverterParameter=Disabled}" Value="True">
@@ -562,6 +563,7 @@
 										SelectedValuePath="Model.Id"
 										Style="{StaticResource BrowserComboBoxStyle}" />
 								</StackPanel>
+								<CheckBox Margin="0,6,0,0" Content="{x:Static res:Strings.Config_FallbackPrivateMode}" IsChecked="{Binding Settings.DefaultBrowserPrivateMode}" ToolTip="{x:Static res:Strings.Config_FallbackPrivateModeToolTip}" />
 							</StackPanel>
 
 							<TextBlock Margin="0,16,0,6" FontWeight="Bold" Text="{x:Static res:Strings.Config_WindowsIntegration}" />
@@ -809,6 +811,45 @@
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
 							</DataGridTemplateColumn>
+							<DataGridTemplateColumn Width="70" Header="{x:Static res:Strings.Defaults_PrivateMode}">
+								<DataGridTemplateColumn.CellTemplate>
+									<DataTemplate DataType="common:DefaultSetting">
+										<CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding PrivateMode, UpdateSourceTrigger=PropertyChanged}" ToolTipService.ShowOnDisabled="True">
+											<CheckBox.Style>
+												<Style BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="CheckBox">
+													<Setter Property="ToolTip" Value="{x:Static res:Strings.Defaults_PrivateModeToolTip}" />
+													<Style.Triggers>
+														<DataTrigger Value="False">
+															<DataTrigger.Binding>
+																<MultiBinding Converter="{StaticResource DefaultSettingPrivateModeConverter}">
+																	<Binding Path="Browser" />
+																	<Binding Path="DataContext.ParentViewModel.Choices" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+																</MultiBinding>
+															</DataTrigger.Binding>
+															<Setter Property="ToolTip" Value="{x:Static res:Strings.Defaults_PrivateModeUnavailableToolTip}" />
+														</DataTrigger>
+														<!--  A rule that already asks for private mode stays enabled so it can be turned off.  -->
+														<MultiDataTrigger>
+															<MultiDataTrigger.Conditions>
+																<Condition Value="False">
+																	<Condition.Binding>
+																		<MultiBinding Converter="{StaticResource DefaultSettingPrivateModeConverter}">
+																			<Binding Path="Browser" />
+																			<Binding Path="DataContext.ParentViewModel.Choices" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+																		</MultiBinding>
+																	</Condition.Binding>
+																</Condition>
+																<Condition Binding="{Binding PrivateMode}" Value="False" />
+															</MultiDataTrigger.Conditions>
+															<Setter Property="IsEnabled" Value="False" />
+														</MultiDataTrigger>
+													</Style.Triggers>
+												</Style>
+											</CheckBox.Style>
+										</CheckBox>
+									</DataTemplate>
+								</DataGridTemplateColumn.CellTemplate>
+							</DataGridTemplateColumn>
 							<DataGridTemplateColumn Width="42">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate DataType="common:DefaultSetting">
@@ -832,6 +873,7 @@
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="Auto" />
@@ -891,8 +933,27 @@
 								</Style>
 							</ComboBox.Style>
 						</ComboBox>
-						<Button
+						<CheckBox
 							Grid.Column="5"
+							Margin="6,0,2,0"
+							VerticalAlignment="Center"
+							Content="{x:Static res:Strings.Defaults_PrivateMode}"
+							IsChecked="{Binding NewDefaultPrivateMode}"
+							IsEnabled="{Binding NewDefaultBrowserHasPrivateMode}"
+							ToolTipService.ShowOnDisabled="True">
+							<CheckBox.Style>
+								<Style BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="CheckBox">
+									<Setter Property="ToolTip" Value="{x:Static res:Strings.Defaults_PrivateModeToolTip}" />
+									<Style.Triggers>
+										<Trigger Property="IsEnabled" Value="False">
+											<Setter Property="ToolTip" Value="{x:Static res:Strings.Defaults_PrivateModeUnavailableToolTip}" />
+										</Trigger>
+									</Style.Triggers>
+								</Style>
+							</CheckBox.Style>
+						</CheckBox>
+						<Button
+							Grid.Column="6"
 							MinHeight="28"
 							Margin="4,0,0,0"
 							Padding="12,0"

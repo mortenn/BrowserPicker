@@ -15,6 +15,7 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		string? browser = null;
 		string? profile = null;
 		string? sourceApp = null;
+		var privateMode = false;
 
 		if (reader.TokenType != JsonTokenType.StartObject)
 		{
@@ -52,13 +53,17 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 				case "SourceApp":
 					sourceApp = reader.GetString();
 					break;
+				case "PrivateMode":
+					privateMode = reader.TokenType == JsonTokenType.True;
+					reader.Skip();
+					break;
 				default:
 					reader.Skip();
 					break;
 			}
 		}
 
-		return new DefaultSetting(type, pattern, browser, profile, sourceApp);
+		return new DefaultSetting(type, pattern, browser, profile, sourceApp) { PrivateMode = privateMode };
 	}
 
 	/// <inheritdoc />
@@ -75,6 +80,10 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		if (value.SourceApp != null)
 		{
 			writer.WriteString("SourceApp", value.SourceApp);
+		}
+		if (value.PrivateMode)
+		{
+			writer.WriteBoolean("PrivateMode", true);
 		}
 		writer.WriteEndObject();
 	}

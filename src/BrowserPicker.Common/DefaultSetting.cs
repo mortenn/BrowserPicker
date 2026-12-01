@@ -25,6 +25,7 @@ public sealed class DefaultSetting(
 	private string? browser = initialBrowser;
 	private string? profile = initialProfile;
 	private string? source_app = Common.SourceApp.Normalize(initialSourceApp);
+	private bool private_mode;
 	private bool deleted;
 
 	/// <summary>
@@ -148,6 +149,26 @@ public sealed class DefaultSetting(
 		get => profile;
 		set => SetProperty(ref profile, string.IsNullOrEmpty(value) ? null : value);
 	}
+
+	/// <summary>
+	/// When true, links matched by this rule open in the browser's private mode.
+	/// Browsers without private mode arguments open normally; see <see cref="LaunchesPrivate"/>.
+	/// </summary>
+	public bool PrivateMode
+	{
+		get => private_mode;
+		set => SetProperty(ref private_mode, value);
+	}
+
+	/// <summary>
+	/// Decides whether an automatic launch uses private mode: the rule must ask for it, and the browser must
+	/// have private mode arguments. Otherwise the browser opens normally.
+	/// </summary>
+	/// <param name="privateMode">The <see cref="PrivateMode"/> of the rule that chose the browser.</param>
+	/// <param name="browser">The browser that will be launched.</param>
+	/// <returns>True when the browser should be launched with its private mode arguments.</returns>
+	public static bool LaunchesPrivate(bool privateMode, BrowserModel browser) =>
+		privateMode && !string.IsNullOrWhiteSpace(browser.PrivacyArgs);
 
 	/// <summary>
 	/// Optional process name of the app that must have opened the link, for example <c>ms-teams</c>.

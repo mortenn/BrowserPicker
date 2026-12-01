@@ -153,6 +153,12 @@
   <data name="Config_FallbackBrowser" xml:space="preserve">
     <value>Fallback browser: </value>
   </data>
+  <data name="Config_FallbackPrivateMode" xml:space="preserve">
+    <value>Open in private mode</value>
+  </data>
+  <data name="Config_FallbackPrivateModeToolTip" xml:space="preserve">
+    <value>When checked, links that match no rule open in the fallback browser's private mode. A browser without private mode arguments opens normally.</value>
+  </data>
   <data name="Config_FontSize" xml:space="preserve">
     <value>Font size: </value>
   </data>
@@ -365,6 +371,15 @@
   </data>
   <data name="Defaults_Pattern" xml:space="preserve">
     <value>Pattern</value>
+  </data>
+  <data name="Defaults_PrivateMode" xml:space="preserve">
+    <value>Private</value>
+  </data>
+  <data name="Defaults_PrivateModeToolTip" xml:space="preserve">
+    <value>When checked, links that match this rule open in the browser's private mode. A browser without private mode arguments opens normally.</value>
+  </data>
+  <data name="Defaults_PrivateModeUnavailableToolTip" xml:space="preserve">
+    <value>This browser has no private mode arguments, so it can't open links in private mode. Add them as Privacy Args in the browser's settings.</value>
   </data>
   <data name="Defaults_Profile" xml:space="preserve">
     <value>Profile</value>
@@ -890,6 +905,9 @@
   </data>
   <data name="TestDefaults_Matched" xml:space="preserve">
     <value>Default browser matched:</value>
+  </data>
+  <data name="TestDefaults_PrivateMode" xml:space="preserve">
+    <value>{0} (private mode)</value>
   </data>
   <data name="TestDefaults_SourceApp" xml:space="preserve">
     <value>Source app:</value>

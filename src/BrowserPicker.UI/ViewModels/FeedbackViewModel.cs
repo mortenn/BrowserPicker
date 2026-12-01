@@ -920,6 +920,7 @@ public sealed class FeedbackViewModel : ModelBase
 		public bool OpenOriginalSafeLinks { get; set; }
 		public bool UseFallbackDefault { get; set; } = true;
 		public string? DefaultBrowser { get; set; } = Firefox.Instance.Name;
+		public bool DefaultBrowserPrivateMode { get; set; }
 		public string BackupLog => "Copied configuration JSON to the clipboard.";
 		public IComparer<BrowserModel>? BrowserSorter => null;
 		public event PropertyChangedEventHandler? PropertyChanged;
@@ -938,7 +939,8 @@ public sealed class FeedbackViewModel : ModelBase
 			string pattern,
 			string browser,
 			string? profile = null,
-			string? sourceApp = null
+			string? sourceApp = null,
+			bool privateMode = false
 		) { }
 
 		public Task SaveAsync(string fileName) => Task.CompletedTask;

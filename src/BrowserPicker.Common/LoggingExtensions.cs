@@ -202,6 +202,13 @@ public static partial class LoggingExtensions
 	)]
 	public static partial void LogForcePickerKeysHeld(this ILogger logger, ForcePickerKeys keys);
 
+	[LoggerMessage(
+		EventId = 1048,
+		Level = LogLevel.Warning,
+		Message = "The matching rule asks for private mode, but {BrowserName} has no private mode arguments; opening it normally"
+	)]
+	public static partial void LogAutomationPrivateModeUnavailable(this ILogger logger, string browserName);
+
 	[LoggerMessage(EventId = 1029, Level = LogLevel.Debug, Message = "Target URL is not a valid absolute Uri: {Url}")]
 	public static partial void LogAutomationInvalidUrl(this ILogger logger, string? url);
 

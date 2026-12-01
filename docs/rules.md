@@ -48,9 +48,13 @@ Windows doesn't tell Browser Picker which app opened a link, so it uses the app 
 
 The rule opens the selected browser. The **Profile** column picks one of its profiles or containers, or **(none)** to open the browser without choosing one. Changing the browser clears a profile the new browser doesn't have. By default the rule only applies when that browser is already running; see **Use defaults even when browser is not running** in [Behaviour](behaviour.md).
 
+## Private mode
+
+Tick **Private** on a rule, or next to the source app box when you add one, to open its links in the browser's private mode (incognito or InPrivate, depending on the browser). This uses the same private-mode arguments as the shield button in the [picker](picker.md). The box is greyed out for a browser that has no private-mode arguments; hover over it to see why. If such a rule asks for private mode anyway, for example after a hand edit of the settings file, the browser opens the link normally and the log notes it.
+
 ## Test your rules
 
-The **Test defaults** section shows which rule matches a URL and which browser would open it. Paste a URL to try it.
+The **Test defaults** section shows which rule matches a URL and which browser would open it, with "(private mode)" after the browser when it opens in private mode. Paste a URL to try it.
 
 The **Source app** box starts with the app detected when Browser Picker started, shown below it. Type another process name to test rules for that app, or clear it to test with an unknown source app.
 

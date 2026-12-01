@@ -153,6 +153,12 @@
   <data name="Config_FallbackBrowser" xml:space="preserve">
     <value>备用浏览器：</value>
   </data>
+  <data name="Config_FallbackPrivateMode" xml:space="preserve">
+    <value>以隐私模式打开</value>
+  </data>
+  <data name="Config_FallbackPrivateModeToolTip" xml:space="preserve">
+    <value>选中时，不匹配任何规则的链接将在备用浏览器的隐私模式中打开。没有隐私模式参数的浏览器将正常打开。</value>
+  </data>
   <data name="Config_FontSize" xml:space="preserve">
     <value>字体大小：</value>
   </data>
@@ -365,6 +371,15 @@
   </data>
   <data name="Defaults_Pattern" xml:space="preserve">
     <value>模式</value>
+  </data>
+  <data name="Defaults_PrivateMode" xml:space="preserve">
+    <value>隐私</value>
+  </data>
+  <data name="Defaults_PrivateModeToolTip" xml:space="preserve">
+    <value>选中时，与此规则匹配的链接将在浏览器的隐私模式中打开。没有隐私模式参数的浏览器将正常打开。</value>
+  </data>
+  <data name="Defaults_PrivateModeUnavailableToolTip" xml:space="preserve">
+    <value>此浏览器没有隐私模式参数，因此无法在隐私模式中打开链接。请在浏览器设置的“隐私模式参数”中添加。</value>
   </data>
   <data name="Defaults_Profile" xml:space="preserve">
     <value>配置文件</value>
@@ -890,6 +905,9 @@
   </data>
   <data name="TestDefaults_Matched" xml:space="preserve">
     <value>匹配的默认浏览器：</value>
+  </data>
+  <data name="TestDefaults_PrivateMode" xml:space="preserve">
+    <value>{0}（隐私模式）</value>
   </data>
   <data name="TestDefaults_SourceApp" xml:space="preserve">
     <value>来源应用：</value>
