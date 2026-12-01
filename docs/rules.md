@@ -11,7 +11,7 @@ Rules send matching URLs straight to a browser, without showing the picker. Mana
 
 Each rule has a match type, a pattern, a browser and, optionally, a source app and a profile or container of that browser. When several rules match a URL, the one with the longest match wins, but a rule with a source app beats a rule without one (see [Source app](#source-app)). If two or more rules have the same match length but differ in browser, profile, private mode, [action](#action) or [arguments](#arguments), one of them is used without asking, unless **Show the picker when rules tie** is on in [Behaviour](behaviour.md). Only rules that could win count: when a rule with a source app matches, rules without one can't tie with it.
 
-The grid shows each rule's match type, pattern, browser and profile, with its delete button, across the width of the window. Scroll the grid sideways to reach the [action](#action), source app, [private mode](#private-mode) and [arguments](#arguments).
+The grid shows each rule's match type, pattern, browser and profile, with its delete button always in view. The pattern column grows with your longest pattern, up to the width that keeps the delete button visible. Scroll the grid sideways to reach the [action](#action), source app, [private mode](#private-mode) and [arguments](#arguments).
 
 Rules are checked against the real target: wrapped links (Outlook Safe Links, Teams, Facebook) are unwrapped first, and short links are expanded first when [short link expansion](security.md#automatic-probes) is on and finishes within the **URL resolution timeout**. So a rule for `github.com` also applies to a Safe Links link that leads to GitHub.
 
