@@ -1229,7 +1229,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 
 		if (!persist_to_file)
 		{
-			logger.LogDebug("Skipping settings save for {Path} because the file could not be loaded", settings_path);
+			logger.LogSettingsSaveSkipped(settings_path);
 			return;
 		}
 
@@ -1331,7 +1331,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 
 		if (!SettingsFileLock.WaitOne(SettingsLockTimeout))
 		{
-			logger.LogDebug("Timed out waiting to reload settings from {Path}", settings_path);
+			logger.LogSettingsReloadLockTimeout(settings_path);
 			return SettingsFileReloadResult.Unavailable;
 		}
 
@@ -1344,7 +1344,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 			}
 			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 			{
-				logger.LogDebug(ex, "Settings file {Path} is not readable yet", settings_path);
+				logger.LogSettingsFileNotReadable(ex, settings_path);
 				return SettingsFileReloadResult.Unavailable;
 			}
 
@@ -1360,11 +1360,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 				// Keep the settings that are in use, and stop saving so the file being edited is not overwritten.
 				persist_to_file = false;
 				SettingsFileError = error;
-				logger.LogWarning(
-					"Settings file {Path} has errors and was not reloaded: {Error}",
-					settings_path,
-					error
-				);
+				logger.LogSettingsFileInvalid(settings_path, error);
 				return SettingsFileReloadResult.Invalid;
 			}
 
@@ -1380,7 +1376,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 
 			persist_to_file = true;
 			SettingsFileError = null;
-			logger.LogInformation("Reloaded settings after {Path} changed", settings_path);
+			logger.LogSettingsReloaded(settings_path);
 		}
 		finally
 		{
@@ -1425,7 +1421,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 			}
 			catch (Exception ex)
 			{
-				logger.LogWarning(ex, "Unable to watch settings file {Path} for changes", settings_path);
+				logger.LogSettingsWatchFailed(ex, settings_path);
 				watcher?.Dispose();
 				watcher = null;
 			}
@@ -1521,7 +1517,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		}
 		catch (Exception ex)
 		{
-			logger.LogWarning(ex, "Failed to reload settings from {Path}", settings_path);
+			logger.LogSettingsReloadFailed(ex, settings_path);
 			return;
 		}
 
@@ -1538,7 +1534,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	{
 		if (++reload_retries > MaxReloadRetries)
 		{
-			logger.LogWarning("Gave up reloading settings from {Path}; the next change will try again", settings_path);
+			logger.LogSettingsReloadGaveUp(settings_path);
 			return;
 		}
 
