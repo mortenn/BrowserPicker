@@ -69,6 +69,72 @@
   <data name="Backup_SourceClipboard" xml:space="preserve">
     <value>剪贴板</value>
   </data>
+  <data name="CommandLine_BrowserWithProfile" xml:space="preserve">
+    <value>{0}（配置文件：{1}）</value>
+  </data>
+  <data name="CommandLine_Fallback" xml:space="preserve">
+    <value>备用浏览器：{0}</value>
+  </data>
+  <data name="CommandLine_FallbackNotFound" xml:space="preserve">
+    <value>备用浏览器：{0}（不在浏览器列表中）</value>
+  </data>
+  <data name="CommandLine_FallbackOff" xml:space="preserve">
+    <value>备用浏览器已关闭。</value>
+  </data>
+  <data name="CommandLine_Id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="CommandLine_NoBrowserCalled" xml:space="preserve">
+    <value>没有名为“{0}”的浏览器。运行 list 可查看名称和 ID。</value>
+  </data>
+  <data name="CommandLine_NoBrowsers" xml:space="preserve">
+    <value>未配置任何浏览器。</value>
+  </data>
+  <data name="CommandLine_None" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="CommandLine_ProfileId" xml:space="preserve">
+    <value>配置文件 ID</value>
+  </data>
+  <data name="CommandLine_ReasonFallback" xml:space="preserve">
+    <value>没有匹配的规则，且它是“行为”中设置的备用浏览器。</value>
+  </data>
+  <data name="CommandLine_ReasonOnlyRunning" xml:space="preserve">
+    <value>没有匹配的规则，且它是唯一正在运行的浏览器。如需改为询问，请在“行为”中开启“没有匹配的默认规则时始终询问”。</value>
+  </data>
+  <data name="CommandLine_ReasonRule" xml:space="preserve">
+    <value>“默认值”选项卡中的一条规则匹配此 URL。</value>
+  </data>
+  <data name="CommandLine_RuleMatch" xml:space="preserve">
+    <value>匹配的规则：</value>
+  </data>
+  <data name="CommandLine_SourceApp" xml:space="preserve">
+    <value>来源应用：</value>
+  </data>
+  <data name="CommandLine_StateDisabled" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="CommandLine_StateFallback" xml:space="preserve">
+    <value>备用浏览器</value>
+  </data>
+  <data name="CommandLine_StateRunning" xml:space="preserve">
+    <value>正在运行</value>
+  </data>
+  <data name="CommandLine_ThePicker" xml:space="preserve">
+    <value>选择器</value>
+  </data>
+  <data name="CommandLine_Unknown" xml:space="preserve">
+    <value>（未知）</value>
+  </data>
+  <data name="CommandLine_Url" xml:space="preserve">
+    <value>URL：</value>
+  </data>
+  <data name="CommandLine_WouldOpen" xml:space="preserve">
+    <value>将打开：</value>
+  </data>
+  <data name="CommandLine_WouldOpenBecause" xml:space="preserve">
+    <value>{0}，因为{1}</value>
+  </data>
   <data name="Common_Add" xml:space="preserve">
     <value>添加</value>
   </data>
