@@ -1,13 +1,8 @@
 ﻿using System;
-using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Globalization;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using BrowserPicker.Common;
-using BrowserPicker.Common.Resources;
 using BrowserPicker.UI.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -34,10 +29,7 @@ public partial class Configuration
 		RefreshDefaultBrowserStatus();
 		view_model = DataContext as ConfigurationViewModel;
 		if (view_model != null)
-		{
 			view_model.PropertyChanged += ViewModel_PropertyChanged;
-			view_model.Defaults.CollectionChanged += Defaults_CollectionChanged;
-		}
 		UpdateProfileColumn();
 
 		// The user changes the default browser in Windows Settings, then comes back to this window.
@@ -52,10 +44,7 @@ public partial class Configuration
 			host_window.Activated -= HostWindow_Activated;
 		host_window = null;
 		if (view_model != null)
-		{
 			view_model.PropertyChanged -= ViewModel_PropertyChanged;
-			view_model.Defaults.CollectionChanged -= Defaults_CollectionChanged;
-		}
 		view_model = null;
 	}
 
@@ -133,8 +122,9 @@ public partial class Configuration
 	private ConfigurationViewModel? view_model;
 
 	/// <summary>
-	/// Refits the pattern column when the visible width of the rules grid changes.
-	/// Star widths can't fill the visible width, because they share the whole scrollable width instead.
+	/// Sizes the pattern column so the match type, pattern, browser, profile and delete columns fill the visible
+	/// width of the rules grid. The less-used columns after them stay out of view until the grid is scrolled.
+	/// Star widths can't do this, because they share the whole scrollable width instead.
 	/// </summary>
 	private void RulesGrid_ScrollChanged(object sender, ScrollChangedEventArgs e)
 	{
@@ -147,21 +137,6 @@ public partial class Configuration
 		FitPatternColumn();
 	}
 
-	private void Defaults_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => FitPatternColumn();
-
-	private void RulesGrid_CellEditEnding(object? sender, DataGridCellEditEndingEventArgs e)
-	{
-		if (e.Column == PatternColumn)
-		{
-			// The edited value is committed after this event, so measure once it is in place.
-			Dispatcher.BeginInvoke(FitPatternColumn);
-		}
-	}
-
-	/// <summary>
-	/// Sizes the pattern column to its longest pattern, at most the space that keeps the match type, pattern,
-	/// browser, profile and delete columns in view. The less-used columns after them are scrolled into view.
-	/// </summary>
 	private void FitPatternColumn()
 	{
 		if (rules_viewport == null)
@@ -178,41 +153,9 @@ public partial class Configuration
 			}
 		}
 
-		var available = Math.Floor(rules_viewport.ViewportWidth - used);
-		var wanted = Math.Ceiling(MeasurePatterns()) + PatternCellPadding;
-		PatternColumn.Width = new DataGridLength(Math.Max(PatternColumn.MinWidth, Math.Min(wanted, available)));
+		var width = Math.Floor(rules_viewport.ViewportWidth - used);
+		PatternColumn.Width = new DataGridLength(Math.Max(PatternColumn.MinWidth, width));
 	}
-
-	/// <summary>
-	/// The width of the widest pattern, or of the column header when that is wider.
-	/// </summary>
-	private double MeasurePatterns()
-	{
-		var typeface = new Typeface(
-			RulesGrid.FontFamily,
-			RulesGrid.FontStyle,
-			RulesGrid.FontWeight,
-			RulesGrid.FontStretch
-		);
-		var pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-		var texts = (view_model?.Defaults.Select(rule => rule.Pattern) ?? []).Append(Strings.Defaults_Pattern);
-		return texts.Max(text =>
-			string.IsNullOrEmpty(text)
-				? 0
-				: new FormattedText(
-					text,
-					CultureInfo.CurrentUICulture,
-					FlowDirection,
-					typeface,
-					RulesGrid.FontSize,
-					Brushes.Black,
-					pixelsPerDip
-				).WidthIncludingTrailingWhitespace
-		);
-	}
-
-	// The cell's text padding (5 on each side), its borders, and a little room before the next column.
-	private const double PatternCellPadding = 24;
 
 	private ScrollViewer? rules_viewport;
 

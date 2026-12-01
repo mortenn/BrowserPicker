@@ -722,7 +722,6 @@
 						CanUserDeleteRows="False"
 						CanUserReorderColumns="False"
 						CanUserResizeColumns="False"
-						CellEditEnding="RulesGrid_CellEditEnding"
 						ItemsSource="{Binding Defaults}"
 						RowHeight="36"
 						ScrollViewer.CanContentScroll="False"
