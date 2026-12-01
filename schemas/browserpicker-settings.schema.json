@@ -23,6 +23,9 @@
     "AskOnRuleTie": {
       "type": "boolean"
     },
+    "NotifyAfterAutomaticLaunch": {
+      "type": "boolean"
+    },
     "AlwaysAskWithoutDefault": {
       "type": "boolean"
     },

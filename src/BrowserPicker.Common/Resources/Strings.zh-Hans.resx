@@ -192,6 +192,12 @@
   <data name="Config_LookupTimeout" xml:space="preserve">
     <value>查询超时</value>
   </data>
+  <data name="Config_NotifyAfterAutomaticLaunch" xml:space="preserve">
+    <value>自动打开链接后显示通知</value>
+  </data>
+  <data name="Config_NotifyAfterAutomaticLaunchToolTip" xml:space="preserve">
+    <value>选中后，链接未经选择器自动打开时，屏幕角落会显示一条小通知，约 3 秒内显示所用的浏览器和配置文件。点击通知可提前关闭。通知不会从浏览器夺走焦点。</value>
+  </data>
   <data name="Config_OnlyCountBrowsersOnCurrentDesktop" xml:space="preserve">
     <value>仅计算在当前虚拟桌面上有窗口的浏览器</value>
   </data>

@@ -66,6 +66,9 @@ public sealed class AppSettings : IApplicationSettings
 	public bool AskOnRuleTie { get; set; }
 
 	/// <inheritdoc />
+	public bool NotifyAfterAutomaticLaunch { get; set; }
+
+	/// <inheritdoc />
 	public bool AlwaysAskWithoutDefault { get; set; }
 
 	/// <inheritdoc />

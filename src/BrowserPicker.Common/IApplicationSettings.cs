@@ -29,6 +29,11 @@ public interface IApplicationSettings : ISecuritySettings
 	bool AskOnRuleTie { get; set; }
 
 	/// <summary>
+	/// When set to true, a small notification names the browser and profile after a link opens without the picker
+	/// </summary>
+	bool NotifyAfterAutomaticLaunch { get; set; }
+
+	/// <summary>
 	/// When set to true and there is no matching default browser, the user choice prompt will be shown
 	/// </summary>
 	bool AlwaysAskWithoutDefault { get; set; }
