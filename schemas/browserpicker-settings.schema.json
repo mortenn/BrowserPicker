@@ -20,6 +20,9 @@
     "ForcePickerKeys": {
       "$ref": "#/definitions/ForcePickerKeys"
     },
+    "AskOnRuleTie": {
+      "type": "boolean"
+    },
     "AlwaysAskWithoutDefault": {
       "type": "boolean"
     },

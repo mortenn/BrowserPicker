@@ -63,6 +63,9 @@ public sealed class AppSettings : IApplicationSettings
 	public bool AlwaysUseDefaults { get; set; } = true;
 
 	/// <inheritdoc />
+	public bool AskOnRuleTie { get; set; }
+
+	/// <inheritdoc />
 	public bool AlwaysAskWithoutDefault { get; set; }
 
 	/// <inheritdoc />

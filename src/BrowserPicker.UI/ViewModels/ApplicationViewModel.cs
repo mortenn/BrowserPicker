@@ -244,6 +244,10 @@ public sealed class ApplicationViewModel : ModelBase
 			return (null, null, false, AutomaticLaunchReason.None);
 		}
 		var match = GetBrowserToLaunchForUrl(targetUrl, sourceApp);
+		if (match.Tie)
+		{
+			return (null, null, false, AutomaticLaunchReason.None);
+		}
 		var browser = ResolveBrowser(match.BrowserKey, includeDisabled: false);
 		var profile = ResolveProfile(browser, match.ProfileId);
 		Logger.LogAutomationBrowserSelected(browser?.Model.Name, browser?.IsRunning);
@@ -304,14 +308,14 @@ public sealed class ApplicationViewModel : ModelBase
 	/// <param name="sourceApp">Process name of the app that opened the link, or null when it is unknown.</param>
 	/// <returns>
 	/// The match with the id of an enabled browser as <see cref="RuleDecision.BrowserKey"/>, or
-	/// <see cref="RuleDecision.None"/> if none is found.
+	/// <see cref="RuleDecision.None"/> if none is found, with <see cref="RuleDecision.Tie"/> set when rules tie.
 	/// </returns>
 	private RuleDecision GetBrowserToLaunchForUrl(string? targetUrl, string? sourceApp)
 	{
 		var match = MatchBrowserKeyForUrl(targetUrl, sourceApp);
 		if (string.IsNullOrWhiteSpace(match.BrowserKey))
 		{
-			return RuleDecision.None;
+			return RuleDecision.None with { Tie = match.Tie };
 		}
 
 		var resolved = ResolveBrowser(match.BrowserKey, includeDisabled: true);
@@ -351,11 +355,16 @@ public sealed class ApplicationViewModel : ModelBase
 	/// <param name="ProfileId">Optional profile id to open the browser with.</param>
 	/// <param name="PrivateMode">True when the matching rule or the fallback browser asks for private mode.</param>
 	/// <param name="Source">Whether a rule or the fallback browser chose the browser.</param>
+	/// <param name="Tie">
+	/// True when <see cref="IApplicationSettings.AskOnRuleTie"/> is set and the longest match of the winning group is a
+	/// tie between different targets; no browser is returned then.
+	/// </param>
 	private readonly record struct RuleDecision(
 		string? BrowserKey,
 		string? ProfileId,
 		bool PrivateMode,
-		AutomaticLaunchReason Source
+		AutomaticLaunchReason Source,
+		bool Tie = false
 	)
 	{
 		public static RuleDecision None => new(null, null, false, AutomaticLaunchReason.None);
@@ -405,6 +414,15 @@ public sealed class ApplicationViewModel : ModelBase
 		string? matchedProfile = null;
 		var matchedPrivate = false;
 		string? matchedSource = null;
+		if (
+			Configuration.Settings.AskOnRuleTie
+			&& IsRuleTie(auto, key => ResolveBrowser(key, includeDisabled: true)?.Model.Id ?? key)
+		)
+		{
+			Logger.LogAutomationRuleTie();
+			last_match_description = "rules tie";
+			return RuleDecision.None with { Tie = true };
+		}
 		if (auto.Count > 0)
 		{
 			var best = auto[0].Rule;
@@ -441,6 +459,44 @@ public sealed class ApplicationViewModel : ModelBase
 			_ => AutomaticLaunchReason.None,
 		};
 		return new RuleDecision(matchedKey, matchedProfile, matchedPrivate, source);
+	}
+
+	/// <summary>
+	/// Returns true when the longest match in the winning group is shared by two or more rules that point to
+	/// different browsers or profiles, whatever their match type. Rules that agree on the target are not a tie.
+	/// The fallback (<see cref="MatchType.Default"/>) rule is not counted. Only the group that wins by precedence
+	/// can tie: when a rule with a source app matches, rules without one are not counted, however long their match.
+	/// </summary>
+	/// <param name="matches">The rules that match the link, with their match length.</param>
+	/// <param name="resolveBrowser">
+	/// Maps a rule's browser (an id or a display name) to the browser it opens, so rules naming the same browser
+	/// differently are not a tie.
+	/// </param>
+	private static bool IsRuleTie(
+		List<(DefaultSetting Rule, int MatchLength)> matches,
+		Func<string?, string?> resolveBrowser
+	)
+	{
+		var sourceAppGroup = matches.Any(m => m.Rule.HasSourceApp);
+		var rules = matches
+			.Where(m => m.Rule.HasSourceApp == sourceAppGroup && m.Rule.Type != MatchType.Default)
+			.ToList();
+		if (rules.Count < 2)
+		{
+			return false;
+		}
+		var longest = rules.Max(m => m.MatchLength);
+		return rules
+				.Where(m => m.MatchLength == longest)
+				// Profile ids are compared without case, as when the profile is resolved at launch.
+				.Select(m =>
+					(
+						Browser: resolveBrowser(m.Rule.Browser),
+						Profile: string.IsNullOrEmpty(m.Rule.Profile) ? null : m.Rule.Profile.ToUpperInvariant()
+					)
+				)
+				.Distinct()
+				.Count() > 1;
 	}
 
 	private BrowserViewModel? ResolveBrowser(string? browserKey, bool includeDisabled)

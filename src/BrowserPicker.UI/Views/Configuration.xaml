@@ -504,6 +504,7 @@
 							<CheckBox Content="{x:Static res:Strings.Config_AlwaysShowPicker}" IsChecked="{Binding Settings.AlwaysPrompt}" />
 							<CheckBox Content="{x:Static res:Strings.Config_AutoCloseOnFocusLost}" IsChecked="{Binding AutoCloseOnFocusLost}" ToolTip="{x:Static res:Strings.Config_AutoCloseOnFocusLostToolTip}" />
 							<CheckBox Content="{x:Static res:Strings.Config_AlwaysAskWithoutDefault}" IsChecked="{Binding Settings.AlwaysAskWithoutDefault}" />
+							<CheckBox Content="{x:Static res:Strings.Config_AskOnRuleTie}" IsChecked="{Binding Settings.AskOnRuleTie}" ToolTip="{x:Static res:Strings.Config_AskOnRuleTieToolTip}" />
 							<CheckBox Content="{x:Static res:Strings.Config_UseDefaultsWhenNotRunning}" IsChecked="{Binding Settings.AlwaysUseDefaults}" ToolTip="{x:Static res:Strings.Config_UseDefaultsWhenNotRunningToolTip}" />
 							<StackPanel Margin="5,4,0,5" Orientation="Horizontal" ToolTip="{x:Static res:Strings.Config_ForcePickerToolTip}">
 								<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Config_ForcePicker}" />

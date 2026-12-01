@@ -23,6 +23,12 @@ public interface IApplicationSettings : ISecuritySettings
 	bool AlwaysUseDefaults { get; set; }
 
 	/// <summary>
+	/// When set to true, the user choice prompt will be shown when two or more rules match equally well
+	/// but point to different browsers or profiles
+	/// </summary>
+	bool AskOnRuleTie { get; set; }
+
+	/// <summary>
 	/// When set to true and there is no matching default browser, the user choice prompt will be shown
 	/// </summary>
 	bool AlwaysAskWithoutDefault { get; set; }
