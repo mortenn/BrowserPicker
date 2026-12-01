@@ -67,6 +67,9 @@
     "LookupCrtSh": {
       "type": "boolean"
     },
+    "LookupUrlhaus": {
+      "type": "boolean"
+    },
     "AutoCloseOnFocusLost": {
       "type": "boolean"
     },

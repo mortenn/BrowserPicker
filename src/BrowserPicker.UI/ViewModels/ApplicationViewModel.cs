@@ -704,6 +704,10 @@ public sealed class ApplicationViewModel : ModelBase
 		{
 			lookups.Add(new CertificateHistoryLookup());
 		}
+		if (Configuration.Settings.LookupUrlhaus)
+		{
+			lookups.Add(new UrlhausLookup(Windows.UrlhausAuthKey.Read));
+		}
 		return lookups;
 	}
 
