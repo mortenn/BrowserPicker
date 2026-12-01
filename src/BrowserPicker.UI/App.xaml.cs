@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 using BrowserPicker.Common;
+using BrowserPicker.Common.Resources;
 using BrowserPicker.UI.ViewModels;
 using BrowserPicker.UI.Views;
 using Microsoft.Win32;
@@ -296,7 +297,7 @@ public partial class App
 		{
 			MessageBox.Show(
 				task.Exception?.ToString() ?? string.Empty,
-				"Error",
+				Strings.Common_Error,
 				MessageBoxButton.OK,
 				MessageBoxImage.Error
 			);

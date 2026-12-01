@@ -96,11 +96,17 @@
   <data name="Common_Enabled" xml:space="preserve">
     <value>已启用</value>
   </data>
+  <data name="Common_Error" xml:space="preserve">
+    <value>错误</value>
+  </data>
   <data name="Common_Feedback" xml:space="preserve">
     <value>反馈</value>
   </data>
   <data name="Common_Hidden" xml:space="preserve">
     <value>隐藏</value>
+  </data>
+  <data name="Common_LabelValue" xml:space="preserve">
+    <value>{0}：{1}</value>
   </data>
   <data name="Common_Ok" xml:space="preserve">
     <value>确定</value>
@@ -297,11 +303,65 @@
   <data name="ConnectionCheck_BeforeYouStart" xml:space="preserve">
     <value>开始之前</value>
   </data>
+  <data name="ConnectionCheck_CaaAligned" xml:space="preserve">
+    <value>一致</value>
+  </data>
+  <data name="ConnectionCheck_CaaNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="ConnectionCheck_CaaUnaligned" xml:space="preserve">
+    <value>不一致</value>
+  </data>
   <data name="ConnectionCheck_CancelCheck" xml:space="preserve">
     <value>取消检查</value>
   </data>
+  <data name="ConnectionCheck_CertificateExpiring" xml:space="preserve">
+    <value>即将过期</value>
+  </data>
+  <data name="ConnectionCheck_CertificateNotYetValid" xml:space="preserve">
+    <value>尚未生效</value>
+  </data>
+  <data name="ConnectionCheck_ChainOk" xml:space="preserve">
+    <value>正常</value>
+  </data>
   <data name="ConnectionCheck_Check" xml:space="preserve">
     <value>检查连接</value>
+  </data>
+  <data name="ConnectionCheck_CipherInsecure" xml:space="preserve">
+    <value>不安全</value>
+  </data>
+  <data name="ConnectionCheck_CipherInsecureDetail" xml:space="preserve">
+    <value>不安全。此连接使用了过时的 TLS 协议。</value>
+  </data>
+  <data name="ConnectionCheck_CipherNotPostQuantum" xml:space="preserve">
+    <value>非后量子</value>
+  </data>
+  <data name="ConnectionCheck_CipherNotPostQuantumDetail" xml:space="preserve">
+    <value>非后量子。未报告明显的弱密码，但这不是现代后量子 TLS 的迹象。</value>
+  </data>
+  <data name="ConnectionCheck_CipherPostQuantum" xml:space="preserve">
+    <value>强</value>
+  </data>
+  <data name="ConnectionCheck_CipherPostQuantumDetail" xml:space="preserve">
+    <value>强。采用现代加密，并带有后量子密钥交换的迹象。</value>
+  </data>
+  <data name="ConnectionCheck_CipherStrongClassical" xml:space="preserve">
+    <value>强（经典）</value>
+  </data>
+  <data name="ConnectionCheck_CipherStrongClassicalDetail" xml:space="preserve">
+    <value>强（经典，非后量子）。采用现代 TLS 加密；未报告后量子密钥交换。</value>
+  </data>
+  <data name="ConnectionCheck_CipherUnknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="ConnectionCheck_CipherUnknownDetail" xml:space="preserve">
+    <value>未知。Browser Picker 无法读取协商的密码套件。</value>
+  </data>
+  <data name="ConnectionCheck_CipherWeak" xml:space="preserve">
+    <value>弱</value>
+  </data>
+  <data name="ConnectionCheck_CipherWeakDetail" xml:space="preserve">
+    <value>弱。协商的密码使用了较旧的加密算法。</value>
   </data>
   <data name="ConnectionCheck_Confirm" xml:space="preserve">
     <value>检查 TLS 证书只会连接目标主机 ({0})。网站和网络代理可能会看到此连接。</value>
@@ -309,8 +369,77 @@
   <data name="ConnectionCheck_ConfirmWithRecords" xml:space="preserve">
     <value>检查 TLS 证书会连接目标主机 ({0})，并可能通过 DNS 查询 CAA 记录。网站、DNS 解析器和网络代理可能会看到此活动。</value>
   </data>
+  <data name="ConnectionCheck_HostMatchNo" xml:space="preserve">
+    <value>否 ({0})</value>
+  </data>
+  <data name="ConnectionCheck_HostMatchYes" xml:space="preserve">
+    <value>是 ({0})</value>
+  </data>
+  <data name="ConnectionCheck_LabelCaa" xml:space="preserve">
+    <value>CAA</value>
+  </data>
+  <data name="ConnectionCheck_LabelCaaAndTransparency" xml:space="preserve">
+    <value>CAA / 证书透明度</value>
+  </data>
+  <data name="ConnectionCheck_LabelCertificateTransparency" xml:space="preserve">
+    <value>证书透明度</value>
+  </data>
+  <data name="ConnectionCheck_LabelChain" xml:space="preserve">
+    <value>证书链</value>
+  </data>
+  <data name="ConnectionCheck_LabelCipherStrength" xml:space="preserve">
+    <value>密码强度</value>
+  </data>
+  <data name="ConnectionCheck_LabelCipherSuite" xml:space="preserve">
+    <value>密码套件</value>
+  </data>
+  <data name="ConnectionCheck_LabelCommonName" xml:space="preserve">
+    <value>公用名</value>
+  </data>
+  <data name="ConnectionCheck_LabelExpires" xml:space="preserve">
+    <value>过期时间</value>
+  </data>
+  <data name="ConnectionCheck_LabelHostMatch" xml:space="preserve">
+    <value>主机匹配</value>
+  </data>
+  <data name="ConnectionCheck_LabelIssuer" xml:space="preserve">
+    <value>颁发者</value>
+  </data>
+  <data name="ConnectionCheck_LabelProtocol" xml:space="preserve">
+    <value>协议</value>
+  </data>
+  <data name="ConnectionCheck_LabelSanDnsNames" xml:space="preserve">
+    <value>SAN DNS 名称</value>
+  </data>
+  <data name="ConnectionCheck_LabelSubject" xml:space="preserve">
+    <value>使用者</value>
+  </data>
+  <data name="ConnectionCheck_LabelTarget" xml:space="preserve">
+    <value>目标</value>
+  </data>
+  <data name="ConnectionCheck_LabelValidation" xml:space="preserve">
+    <value>验证</value>
+  </data>
+  <data name="ConnectionCheck_LabelValidFrom" xml:space="preserve">
+    <value>生效时间</value>
+  </data>
+  <data name="ConnectionCheck_NamesAndMore" xml:space="preserve">
+    <value>{0}，以及另外 {1} 个</value>
+  </data>
   <data name="ConnectionCheck_NetworkDisabled" xml:space="preserve">
     <value>网络检查已在设置中禁用。</value>
+  </data>
+  <data name="ConnectionCheck_NoCertificate" xml:space="preserve">
+    <value>TLS 握手已完成，但没有收到证书。</value>
+  </data>
+  <data name="ConnectionCheck_NotChecked" xml:space="preserve">
+    <value>未检查</value>
+  </data>
+  <data name="ConnectionCheck_RecordsNoCaa" xml:space="preserve">
+    <value>无 CAA</value>
+  </data>
+  <data name="ConnectionCheck_RecordsReview" xml:space="preserve">
+    <value>需复查</value>
   </data>
   <data name="ConnectionCheck_ReportCanceled" xml:space="preserve">
     <value>连接检查已取消或超时。</value>
@@ -318,11 +447,32 @@
   <data name="ConnectionCheck_ReportFailed" xml:space="preserve">
     <value>连接检查失败：{0}</value>
   </data>
+  <data name="ConnectionCheck_ReportHeading" xml:space="preserve">
+    <value>{0} 的连接检查</value>
+  </data>
+  <data name="ConnectionCheck_ReportPrivacy" xml:space="preserve">
+    <value>隐私：此检查只连接了目标主机 ({0}:{1})。网站和网络代理可能会看到此连接。</value>
+  </data>
+  <data name="ConnectionCheck_ReportPrivacyWithRecords" xml:space="preserve">
+    <value>隐私：此检查连接了目标主机 ({0}:{1})，并可能通过 DNS 查询了 CAA 记录。网站、DNS 解析器和网络代理可能会看到此活动。</value>
+  </data>
   <data name="ConnectionCheck_ReviewNote" xml:space="preserve">
     <value>请先阅读隐私说明，准备好后再开始检查。</value>
   </data>
   <data name="ConnectionCheck_RowConnection" xml:space="preserve">
     <value>连接</value>
+  </data>
+  <data name="ConnectionCheck_SectionCertificate" xml:space="preserve">
+    <value>证书</value>
+  </data>
+  <data name="ConnectionCheck_SectionEncryption" xml:space="preserve">
+    <value>加密</value>
+  </data>
+  <data name="ConnectionCheck_SectionOverview" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="ConnectionCheck_SectionTransparency" xml:space="preserve">
+    <value>透明度</value>
   </data>
   <data name="ConnectionCheck_StatusCanceled" xml:space="preserve">
     <value>连接检查已取消</value>
@@ -336,11 +486,26 @@
   <data name="ConnectionCheck_StatusLookingUp" xml:space="preserve">
     <value>正在查询域名信息...</value>
   </data>
+  <data name="ConnectionCheck_StatusReady" xml:space="preserve">
+    <value>就绪</value>
+  </data>
   <data name="ConnectionCheck_StatusRunning" xml:space="preserve">
     <value>正在检查连接...</value>
   </data>
   <data name="ConnectionCheck_StatusUnavailable" xml:space="preserve">
     <value>无法检查此连接</value>
+  </data>
+  <data name="ConnectionCheck_TargetNoHost" xml:space="preserve">
+    <value>此 URL 不包含可检查的主机名。</value>
+  </data>
+  <data name="ConnectionCheck_TargetNotAbsolute" xml:space="preserve">
+    <value>这不是绝对 URL，因此没有可检查的 TLS 主机。</value>
+  </data>
+  <data name="ConnectionCheck_TargetNotHttps" xml:space="preserve">
+    <value>TLS 证书检查仅适用于 HTTPS URL。此 URL 使用的是 {0}。</value>
+  </data>
+  <data name="ConnectionCheck_TargetNoUrl" xml:space="preserve">
+    <value>没有可检查的 URL。</value>
   </data>
   <data name="ConnectionCheck_ToolTipDefault" xml:space="preserve">
     <value>检查 TLS 证书。这会连接目标主机，网站或代理可能会看到此操作。</value>
@@ -356,6 +521,24 @@
   </data>
   <data name="ConnectionCheck_ToolTipWarnings" xml:space="preserve">
     <value>连接检查发现警告</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyInconclusive" xml:space="preserve">
+    <value>无法确定。证书带有透明度扩展，但 Browser Picker 无法读取其时间戳。</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyNormalMany" xml:space="preserve">
+    <value>看起来正常。证书包含 {0} 个透明度时间戳，最新的为 {1}。</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyNormalOne" xml:space="preserve">
+    <value>看起来正常。证书包含 1 个透明度时间戳，时间为 {0}。</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyNoSct" xml:space="preserve">
+    <value>未找到嵌入的 SCT 扩展</value>
+  </data>
+  <data name="ConnectionCheck_Valid" xml:space="preserve">
+    <value>有效</value>
+  </data>
+  <data name="ConnectionCheck_ValidationProblems" xml:space="preserve">
+    <value>发现问题 ({0})</value>
   </data>
   <data name="Crash_Details" xml:space="preserve">
     <value>异常详情：</value>
@@ -377,6 +560,9 @@
   </data>
   <data name="Defaults_MatchBy" xml:space="preserve">
     <value>匹配方式</value>
+  </data>
+  <data name="Defaults_NoProfile" xml:space="preserve">
+    <value>（无）</value>
   </data>
   <data name="Defaults_Pattern" xml:space="preserve">
     <value>模式</value>
@@ -807,6 +993,21 @@
   <data name="Lookup_UrlhausUnreachable" xml:space="preserve">
     <value>无法连接到 URLhaus。</value>
   </data>
+  <data name="MatchType_Contains" xml:space="preserve">
+    <value>包含</value>
+  </data>
+  <data name="MatchType_Folder" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="MatchType_Hostname" xml:space="preserve">
+    <value>主机名</value>
+  </data>
+  <data name="MatchType_Prefix" xml:space="preserve">
+    <value>前缀</value>
+  </data>
+  <data name="MatchType_Regex" xml:space="preserve">
+    <value>正则表达式</value>
+  </data>
   <data name="Picker_AlwaysAsk" xml:space="preserve">
     <value>总是询问</value>
   </data>
@@ -839,6 +1040,45 @@
   </data>
   <data name="Picker_ShowProfiles" xml:space="preserve">
     <value>显示配置文件</value>
+  </data>
+  <data name="Picker_UrlLabelHighlightedDomain" xml:space="preserve">
+    <value>突出显示的域名</value>
+  </data>
+  <data name="Picker_UrlLabelHost" xml:space="preserve">
+    <value>主机</value>
+  </data>
+  <data name="Picker_UrlLabelIdnAscii" xml:space="preserve">
+    <value>IDN ASCII</value>
+  </data>
+  <data name="Picker_UrlLabelNote" xml:space="preserve">
+    <value>注意</value>
+  </data>
+  <data name="Picker_UrlLabelPath" xml:space="preserve">
+    <value>路径</value>
+  </data>
+  <data name="Picker_UrlLabelScheme" xml:space="preserve">
+    <value>协议方案</value>
+  </data>
+  <data name="Picker_UrlLabelUrl" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="Picker_UrlNoNetworkRequest" xml:space="preserve">
+    <value>未发出任何网络请求。</value>
+  </data>
+  <data name="Picker_UrlNotAbsolute" xml:space="preserve">
+    <value>此文本不是绝对 URL。</value>
+  </data>
+  <data name="Picker_UrlNothingToInspect" xml:space="preserve">
+    <value>没有可检查的 URL。</value>
+  </data>
+  <data name="Picker_UrlSchemeHttp" xml:space="preserve">
+    <value>HTTP（未加密）</value>
+  </data>
+  <data name="Picker_UrlSchemeHttps" xml:space="preserve">
+    <value>HTTPS（安全协议方案；未检查 TLS）</value>
+  </data>
+  <data name="Picker_UrlSchemeLocal" xml:space="preserve">
+    <value>{0}（本地协议方案）</value>
   </data>
   <data name="Privacy_OpenInPrivacyMode" xml:space="preserve">
     <value>以隐私模式打开</value>
@@ -996,8 +1236,20 @@
   <data name="TestDefaults_SourceApp" xml:space="preserve">
     <value>来源应用：</value>
   </data>
+  <data name="TestDefaults_UnknownSourceApp" xml:space="preserve">
+    <value>（未知）</value>
+  </data>
   <data name="TestDefaults_Url" xml:space="preserve">
     <value>URL：</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>跟随系统</value>
   </data>
   <data name="UrlEditor_Heading" xml:space="preserve">
     <value>编辑目标 URL</value>

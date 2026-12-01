@@ -2,6 +2,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Formats.Asn1;
+using System.Globalization;
 using System.Linq;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -10,9 +11,45 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using BrowserPicker.Common.Resources;
 using DnsClient;
 
 namespace BrowserPicker.Common;
+
+/// <summary>
+/// How strong the negotiated TLS protocol and cipher suite look.
+/// </summary>
+public enum TlsCipherStrength
+{
+	Insecure,
+	Unknown,
+	Weak,
+	PostQuantum,
+	StrongClassical,
+	NotPostQuantum,
+}
+
+/// <summary>
+/// Whether the DNS CAA records allow the certificate's issuer.
+/// </summary>
+public enum CertificateAuthorityAuthorizationStatus
+{
+	NotChecked,
+	None,
+	Aligned,
+	Unaligned,
+}
+
+/// <summary>
+/// What the certificate's embedded transparency timestamps show.
+/// </summary>
+public enum CertificateTransparencyState
+{
+	NotChecked,
+	NoEmbeddedTimestamps,
+	Inconclusive,
+	LooksNormal,
+}
 
 public sealed record TlsCertificateSummary(
 	Uri Uri,
@@ -31,7 +68,9 @@ public sealed record TlsCertificateSummary(
 	TlsCipherSuite? CipherSuite,
 	bool CertificateRecordsChecked,
 	IReadOnlyList<string> CaaRecords,
-	string CertificateTransparencyStatus
+	CertificateTransparencyState TransparencyState,
+	int TransparencyTimestampCount,
+	DateTimeOffset? NewestTransparencyTimestamp
 )
 {
 	private const int DefaultHttpsPort = 443;
@@ -40,7 +79,11 @@ public sealed record TlsCertificateSummary(
 
 	public string ValidationText => FormatValidation();
 
-	public string HostMatchText => $"{(HostNameMatchesCertificate ? "Yes" : "No")} ({Host})";
+	public string HostMatchText =>
+		string.Format(
+			HostNameMatchesCertificate ? Strings.ConnectionCheck_HostMatchYes : Strings.ConnectionCheck_HostMatchNo,
+			Host
+		);
 
 	public string ValidFromText => $"{ValidFrom.LocalDateTime:g}";
 
@@ -51,43 +94,50 @@ public sealed record TlsCertificateSummary(
 
 	public string? ProtocolText => Protocol == SslProtocols.None ? null : Protocol.ToString();
 
-	public string? CipherStrengthText => CipherSuite == null ? null : FormatCipherStrength();
+	public TlsCipherStrength? CipherStrength => CipherSuite == null ? null : GetCipherStrength();
+
+	public string? CipherStrengthText => CipherStrength is { } strength ? FormatCipherStrength(strength) : null;
+
+	/// <summary>
+	/// The short name of <see cref="CipherStrength"/>, such as "Weak", for a section summary.
+	/// </summary>
+	public string? CipherStrengthName => CipherStrength is { } strength ? FormatCipherStrengthName(strength) : null;
 
 	public string? CipherSuiteText => CipherSuite?.ToString();
 
 	public string ChainText => FormatChainStatus();
 
-	public string CertificateAuthorityAuthorizationText =>
-		CertificateRecordsChecked ? FormatCaaStatus() : "Not checked";
+	public CertificateAuthorityAuthorizationStatus CertificateAuthorityAuthorization =>
+		CertificateRecordsChecked ? GetCaaStatus() : CertificateAuthorityAuthorizationStatus.NotChecked;
 
-	public string CertificateTransparencyText =>
-		CertificateRecordsChecked ? CertificateTransparencyStatus : "Not checked";
+	public string CertificateAuthorityAuthorizationText => FormatCaaStatus(CertificateAuthorityAuthorization);
+
+	public string CertificateTransparencyText => FormatCertificateTransparency();
 
 	public static bool TryCreateTarget(string? targetUrl, out Uri uri, out string errorMessage)
 	{
 		if (string.IsNullOrWhiteSpace(targetUrl))
 		{
 			uri = null!;
-			errorMessage = "No URL is available to check.";
+			errorMessage = Strings.ConnectionCheck_TargetNoUrl;
 			return false;
 		}
 
 		if (!Uri.TryCreate(targetUrl, UriKind.Absolute, out uri!))
 		{
-			errorMessage = "This is not an absolute URL, so there is no TLS host to check.";
+			errorMessage = Strings.ConnectionCheck_TargetNotAbsolute;
 			return false;
 		}
 
 		if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
 		{
-			errorMessage =
-				$"TLS certificate checks are only available for HTTPS URLs. This URL uses {uri.Scheme.ToUpperInvariant()}.";
+			errorMessage = string.Format(Strings.ConnectionCheck_TargetNotHttps, uri.Scheme.ToUpperInvariant());
 			return false;
 		}
 
 		if (string.IsNullOrWhiteSpace(uri.Host))
 		{
-			errorMessage = "This URL does not include a host name to check.";
+			errorMessage = Strings.ConnectionCheck_TargetNoHost;
 			return false;
 		}
 
@@ -168,7 +218,7 @@ public sealed record TlsCertificateSummary(
 		certificate ??= sslStream.RemoteCertificate == null ? null : new X509Certificate2(sslStream.RemoteCertificate);
 		if (certificate == null)
 		{
-			throw new InvalidOperationException("The TLS handshake completed without a certificate.");
+			throw new InvalidOperationException(Strings.ConnectionCheck_NoCertificate);
 		}
 
 		return FromCertificate(
@@ -181,8 +231,7 @@ public sealed record TlsCertificateSummary(
 			includeCertificateRecords,
 			includeCertificateRecords
 				? await GetCaaRecordsAsync(targetUri.Host, timeoutSource.Token).ConfigureAwait(false)
-				: [],
-			includeCertificateRecords ? GetCertificateTransparencyStatus(certificate) : "Not checked"
+				: []
 		);
 	}
 
@@ -194,13 +243,15 @@ public sealed record TlsCertificateSummary(
 		SslProtocols protocol = SslProtocols.None,
 		TlsCipherSuite? cipherSuite = null,
 		bool certificateRecordsChecked = true,
-		IReadOnlyList<string>? caaRecords = null,
-		string? certificateTransparencyStatus = null
+		IReadOnlyList<string>? caaRecords = null
 	)
 	{
 		var names = GetSubjectAlternativeDnsNames(certificate);
 		var commonName = certificate.GetNameInfo(X509NameType.SimpleName, forIssuer: false);
 		var matchNames = names.Count > 0 ? names : [commonName];
+		var (transparency, timestampCount, newestTimestamp) = certificateRecordsChecked
+			? GetCertificateTransparency(certificate)
+			: (CertificateTransparencyState.NotChecked, 0, null);
 
 		return new TlsCertificateSummary(
 			uri,
@@ -219,115 +270,179 @@ public sealed record TlsCertificateSummary(
 			cipherSuite,
 			certificateRecordsChecked,
 			caaRecords ?? [],
-			certificateRecordsChecked
-				? certificateTransparencyStatus ?? GetCertificateTransparencyStatus(certificate)
-				: certificateTransparencyStatus ?? "Not checked"
+			transparency,
+			timestampCount,
+			newestTimestamp
 		);
 	}
 
 	public string ToDisplayText()
 	{
 		var builder = new StringBuilder()
-			.AppendLine($"Connection check for {Uri}")
+			.AppendLine(string.Format(Strings.ConnectionCheck_ReportHeading, Uri))
 			.AppendLine()
 			.AppendLine(
-				CertificateRecordsChecked
-					? $"Privacy: this check contacted the target host ({Host}:{Port}) and may have queried DNS for CAA records. The website, DNS resolver, and network proxies may see this activity."
-					: $"Privacy: this check contacted only the target host ({Host}:{Port}). The website and network proxies may see the connection."
+				string.Format(
+					CertificateRecordsChecked
+						? Strings.ConnectionCheck_ReportPrivacyWithRecords
+						: Strings.ConnectionCheck_ReportPrivacy,
+					Host,
+					Port
+				)
 			)
-			.AppendLine()
-			.AppendLine($"Validation: {FormatValidation()}")
-			.AppendLine($"Host match: {(HostNameMatchesCertificate ? "Yes" : "No")} ({Host})")
-			.AppendLine($"Subject: {Subject}")
-			.AppendLine($"Issuer: {Issuer}")
-			.AppendLine($"Valid from: {ValidFrom.LocalDateTime:g}")
-			.AppendLine($"Expires: {Expires.LocalDateTime:g}");
+			.AppendLine();
+		AppendLine(builder, Strings.ConnectionCheck_LabelValidation, ValidationText);
+		AppendLine(builder, Strings.ConnectionCheck_LabelHostMatch, HostMatchText);
+		AppendLine(builder, Strings.ConnectionCheck_LabelSubject, Subject);
+		AppendLine(builder, Strings.ConnectionCheck_LabelIssuer, Issuer);
+		AppendLine(builder, Strings.ConnectionCheck_LabelValidFrom, ValidFromText);
+		AppendLine(builder, Strings.ConnectionCheck_LabelExpires, ExpiresText);
 
 		if (!string.IsNullOrWhiteSpace(CommonName))
 		{
-			builder.AppendLine($"Common name: {CommonName}");
+			AppendLine(builder, Strings.ConnectionCheck_LabelCommonName, CommonName);
 		}
 
-		if (SubjectAlternativeNames.Count > 0)
+		if (SubjectAlternativeNamesText != null)
 		{
-			builder.AppendLine($"SAN DNS names: {FormatNames(SubjectAlternativeNames)}");
+			AppendLine(builder, Strings.ConnectionCheck_LabelSanDnsNames, SubjectAlternativeNamesText);
 		}
 
-		if (Protocol != SslProtocols.None)
+		if (ProtocolText != null)
 		{
-			builder.AppendLine($"Protocol: {Protocol}");
+			AppendLine(builder, Strings.ConnectionCheck_LabelProtocol, ProtocolText);
 		}
 
 		if (CipherSuite != null)
 		{
-			builder.AppendLine($"Cipher strength: {FormatCipherStrength()}");
-			builder.AppendLine($"Cipher suite: {CipherSuite}");
+			AppendLine(builder, Strings.ConnectionCheck_LabelCipherStrength, CipherStrengthText);
+			AppendLine(builder, Strings.ConnectionCheck_LabelCipherSuite, CipherSuiteText);
 		}
 
-		builder.AppendLine($"Chain: {FormatChainStatus()}");
+		AppendLine(builder, Strings.ConnectionCheck_LabelChain, ChainText);
 		if (CertificateRecordsChecked)
 		{
-			builder.AppendLine($"CAA: {FormatCaaStatus()}");
-			builder.AppendLine($"Certificate transparency: {CertificateTransparencyStatus}");
+			AppendLine(builder, Strings.ConnectionCheck_LabelCaa, CertificateAuthorityAuthorizationText);
+			AppendLine(builder, Strings.ConnectionCheck_LabelCertificateTransparency, CertificateTransparencyText);
 		}
 		else
 		{
-			builder.AppendLine("CAA / certificate transparency: Not checked");
+			AppendLine(builder, Strings.ConnectionCheck_LabelCaaAndTransparency, Strings.ConnectionCheck_NotChecked);
 		}
 		return builder.ToString().TrimEnd();
 	}
 
+	private static void AppendLine(StringBuilder builder, string label, string? value)
+	{
+		builder.AppendLine(string.Format(Strings.Common_LabelValue, label, value));
+	}
+
 	private string FormatValidation()
 	{
-		return PolicyErrors == SslPolicyErrors.None ? "Valid" : $"Problems found ({PolicyErrors})";
+		return PolicyErrors == SslPolicyErrors.None
+			? Strings.ConnectionCheck_Valid
+			: string.Format(Strings.ConnectionCheck_ValidationProblems, PolicyErrors);
 	}
 
 	private string FormatChainStatus()
 	{
-		return ChainStatus.Count == 0 ? "OK" : string.Join("; ", ChainStatus);
+		return ChainStatus.Count == 0 ? Strings.ConnectionCheck_ChainOk : string.Join("; ", ChainStatus);
 	}
 
-	private string FormatCaaStatus()
+	private CertificateAuthorityAuthorizationStatus GetCaaStatus()
 	{
 		if (CaaRecords.Count == 0)
 		{
-			return "None";
+			return CertificateAuthorityAuthorizationStatus.None;
 		}
 
-		return CaaRecords.Any(record => CaaRecordMatchesIssuer(record, Issuer)) ? "Aligned" : "Unaligned";
+		return CaaRecords.Any(record => CaaRecordMatchesIssuer(record, Issuer))
+			? CertificateAuthorityAuthorizationStatus.Aligned
+			: CertificateAuthorityAuthorizationStatus.Unaligned;
 	}
 
-	private string FormatCipherStrength()
+	private static string FormatCaaStatus(CertificateAuthorityAuthorizationStatus status) =>
+		status switch
+		{
+			CertificateAuthorityAuthorizationStatus.None => Strings.ConnectionCheck_CaaNone,
+			CertificateAuthorityAuthorizationStatus.Aligned => Strings.ConnectionCheck_CaaAligned,
+			CertificateAuthorityAuthorizationStatus.Unaligned => Strings.ConnectionCheck_CaaUnaligned,
+			_ => Strings.ConnectionCheck_NotChecked,
+		};
+
+	private string FormatCertificateTransparency() =>
+		TransparencyState switch
+		{
+			CertificateTransparencyState.NoEmbeddedTimestamps => Strings.ConnectionCheck_TransparencyNoSct,
+			CertificateTransparencyState.Inconclusive => Strings.ConnectionCheck_TransparencyInconclusive,
+			CertificateTransparencyState.LooksNormal when TransparencyTimestampCount == 1 => string.Format(
+				Strings.ConnectionCheck_TransparencyNormalOne,
+				FormatDate(NewestTransparencyTimestamp)
+			),
+			CertificateTransparencyState.LooksNormal => string.Format(
+				Strings.ConnectionCheck_TransparencyNormalMany,
+				TransparencyTimestampCount,
+				FormatDate(NewestTransparencyTimestamp)
+			),
+			_ => Strings.ConnectionCheck_NotChecked,
+		};
+
+	private static string FormatDate(DateTimeOffset? value) =>
+		value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
+
+	private TlsCipherStrength GetCipherStrength()
 	{
 		var protocolValue = (int)Protocol;
 		if (protocolValue is 12 or 48 or 192 or 768)
 		{
-			return "Insecure. This connection used an obsolete TLS protocol.";
+			return TlsCipherStrength.Insecure;
 		}
 
 		if (CipherSuite == null)
 		{
-			return "Unknown. BrowserPicker could not read the negotiated cipher suite.";
+			return TlsCipherStrength.Unknown;
 		}
 
 		var suite = CipherSuite.Value.ToString().ToUpperInvariant();
 		if (ContainsAny(suite, "NULL", "EXPORT", "RC4", "3DES", "DES", "_CBC_", "_MD5"))
 		{
-			return "Weak. The negotiated cipher uses older cryptography.";
+			return TlsCipherStrength.Weak;
 		}
 
 		if (ContainsAny(suite, "MLKEM", "KYBER", "HYBRID"))
 		{
-			return "Strong. Modern encryption with a post-quantum key exchange signal.";
+			return TlsCipherStrength.PostQuantum;
 		}
 
 		if (Protocol == SslProtocols.Tls13 || ContainsAny(suite, "_GCM_", "CHACHA20_POLY1305"))
 		{
-			return "Strong classical (not post-quantum). Modern TLS encryption; no post-quantum key exchange was reported.";
+			return TlsCipherStrength.StrongClassical;
 		}
 
-		return "Not post-quantum. No obvious weak cipher was reported, but this is not a modern post-quantum TLS signal.";
+		return TlsCipherStrength.NotPostQuantum;
 	}
+
+	private static string FormatCipherStrength(TlsCipherStrength strength) =>
+		strength switch
+		{
+			TlsCipherStrength.Insecure => Strings.ConnectionCheck_CipherInsecureDetail,
+			TlsCipherStrength.Weak => Strings.ConnectionCheck_CipherWeakDetail,
+			TlsCipherStrength.PostQuantum => Strings.ConnectionCheck_CipherPostQuantumDetail,
+			TlsCipherStrength.StrongClassical => Strings.ConnectionCheck_CipherStrongClassicalDetail,
+			TlsCipherStrength.NotPostQuantum => Strings.ConnectionCheck_CipherNotPostQuantumDetail,
+			_ => Strings.ConnectionCheck_CipherUnknownDetail,
+		};
+
+	private static string FormatCipherStrengthName(TlsCipherStrength strength) =>
+		strength switch
+		{
+			TlsCipherStrength.Insecure => Strings.ConnectionCheck_CipherInsecure,
+			TlsCipherStrength.Weak => Strings.ConnectionCheck_CipherWeak,
+			TlsCipherStrength.PostQuantum => Strings.ConnectionCheck_CipherPostQuantum,
+			TlsCipherStrength.StrongClassical => Strings.ConnectionCheck_CipherStrongClassical,
+			TlsCipherStrength.NotPostQuantum => Strings.ConnectionCheck_CipherNotPostQuantum,
+			_ => Strings.ConnectionCheck_CipherUnknown,
+		};
 
 	private static bool ContainsAny(string value, params string[] tokens)
 	{
@@ -347,7 +462,11 @@ public sealed record TlsCertificateSummary(
 			return string.Join(", ", names);
 		}
 
-		return $"{string.Join(", ", names.Take(maxNames))}, and {names.Count - maxNames} more";
+		return string.Format(
+			Strings.ConnectionCheck_NamesAndMore,
+			string.Join(", ", names.Take(maxNames)),
+			names.Count - maxNames
+		);
 	}
 
 	private static bool CertificateNameMatchesHost(string certificateName, string host)
@@ -474,22 +593,25 @@ public sealed record TlsCertificateSummary(
 		}
 	}
 
-	private static string GetCertificateTransparencyStatus(X509Certificate2 certificate)
+	private static (
+		CertificateTransparencyState State,
+		int TimestampCount,
+		DateTimeOffset? Newest
+	) GetCertificateTransparency(X509Certificate2 certificate)
 	{
 		var extension = certificate.Extensions.FirstOrDefault(extension => extension.Oid?.Value == EmbeddedSctOid);
 		if (extension == null)
 		{
-			return "No embedded SCT extension found";
+			return (CertificateTransparencyState.NoEmbeddedTimestamps, 0, null);
 		}
 
 		var scts = ReadEmbeddedSignedCertificateTimestamps(extension.RawData);
 		if (scts.Count == 0)
 		{
-			return "Inconclusive. The certificate has a transparency extension, but BrowserPicker could not read its timestamps.";
+			return (CertificateTransparencyState.Inconclusive, 0, null);
 		}
 
-		var newest = scts.Max(sct => sct.Timestamp);
-		return $"Looks normal. The certificate includes {scts.Count} transparency timestamp{Pluralize(scts.Count)}, newest {newest:yyyy-MM-dd}.";
+		return (CertificateTransparencyState.LooksNormal, scts.Count, scts.Max(sct => sct.Timestamp));
 	}
 
 	private static IReadOnlyList<SignedCertificateTimestamp> ReadEmbeddedSignedCertificateTimestamps(byte[] rawData)
@@ -569,8 +691,6 @@ public sealed record TlsCertificateSummary(
 		sct = new SignedCertificateTimestamp(DateTimeOffset.FromUnixTimeMilliseconds((long)timestampMilliseconds));
 		return true;
 	}
-
-	private static string Pluralize(int count) => count == 1 ? string.Empty : "s";
 
 	private readonly record struct SignedCertificateTimestamp(DateTimeOffset Timestamp);
 
