@@ -16,7 +16,6 @@
 			<converters:IconFileToImageConverter x:Key="IconConverter" />
 			<converters:ContainerColorConverter x:Key="ContainerColorConverter" />
 			<converters:ContainerIconConverter x:Key="ContainerIconConverter" />
-			<converters:PickerUrlBarMaxWidthConverter x:Key="PickerUrlBarMaxWidthConverter" />
 			<converters:CompactPathConverter x:Key="CompactPathConverter" />
 			<Style x:Key="RememberValueTextBlockStyle" TargetType="TextBlock">
 				<Setter Property="MaxWidth" Value="235" />
@@ -26,13 +25,13 @@
 			</Style>
 		</ResourceDictionary>
 	</UserControl.Resources>
-	<Grid MinWidth="390" MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PickerUrlBarMaxWidthConverter}}">
+	<ui:PickerLayoutGrid MinWidth="390">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
-		<StackPanel Orientation="Vertical">
+		<StackPanel ui:PickerLayoutGrid.IgnoreWidth="True" Orientation="Vertical">
 			<StackPanel Orientation="Horizontal">
 				<Image Height="16" Margin="5" Source="{DynamicResource DefaultIcon}" />
 				<TextBlock Margin="0,5">
@@ -200,12 +199,12 @@
 						<StackPanel Margin="2">
 							<!--  Same column layout and min height as browser rows (chevron + privacy columns reserved) for visual alignment  -->
 							<Border
-								MinHeight="72"
+								MinHeight="48"
 								Background="{DynamicResource {x:Static ui:App.ContentBackgroundBrushKey}}"
 								BorderBrush="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
 								BorderThickness="1"
 								CornerRadius="5">
-								<Grid MinHeight="72" VerticalAlignment="Stretch">
+								<Grid MinHeight="48" VerticalAlignment="Stretch">
 									<Grid.ColumnDefinitions>
 										<ColumnDefinition Width="*" />
 										<ColumnDefinition Width="Auto" />
@@ -219,7 +218,7 @@
 										CommandParameter="{Binding Path=DataContext.Url.TargetURL, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
 										<Button.Template>
 											<ControlTemplate TargetType="Button">
-												<Grid MinHeight="72" VerticalAlignment="Stretch" Background="Transparent" Cursor="Hand">
+												<Grid MinHeight="48" VerticalAlignment="Stretch" Background="Transparent" Cursor="Hand">
 													<Grid.Style>
 														<Style>
 															<Style.Triggers>
@@ -231,12 +230,12 @@
 													</Grid.Style>
 													<Grid.ColumnDefinitions>
 														<ColumnDefinition Width="Auto" />
-														<ColumnDefinition Width="*" MinWidth="230" />
+														<ColumnDefinition Width="*" />
 													</Grid.ColumnDefinitions>
 													<Image
-														Width="40"
-														Height="40"
-														Margin="20,0,0,0"
+														Width="28"
+														Height="28"
+														Margin="14,0,0,0"
 														VerticalAlignment="Center"
 														d:DataContext="{DynamicResource DefaultIcon}"
 														DataContext="{Binding IconPath, Converter={StaticResource IconConverter}}">
@@ -251,12 +250,11 @@
 															</Style>
 														</Image.Style>
 													</Image>
-													<StackPanel
-														Grid.Column="1"
-														MinWidth="310"
-														Margin="20,0,20,0"
-														VerticalAlignment="Center"
-														Orientation="Horizontal">
+													<Grid Grid.Column="1" Margin="14,4,14,4" VerticalAlignment="Center">
+														<Grid.ColumnDefinitions>
+															<ColumnDefinition Width="Auto" />
+															<ColumnDefinition Width="*" />
+														</Grid.ColumnDefinitions>
 														<Path
 															Width="16"
 															Height="16"
@@ -276,26 +274,34 @@
 																</Style>
 															</Path.Style>
 														</Path>
-														<TextBlock
-															VerticalAlignment="Center"
-															FontSize="18"
-															Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
-															LineHeight="22"
-															Text="{Binding FlatDisplayName}">
-															<TextBlock.Style>
-																<Style>
-																	<Style.Triggers>
-																		<DataTrigger Binding="{Binding IsRunning}" Value="True">
-																			<Setter Property="TextBlock.FontWeight" Value="Bold" />
-																		</DataTrigger>
-																		<DataTrigger Binding="{Binding IsRunning}" Value="False">
-																			<Setter Property="TextBlock.FontStyle" Value="Italic" />
-																		</DataTrigger>
-																	</Style.Triggers>
-																</Style>
-															</TextBlock.Style>
-														</TextBlock>
-													</StackPanel>
+														<StackPanel Grid.Column="1">
+															<TextBlock
+																FontSize="16"
+																Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
+																Text="{Binding Model.Name}"
+																TextTrimming="CharacterEllipsis"
+																ToolTip="{Binding FlatDisplayName}">
+																<TextBlock.Style>
+																	<Style>
+																		<Style.Triggers>
+																			<DataTrigger Binding="{Binding IsRunning}" Value="True">
+																				<Setter Property="TextBlock.FontWeight" Value="Bold" />
+																			</DataTrigger>
+																			<DataTrigger Binding="{Binding IsRunning}" Value="False">
+																				<Setter Property="TextBlock.FontStyle" Value="Italic" />
+																			</DataTrigger>
+																		</Style.Triggers>
+																	</Style>
+																</TextBlock.Style>
+															</TextBlock>
+															<TextBlock
+																FontSize="11"
+																Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
+																Opacity="0.65"
+																Text="{Binding ParentBrowser.Model.Name}"
+																TextTrimming="CharacterEllipsis" />
+														</StackPanel>
+													</Grid>
 												</Grid>
 											</ControlTemplate>
 										</Button.Template>
@@ -319,10 +325,10 @@
 										<Button.Template>
 											<ControlTemplate>
 												<Border
-													Width="40"
-													Height="40"
-													Margin="10"
-													Padding="10"
+													Width="32"
+													Height="32"
+													Margin="8"
+													Padding="7"
 													Background="{DynamicResource {x:Static ui:App.ContentBackgroundBrushKey}}"
 													BorderBrush="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
 													BorderThickness="2"
@@ -360,12 +366,12 @@
 							</StackPanel.Style>
 							<!--  Main browser row: a border wrapping the select area + optional expand + privacy  -->
 							<Border
-								MinHeight="72"
+								MinHeight="48"
 								Background="{DynamicResource {x:Static ui:App.ContentBackgroundBrushKey}}"
 								BorderBrush="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
 								BorderThickness="1"
 								CornerRadius="5">
-								<Grid MinHeight="72" VerticalAlignment="Stretch">
+								<Grid MinHeight="48" VerticalAlignment="Stretch">
 									<Grid.ColumnDefinitions>
 										<ColumnDefinition Width="*" />
 										<ColumnDefinition Width="Auto" />
@@ -380,7 +386,7 @@
 										CommandParameter="{Binding Path=DataContext.Url.TargetURL, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
 										<Button.Template>
 											<ControlTemplate TargetType="Button">
-												<Grid MinHeight="72" VerticalAlignment="Stretch" Background="Transparent" Cursor="Hand">
+												<Grid MinHeight="48" VerticalAlignment="Stretch" Background="Transparent" Cursor="Hand">
 													<Grid.Style>
 														<Style>
 															<Style.Triggers>
@@ -392,12 +398,12 @@
 													</Grid.Style>
 													<Grid.ColumnDefinitions>
 														<ColumnDefinition Width="Auto" />
-														<ColumnDefinition Width="*" MinWidth="310" />
+														<ColumnDefinition Width="*" />
 													</Grid.ColumnDefinitions>
 													<Image
-														Width="40"
-														Height="40"
-														Margin="20,0,0,0"
+														Width="28"
+														Height="28"
+														Margin="14,0,0,0"
 														VerticalAlignment="Center"
 														d:DataContext="{DynamicResource DefaultIcon}"
 														DataContext="{Binding Model.IconPath, Converter={StaticResource IconConverter}}">
@@ -414,12 +420,14 @@
 													</Image>
 													<TextBlock
 														Grid.Column="1"
-														Margin="20"
+														Margin="14,4,14,4"
 														VerticalAlignment="Center"
-														FontSize="18"
+														FontSize="16"
 														Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
 														LineHeight="22"
-														Text="{Binding Model.Name}">
+														Text="{Binding Model.Name}"
+														TextTrimming="CharacterEllipsis"
+														ToolTip="{Binding Model.Name}">
 														<TextBlock.Style>
 															<Style>
 																<Style.Triggers>
@@ -512,10 +520,10 @@
 										<Button.Template>
 											<ControlTemplate>
 												<Border
-													Width="40"
-													Height="40"
-													Margin="10"
-													Padding="10"
+													Width="32"
+													Height="32"
+													Margin="8"
+													Padding="7"
 													Background="{DynamicResource {x:Static ui:App.ContentBackgroundBrushKey}}"
 													BorderBrush="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
 													BorderThickness="2"
@@ -716,5 +724,5 @@
 				</CheckBox>
 			</StackPanel>
 		</Grid>
-	</Grid>
+	</ui:PickerLayoutGrid>
 </UserControl>
