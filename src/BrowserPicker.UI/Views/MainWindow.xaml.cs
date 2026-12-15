@@ -285,10 +285,11 @@ public partial class MainWindow
 		if (!user_initiated_resize)
 			return;
 		user_initiated_resize = false;
-		if (settings.AutoSizeWindow)
-			settings.AutoSizeWindow = false;
+		// Save the size first: turning off auto-size applies the saved size straight away.
 		settings.WindowWidth = Math.Max(MinWidth, e.NewSize.Width);
 		settings.WindowHeight = Math.Max(MinHeight, e.NewSize.Height);
+		if (settings.AutoSizeWindow)
+			settings.AutoSizeWindow = false;
 		// Don't re-center on user resize or the window jumps while dragging the grip.
 	}
 
@@ -332,21 +333,8 @@ public partial class MainWindow
 			return;
 		}
 		var pt = PointToScreen(e.GetPosition(this));
-		Width = Math.Max(GetResizeMinWidth(), resize_start_size.Width + pt.X - resize_start_screen.X);
+		Width = Math.Max(MinWidth, resize_start_size.Width + pt.X - resize_start_screen.X);
 		Height = Math.Max(MinHeight, resize_start_size.Height + pt.Y - resize_start_screen.Y);
-	}
-
-	private double GetResizeMinWidth()
-	{
-		if (PickerHost is not { IsVisible: true })
-		{
-			return MinWidth;
-		}
-
-		PickerHost.Measure(
-			new Size(double.PositiveInfinity, ActualHeight > 0 ? ActualHeight : double.PositiveInfinity)
-		);
-		return Math.Max(MinWidth, PickerHost.DesiredSize.Width + 20);
 	}
 
 	private void Window_ResizeGripMouseUp(object sender, MouseButtonEventArgs e)
