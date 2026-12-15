@@ -50,6 +50,7 @@ Browser Picker reads the profiles of Chromium-based browsers (Chrome, Edge, Viva
 - Chromium profiles and their names come from the browser's `Local State` file.
 - Firefox and Zen profiles come from `profiles.ini`. When an installation has several profiles, each one is listed, followed by its containers as **Profile › Container**. An installation with one profile is listed as a single entry. A profile appears once it has been started with that installation, and Browser Picker opens it with `-P "Profile name"`. Containers of the installation's default profile open without `-P`.
 - In the Browsers tab, use the toggle next to each profile to choose whether it appears in the picker.
+- With [Behaviour](behaviour.md) > **Sort list manually** selected, use the arrows next to each profile to change the order within its browser.
 - In [Behaviour](behaviour.md) > **Profile display**, choose whether profiles are grouped under their browser or shown as separate entries.
 
 If you prefer, you can still create one entry per profile by hand. For Chrome, add `--profile-directory=Default` for the first profile and `--profile-directory="Profile 1"` for the second, and so on, to **Command Args**.

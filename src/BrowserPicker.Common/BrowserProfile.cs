@@ -71,6 +71,15 @@ public sealed class BrowserProfile(string id, string name, string? commandArgs, 
 	}
 
 	/// <summary>
+	/// Position within the browser when sorting manually, starting at 1. 0 means not positioned yet.
+	/// </summary>
+	public int ManualOrder
+	{
+		get => manual_order;
+		set => SetProperty(ref manual_order, value);
+	}
+
+	/// <summary>
 	/// When true, this profile is hidden from the picker UI. Toggled by the user in configuration
 	/// to filter out unwanted profiles; persisted so the choice survives across launches.
 	/// </summary>
@@ -115,6 +124,7 @@ public sealed class BrowserProfile(string id, string name, string? commandArgs, 
 	private string? command_args = commandArgs;
 	private string? url_template = urlTemplate;
 	private int usage;
+	private int manual_order;
 	private bool disabled;
 	private string? icon_color;
 	private string? container_icon;
