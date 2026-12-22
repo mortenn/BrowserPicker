@@ -256,7 +256,17 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 				return;
 			}
 			FavIconProbed = true;
-			var result = await Client.GetAsync(pageUri, timeout.Token);
+
+			// The link itself may only work once (sign-in, password reset, unsubscribe) and may carry a token,
+			// so never request its path or query: only the site's own icon and root page.
+			var siteRoot = new UriBuilder(pageUri.Scheme, pageUri.Host, pageUri.Port).Uri;
+			logger.LogDefaultFavicon();
+			if (await TryLoadIcon(new Uri(siteRoot, "/favicon.ico"), siteRoot, timeout.Token))
+			{
+				return;
+			}
+
+			using var result = await Client.GetAsync(siteRoot, timeout.Token);
 			if (!result.IsSuccessStatusCode)
 			{
 				logger.LogFaviconFailed(result.StatusCode);
@@ -266,30 +276,15 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			// Read as bytes and decode as UTF-8 to avoid InvalidOperationException when the server
 			// sends an unsupported charset (e.g. UTF-8-SIG from Discord CDN).
 			var bytes = await result.Content.ReadAsByteArrayAsync(timeout.Token);
-			var content = Encoding.UTF8.GetString(bytes);
-			var match = Pattern.HtmlLink().Match(content);
-			if (!match.Success)
-			{
-				logger.LogDefaultFavicon();
-				await TryLoadIcon(new Uri(pageUri, "/favicon.ico"), pageUri, timeout.Token);
-				return;
-			}
-			var link = Pattern.LinkHref().Match(match.Value);
-			if (!link.Success)
+			var iconUri = FindDeclaredIcon(Encoding.UTF8.GetString(bytes), siteRoot);
+			if (iconUri == null)
 			{
 				logger.LogFaviconNotFound();
 				return;
 			}
 
-			var href = link.Groups[0].Value.Trim();
-			logger.LogFaviconFound(href);
-			if (!Uri.TryCreate(pageUri, href, out var iconUri) || !IsSafeFaviconUri(iconUri, pageUri))
-			{
-				logger.LogDefaultFavicon();
-				await TryLoadIcon(new Uri(pageUri, "/favicon.ico"), pageUri, timeout.Token);
-				return;
-			}
-			await TryLoadIcon(iconUri, pageUri, timeout.Token);
+			logger.LogFaviconFound(iconUri.AbsoluteUri);
+			await TryLoadIcon(iconUri, siteRoot, timeout.Token);
 		}
 		catch (HttpRequestException)
 		{
@@ -309,6 +304,28 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 	}
 
 	/// <summary>
+	/// Returns the first icon declared in the page that is allowed by <see cref="IsSafeFaviconUri"/> and is not an SVG,
+	/// which the picker cannot show; null if there is none.
+	/// </summary>
+	private static Uri? FindDeclaredIcon(string html, Uri pageUri)
+	{
+		foreach (Match link in Pattern.HtmlIconLink().Matches(html))
+		{
+			var href = HttpUtility.HtmlDecode(Pattern.LinkHref().Match(link.Value).Groups["url"].Value).Trim();
+			if (
+				href.Length > 0
+				&& Uri.TryCreate(pageUri, href, out var iconUri)
+				&& IsSafeFaviconUri(iconUri, pageUri)
+				&& !iconUri.AbsolutePath.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
+			)
+			{
+				return iconUri;
+			}
+		}
+		return null;
+	}
+
+	/// <summary>
 	/// Only allow http/https and same host as the page to prevent SSRF and protocol abuse.
 	/// Caller must pass an absolute URI (resolve relative against page first).
 	/// </summary>
@@ -321,28 +338,38 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 
 	private const int MaxFaviconBytes = 512 * 1024;
 
-	private async Task TryLoadIcon(Uri iconUri, Uri pageUri, CancellationToken cancellationToken)
+	private async Task<bool> TryLoadIcon(Uri iconUri, Uri pageUri, CancellationToken cancellationToken)
 	{
-		// Resolve relative favicon URL against the page (same-origin by definition).
-		var toFetch = iconUri.IsAbsoluteUri ? iconUri : new Uri(pageUri, iconUri);
-		if (!IsSafeFaviconUri(toFetch, pageUri))
-			return;
-		var icon = await Client.GetAsync(toFetch, cancellationToken);
-		if (icon.IsSuccessStatusCode)
+		using var icon = await Client.GetAsync(iconUri, cancellationToken);
+		if (!icon.IsSuccessStatusCode)
 		{
-			var bytes = await icon.Content.ReadAsByteArrayAsync(cancellationToken);
-			if (bytes.Length > MaxFaviconBytes)
-			{
-				return;
-			}
-
-			logger.LogFaviconLoaded(toFetch.AbsoluteUri);
-			FavIcon = bytes;
-			SaveFaviconToCache(pageUri, bytes);
-			return;
+			logger.LogFaviconFailed(icon.StatusCode);
+			return false;
 		}
-		logger.LogFaviconFailed(icon.StatusCode);
+
+		var bytes = await icon.Content.ReadAsByteArrayAsync(cancellationToken);
+		if (bytes.Length > MaxFaviconBytes || !IsImage(bytes))
+		{
+			return false;
+		}
+
+		logger.LogFaviconLoaded(iconUri.AbsoluteUri);
+		FavIcon = bytes;
+		SaveFaviconToCache(pageUri, bytes);
+		return true;
 	}
+
+	/// <summary>
+	/// Checks for the signature of an image format the picker can show. Some sites answer a request for a missing
+	/// favicon.ico with 200 OK and an HTML page, and content types for icons are unreliable.
+	/// </summary>
+	private static bool IsImage(ReadOnlySpan<byte> bytes) =>
+		bytes.StartsWith((ReadOnlySpan<byte>)[0, 0, 1, 0]) // ICO
+		|| bytes.StartsWith((ReadOnlySpan<byte>)[0x89, (byte)'P', (byte)'N', (byte)'G'])
+		|| bytes.StartsWith("GIF8"u8)
+		|| bytes.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF]) // JPEG
+		|| bytes.StartsWith("BM"u8)
+		|| (bytes.StartsWith("RIFF"u8) && bytes.Length >= 12 && bytes[8..12].SequenceEqual("WEBP"u8));
 
 	private bool TryLoadCachedFavicon(Uri pageUri)
 	{
@@ -371,7 +398,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		}
 	}
 
-	private static void SaveFaviconToCache(Uri pageUri, byte[] bytes)
+	private void SaveFaviconToCache(Uri pageUri, byte[] bytes)
 	{
 		var cachePath = GetFaviconCachePath(pageUri);
 		if (cachePath == null || bytes.Length == 0 || bytes.Length > MaxFaviconBytes)
@@ -395,7 +422,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		}
 	}
 
-	private static string? GetFaviconCachePath(Uri pageUri)
+	private string? GetFaviconCachePath(Uri pageUri)
 	{
 		var host = pageUri.IdnHost.Trim().ToLowerInvariant();
 		if (string.IsNullOrWhiteSpace(host))
@@ -403,13 +430,18 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			return null;
 		}
 
-		var root = Path.Combine(
+		return Path.Combine(FaviconCacheFolder, $"{host}.bin");
+	}
+
+	/// <summary>
+	/// Folder where downloaded favicons are kept, one file per host. Tests replace it to stay out of the user's cache.
+	/// </summary>
+	internal string FaviconCacheFolder { get; init; } =
+		Path.Combine(
 			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
 			nameof(BrowserPicker),
 			"favicons"
 		);
-		return Path.Combine(root, $"{host}.bin");
-	}
 
 	/// <summary>
 	/// Some callers (e.g. CLI tools such as the Claude CLI that launch via the BROWSER environment variable)
