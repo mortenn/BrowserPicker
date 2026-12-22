@@ -1182,6 +1182,9 @@
   <data name="Security_ManualProbes" xml:space="preserve">
     <value>手动探测</value>
   </data>
+  <data name="Security_OneTimeLinksWarning" xml:space="preserve">
+    <value>在你选择浏览器之前，Browser Picker 会完整请求每个网页链接。这可能会使只能使用一次的链接（例如登录或重置密码链接）失效。</value>
+  </data>
   <data name="Security_OnlyKnownShorteners" xml:space="preserve">
     <value>仅限已知的短链接服务</value>
   </data>
