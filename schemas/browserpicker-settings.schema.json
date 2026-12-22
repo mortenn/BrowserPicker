@@ -344,6 +344,15 @@
             "PrivateMode": {
               "type": "boolean"
             },
+            "Action": {
+              "$ref": "#/definitions/RuleAction"
+            },
+            "Arguments": {
+              "type": [
+                "null",
+                "string"
+              ]
+            },
             "SourceApp": {
               "type": [
                 "null",
@@ -372,6 +381,20 @@
         3,
         4,
         5
+      ]
+    },
+    "RuleAction": {
+      "type": "integer",
+      "description": "",
+      "x-enumNames": [
+        "Open",
+        "ShowPicker",
+        "DoNothing"
+      ],
+      "enum": [
+        0,
+        1,
+        2
       ]
     },
     "KeyBinding": {
