@@ -266,17 +266,14 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 				return;
 			}
 
-			using var result = await Client.GetAsync(siteRoot, timeout.Token);
+			using var result = await Client.GetAsync(siteRoot, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
 			if (!result.IsSuccessStatusCode)
 			{
 				logger.LogFaviconFailed(result.StatusCode);
 				return;
 			}
 
-			// Read as bytes and decode as UTF-8 to avoid InvalidOperationException when the server
-			// sends an unsupported charset (e.g. UTF-8-SIG from Discord CDN).
-			var bytes = await result.Content.ReadAsByteArrayAsync(timeout.Token);
-			var iconUri = FindDeclaredIcon(Encoding.UTF8.GetString(bytes), siteRoot);
+			var iconUri = await FindDeclaredIcon(result.Content, siteRoot, timeout.Token);
 			if (iconUri == null)
 			{
 				logger.LogFaviconNotFound();
@@ -286,9 +283,9 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			logger.LogFaviconFound(iconUri.AbsoluteUri);
 			await TryLoadIcon(iconUri, siteRoot, timeout.Token);
 		}
-		catch (HttpRequestException)
+		catch (Exception exception) when (exception is HttpRequestException or IOException)
 		{
-			// ignored
+			// The request failed, or the connection was lost while reading the response.
 		}
 		catch (RegexMatchTimeoutException)
 		{
@@ -301,6 +298,44 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 				throw;
 			}
 		}
+	}
+
+	private const int MaxPageBytes = 64 * 1024;
+	private const int PageChunkBytes = 1024;
+
+	/// <summary>
+	/// Reads an HTML page in small chunks, only until it declares a usable icon, its head ends or
+	/// <see cref="MaxPageBytes"/> is reached. Returns null if no icon was found.
+	/// </summary>
+	private static async Task<Uri?> FindDeclaredIcon(HttpContent page, Uri pageUri, CancellationToken cancellationToken)
+	{
+		if (page.Headers.ContentType?.MediaType is not ("text/html" or "application/xhtml+xml"))
+		{
+			return null;
+		}
+
+		await using var stream = await page.ReadAsStreamAsync(cancellationToken);
+		var buffer = new byte[MaxPageBytes];
+		var length = 0;
+		while (length < buffer.Length)
+		{
+			var chunk = buffer.AsMemory(length, PageChunkBytes);
+			var read = await stream.ReadAtLeastAsync(chunk, chunk.Length, throwOnEndOfStream: false, cancellationToken);
+			length += read;
+
+			// Always decode as UTF-8: servers may declare a charset .NET does not support (e.g. UTF-8-SIG from Discord CDN).
+			var html = Encoding.UTF8.GetString(buffer, 0, length);
+			var iconUri = FindDeclaredIcon(html, pageUri);
+			if (
+				iconUri != null
+				|| read < chunk.Length // The page has ended.
+				|| html.Contains("</head>", StringComparison.OrdinalIgnoreCase)
+			)
+			{
+				return iconUri;
+			}
+		}
+		return null;
 	}
 
 	/// <summary>
@@ -340,15 +375,15 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 
 	private async Task<bool> TryLoadIcon(Uri iconUri, Uri pageUri, CancellationToken cancellationToken)
 	{
-		using var icon = await Client.GetAsync(iconUri, cancellationToken);
+		using var icon = await Client.GetAsync(iconUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
 		if (!icon.IsSuccessStatusCode)
 		{
 			logger.LogFaviconFailed(icon.StatusCode);
 			return false;
 		}
 
-		var bytes = await icon.Content.ReadAsByteArrayAsync(cancellationToken);
-		if (bytes.Length > MaxFaviconBytes || !IsImage(bytes))
+		var bytes = await ReadIcon(icon.Content, cancellationToken);
+		if (bytes == null)
 		{
 			return false;
 		}
@@ -357,6 +392,36 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		FavIcon = bytes;
 		SaveFaviconToCache(pageUri, bytes);
 		return true;
+	}
+
+	/// <summary>
+	/// Reads an icon, giving up as soon as it turns out not to be an image or to exceed <see cref="MaxFaviconBytes"/>.
+	/// </summary>
+	private static async Task<byte[]?> ReadIcon(HttpContent content, CancellationToken cancellationToken)
+	{
+		if (content.Headers.ContentLength > MaxFaviconBytes)
+		{
+			return null;
+		}
+
+		await using var stream = await content.ReadAsStreamAsync(cancellationToken);
+		using var icon = new MemoryStream();
+		var chunk = new byte[4096];
+		int read;
+		do
+		{
+			read = await stream.ReadAtLeastAsync(chunk, chunk.Length, throwOnEndOfStream: false, cancellationToken);
+			if (icon.Length == 0 && !IsImage(chunk.AsSpan(0, read)))
+			{
+				return null;
+			}
+			icon.Write(chunk, 0, read);
+			if (icon.Length > MaxFaviconBytes)
+			{
+				return null;
+			}
+		} while (read == chunk.Length);
+		return icon.ToArray();
 	}
 
 	/// <summary>
@@ -741,7 +806,11 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 	private readonly List<string> url_shorteners;
 	private readonly List<DefaultSetting> defaults;
 	private readonly SemaphoreSlim favicon_refresh_lock = new(1, 1);
-	private static readonly HttpClient Client = new(new HttpClientHandler { AllowAutoRedirect = false });
+
+	// Without MaxResponseDrainSize = 0, up to 1 MB of a response that is not read to its end is still downloaded.
+	private static readonly HttpClient Client = new(
+		new SocketsHttpHandler { AllowAutoRedirect = false, MaxResponseDrainSize = 0 }
+	);
 	private readonly bool probe_redirects;
 	private readonly bool redirects_known_only;
 	private readonly bool probe_favicons;

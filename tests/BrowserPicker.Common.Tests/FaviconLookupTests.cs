@@ -12,6 +12,8 @@ public sealed class FaviconLookupTests : IDisposable
 {
 	private const string OneTimeLink = "/reset/abc?token=secret";
 
+	private const int MaxIconBytes = 512 * 1024;
+
 	private static readonly byte[] Icon = [0, 0, 1, 0, 1, 0, 16, 16];
 	private static readonly byte[] Png = [0x89, (byte)'P', (byte)'N', (byte)'G', 13, 10, 26, 10];
 
@@ -91,6 +93,109 @@ public sealed class FaviconLookupTests : IDisposable
 		var requested = SpinWait.SpinUntil(() => server.Requests.Length >= 2, TimeSpan.FromSeconds(5));
 		requested.Should().BeTrue();
 		server.Requests.Should().Equal("/favicon.ico", "/");
+	}
+
+	[Fact]
+	public async Task StopsReadingThePageOnceTheIconIsFound()
+	{
+		// The page never ends, so reading all of it would run into the timeout.
+		using var server = new SiteServer(
+			new() { ["/"] = Html("<link rel=\"icon\" href=\"/icon.png\">"), ["/icon.png"] = Png },
+			endless: "/"
+		);
+
+		var handler = await LookUp(server);
+
+		handler.FavIcon.Should().Equal(Png);
+	}
+
+	[Theory]
+	[InlineData(1000)] // The link crosses the end of the first 1 KB chunk.
+	[InlineData(60 * 1024)]
+	public async Task FindsAnIconDeclaredFurtherDownTheHead(int offset)
+	{
+		using var server = new SiteServer(
+			new()
+			{
+				["/"] = Html(new string(' ', offset) + "<link rel=\"icon\" href=\"/icon.png\">"),
+				["/icon.png"] = Png,
+			}
+		);
+
+		var handler = await LookUp(server);
+
+		handler.FavIcon.Should().Equal(Png);
+	}
+
+	[Theory]
+	[InlineData("", 64 * 1024)] // Beyond the size limit.
+	[InlineData("</head>", 2 * 1024)] // Beyond the head.
+	public async Task IgnoresAnIconDeclaredBeyondTheLimits(string before, int offset)
+	{
+		using var server = new SiteServer(
+			new()
+			{
+				["/"] = Html(before + new string(' ', offset) + "<link rel=\"icon\" href=\"/icon.png\">"),
+				["/icon.png"] = Png,
+			}
+		);
+
+		var handler = await LookUp(server);
+
+		handler.FavIcon.Should().BeNull();
+		server.Requests.Should().Equal("/favicon.ico", "/");
+	}
+
+	[Fact]
+	public async Task IgnoresARootPageThatIsNotHtml()
+	{
+		using var server = new SiteServer(
+			new() { ["/"] = Html("<link rel=\"icon\" href=\"/icon.png\">"), ["/icon.png"] = Png },
+			contentType: "text/plain"
+		);
+
+		var handler = await LookUp(server);
+
+		handler.FavIcon.Should().BeNull();
+		server.Requests.Should().Equal("/favicon.ico", "/");
+	}
+
+	[Theory]
+	[InlineData(MaxIconBytes, true)]
+	[InlineData(MaxIconBytes + 1, false)]
+	public async Task LoadsIconsUpToTheSizeLimit(int size, bool loaded)
+	{
+		var icon = new byte[size];
+		Icon.CopyTo(icon, 0);
+		using var server = new SiteServer(new() { ["/favicon.ico"] = icon });
+
+		var handler = await LookUp(server);
+
+		(handler.FavIcon?.Length).Should().Be(loaded ? size : null);
+	}
+
+	[Fact]
+	public async Task StopsReadingAnIconOfUnknownLengthAtTheSizeLimit()
+	{
+		using var server = new SiteServer(new() { ["/favicon.ico"] = Icon }, endless: "/favicon.ico");
+
+		var handler = await LookUp(server);
+
+		handler.FavIcon.Should().BeNull();
+		// Going on to the root page shows that the icon was given up at the limit, not at the timeout.
+		server.Requests.Should().Equal("/favicon.ico", "/");
+	}
+
+	[Theory]
+	[InlineData("/favicon.ico")]
+	[InlineData("/")]
+	public async Task IgnoresAConnectionLostWhileReading(string path)
+	{
+		using var server = new SiteServer(new() { [path] = path == "/" ? Html("") : Icon }, truncated: path);
+
+		var handler = await LookUp(server);
+
+		handler.FavIcon.Should().BeNull();
 	}
 
 	private async Task<UrlHandler> LookUp(SiteServer server)

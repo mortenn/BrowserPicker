@@ -26,7 +26,7 @@ Wrapped links from Outlook Safe Links, Teams and Facebook are unwrapped locally,
 These run while the picker prepares the window, before you pick a browser.
 
 - **Probe URL shorteners / redirects** requests the URL to find out where it redirects. With **Only for known URL shorteners** (the default), this only happens for hosts in the **URL shorteners** tab.
-- **Probe favicon** requests the site's icon for the address bar. It never requests the link itself, so links that work only once, such as sign-in or password reset links, are not used up. With **Only for URLs matching defaults** (the default), this only happens for URLs that match one of your [rules](rules.md).
+- **Probe favicon** requests the site's icon for the address bar. It never requests the link itself, so links that work only once, such as sign-in or password reset links, are not used up. It reads at most 64 KB of the home page and skips icons larger than 512 KB. With **Only for URLs matching defaults** (the default), this only happens for URLs that match one of your [rules](rules.md).
 
 The **URL shorteners** tab lists the built-in shortener hosts and lets you add your own.
 
