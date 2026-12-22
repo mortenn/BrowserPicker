@@ -265,6 +265,20 @@ public class UrlHandlerTests
 		handler.FavIconProbed.Should().BeTrue("the favicon step still runs");
 	}
 
+	[Theory]
+	[InlineData("file:///c:/windows/win.ini")]
+	[InlineData("mailto:someone@example.com")]
+	public async Task DoesNotProbeNonWebLinksForRedirects(string requested)
+	{
+		var settings = RedirectSettings(RedirectServer.Host);
+		settings.RedirectsKnownOnly = false;
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, settings);
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(requested);
+	}
+
 	[Fact]
 	public async Task StopsWhenARedirectLeadsBackToAVisitedUrl()
 	{

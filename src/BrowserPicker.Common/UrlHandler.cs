@@ -484,6 +484,12 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			return null;
 		}
 
+		// Other schemes (e.g. file, mailto) are not supported by HttpClient.
+		if (shortenerUri.Scheme != Uri.UriSchemeHttp && shortenerUri.Scheme != Uri.UriSchemeHttps)
+		{
+			return null;
+		}
+
 		if (redirects_known_only && !url_shorteners.Any(s => IsSameOrSubdomain(shortenerUri.Host, s)))
 		{
 			return null;
