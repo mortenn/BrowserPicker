@@ -380,6 +380,7 @@
 														<Grid.ColumnDefinitions>
 															<ColumnDefinition Width="*" />
 															<ColumnDefinition Width="Auto" />
+															<ColumnDefinition Width="Auto" />
 														</Grid.ColumnDefinitions>
 														<TextBlock VerticalAlignment="Center" Text="{Binding Model.Name}">
 															<TextBlock.Style>
@@ -393,7 +394,20 @@
 																</Style>
 															</TextBlock.Style>
 														</TextBlock>
-														<TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center" FontSize="14">
+														<StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
+															<StackPanel.Style>
+																<Style TargetType="StackPanel">
+																	<Style.Triggers>
+																		<DataTrigger Binding="{Binding ParentBrowser.IsManuallyOrdered}" Value="False">
+																			<Setter Property="Visibility" Value="Collapsed" />
+																		</DataTrigger>
+																	</Style.Triggers>
+																</Style>
+															</StackPanel.Style>
+															<TextBlock FontSize="10"><Hyperlink Command="{Binding MoveUp}" TextDecorations="None">🔼</Hyperlink></TextBlock>
+															<TextBlock Margin="4,0,0,0" FontSize="10"><Hyperlink Command="{Binding MoveDown}" TextDecorations="None">🔽</Hyperlink></TextBlock>
+														</StackPanel>
+														<TextBlock Grid.Column="2" Margin="10,0" VerticalAlignment="Center" FontSize="14">
 															<Hyperlink Command="{Binding ToggleVisibility}" TextDecorations="None">
 																<TextBlock ToolTip="{x:Static res:Strings.Config_ToggleProfileToolTip}">
 																	<TextBlock.Style>

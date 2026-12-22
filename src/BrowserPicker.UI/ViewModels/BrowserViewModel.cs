@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -80,6 +81,7 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 		{
 			case nameof(IApplicationSettings.SortBy):
 				OnPropertyChanged(nameof(IsManuallyOrdered));
+				OnProfileOrderChanged();
 				break;
 			case nameof(IApplicationSettings.ProfileDisplayMode):
 				OnPropertyChanged(nameof(ShowNestedProfilesInPicker));
@@ -176,6 +178,32 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 		OnPropertyChanged(nameof(ShowNestedProfilesInPicker));
 		OnPropertyChanged(nameof(ShowNestedProfileSubtree));
 	}
+
+	/// <summary>
+	/// Rebuilds the profile lists after the profile order or the sort setting changed.
+	/// </summary>
+	private void OnProfileOrderChanged()
+	{
+		if (!HasAnyProfiles)
+		{
+			return;
+		}
+
+		InvalidateProfileCache();
+		parent_view_model.RebuildPickerChoices();
+	}
+
+	internal bool CanMoveProfile(BrowserProfile profile, int offset) =>
+		BrowserProfileOrder.CanMove(Model.Profiles, profile, offset);
+
+	internal void MoveProfile(BrowserProfile profile, int offset)
+	{
+		BrowserProfileOrder.Move(Model.Profiles, profile, offset);
+		OnProfileOrderChanged();
+	}
+
+	private IEnumerable<BrowserProfile> OrderedProfiles =>
+		BrowserProfileOrder.Apply(Model.Profiles, parent_view_model.Configuration.Settings.SortBy);
 
 	/// <summary>
 	/// Gets a value indicating whether the browser list is ordered manually.
@@ -567,7 +595,7 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 		get
 		{
 			profile_view_models ??= new ObservableCollection<BrowserProfileViewModel>(
-				Model.Profiles.Where(p => !p.Disabled).Select(p => new BrowserProfileViewModel(p, this))
+				OrderedProfiles.Where(p => !p.Disabled).Select(p => new BrowserProfileViewModel(p, this))
 			);
 			return profile_view_models;
 		}
@@ -588,7 +616,7 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 		get
 		{
 			config_profile_view_models ??= new ObservableCollection<BrowserProfileViewModel>(
-				Model.Profiles.Select(p => new BrowserProfileViewModel(p, this))
+				OrderedProfiles.Select(p => new BrowserProfileViewModel(p, this))
 			);
 			return config_profile_view_models;
 		}
