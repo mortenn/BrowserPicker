@@ -122,7 +122,16 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 					continue;
 				}
 
-				var shortened = await ResolveRedirect(uri, cancellationToken);
+				string? shortened = null;
+				try
+				{
+					shortened = await ResolveRedirect(uri, cancellationToken);
+				}
+				catch (HttpRequestException exception)
+				{
+					// The server can't be reached, so keep the current URL.
+					logger.LogRedirectLookupFailed(exception, uri);
+				}
 				if (shortened != null && TryFollow(shortened, visited, out var shortenedUri))
 				{
 					logger.LogShortenedUrl(shortened);
