@@ -29,7 +29,7 @@ public interface IApplicationSettings : ISecuritySettings
 	bool AskOnRuleTie { get; set; }
 
 	/// <summary>
-	/// When set to true, a small notification names the browser and profile after a link opens without the picker
+	/// When set to true, a Windows notification names the browser and profile after a link opens without the picker
 	/// </summary>
 	bool NotifyAfterAutomaticLaunch { get; set; }
 

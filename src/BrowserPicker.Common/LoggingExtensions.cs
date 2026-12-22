@@ -486,4 +486,11 @@ public static partial class LoggingExtensions
 		Message = "Could not show the notification after opening the link; exiting without it"
 	)]
 	public static partial void LogLaunchNotificationFailed(this ILogger logger, Exception exception);
+
+	[LoggerMessage(
+		EventId = 1097,
+		Level = LogLevel.Debug,
+		Message = "The notification was clicked; showing the log of this launch"
+	)]
+	public static partial void LogLaunchNotificationClicked(this ILogger logger);
 }

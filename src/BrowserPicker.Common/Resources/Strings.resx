@@ -196,7 +196,7 @@
     <value>Show a notification after opening a link automatically</value>
   </data>
   <data name="Config_NotifyAfterAutomaticLaunchToolTip" xml:space="preserve">
-    <value>When checked, a small notification in the corner of the screen names the browser and profile for about 3 seconds after a link opens without the picker. Click it to close it sooner. It never takes the focus from the browser.</value>
+    <value>When checked, a Windows notification names the browser and profile after a link opens without the picker. Click it to see why in the log.</value>
   </data>
   <data name="Config_OnlyCountBrowsersOnCurrentDesktop" xml:space="preserve">
     <value>Only count browsers with a window on this virtual desktop</value>
@@ -809,6 +809,9 @@
   </data>
   <data name="LaunchNotification_OpenedWithProfile" xml:space="preserve">
     <value>Opened in {0} ({1})</value>
+  </data>
+  <data name="LaunchNotification_ShowLog" xml:space="preserve">
+    <value>Click to see why in the log</value>
   </data>
   <data name="Loading_ScanningUrl" xml:space="preserve">
     <value>Scanning URL...</value>
