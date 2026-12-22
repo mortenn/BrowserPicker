@@ -134,7 +134,13 @@
 				<Border.ToolTip>
 					<ToolTip>
 						<StackPanel MaxWidth="640">
-							<TextBlock Text="{Binding Url.DisplayURL}" TextWrapping="Wrap" />
+							<TextBlock
+								MaxHeight="96"
+								LineHeight="16"
+								LineStackingStrategy="BlockLineHeight"
+								Text="{Binding Url.DisplayURL}"
+								TextTrimming="CharacterEllipsis"
+								TextWrapping="Wrap" />
 							<ItemsControl Margin="0,8,0,0" ItemsSource="{Binding Url.SecurityPresentation.ToolTipLines}">
 								<ItemsControl.ItemTemplate>
 									<DataTemplate>
