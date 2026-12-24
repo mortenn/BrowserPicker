@@ -466,26 +466,18 @@ public sealed class ApplicationViewModel : ModelBase
 			matchedArguments = best.Arguments;
 			matchedProfile = best.Profile;
 			matchedPrivate = best.PrivateMode;
-			matchedSource = "rule";
-			last_match_description = best.HasSourceApp
-				? $"rule {best.Type} '{best.Pattern}' from app '{best.SourceApp}'"
-				: $"rule {best.Type} '{best.Pattern}'";
+			// The fallback browser is stored as a rule that matches every link, but it isn't one to the user.
+			matchedSource = best.Type == MatchType.Default ? "fallback" : "rule";
+			last_match_description = best switch
+			{
+				{ Type: MatchType.Default } => "fallback default browser",
+				{ HasSourceApp: true } => $"rule {best.Type} '{best.Pattern}' from app '{best.SourceApp}'",
+				_ => $"rule {best.Type} '{best.Pattern}'",
+			};
 			if (best.PrivateMode)
 			{
 				last_match_description += " (private mode)";
 			}
-		}
-		else if (
-			Configuration.Settings.UseFallbackDefault
-			&& !string.IsNullOrWhiteSpace(Configuration.Settings.DefaultBrowser)
-		)
-		{
-			matchedKey = Configuration.Settings.DefaultBrowser;
-			matchedPrivate = Configuration.Settings.DefaultBrowserPrivateMode;
-			matchedSource = "fallback";
-			last_match_description = matchedPrivate
-				? "fallback default browser (private mode)"
-				: "fallback default browser";
 		}
 
 		Logger.LogAutomationMatchedKey(matchedKey, matchedSource ?? "none");
