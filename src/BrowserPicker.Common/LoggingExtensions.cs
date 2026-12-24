@@ -478,7 +478,7 @@ public static partial class LoggingExtensions
 		Level = LogLevel.Debug,
 		Message = "Showing a notification that the link opened in {Browser} (profile {Profile})"
 	)]
-	public static partial void LogLaunchNotification(this ILogger logger, string browser, string profile);
+	public static partial void LogLaunchNotification(this ILogger logger, string browser, string? profile);
 
 	[LoggerMessage(
 		EventId = 1096,

@@ -519,10 +519,10 @@ public partial class App
 			return;
 
 		// After an automatic launch the browser has already started; show the notification, and exit when it closes.
-		if (Current is App { ViewModel: { LaunchNotification: { } message } viewModel } app)
+		if (Current is App { ViewModel: { LaunchMessage: { } message } viewModel } app)
 		{
-			viewModel.LaunchNotification = null;
-			if (app.ShowLaunchNotification(viewModel, message))
+			viewModel.LaunchMessage = null;
+			if (app.ShowLaunchNotification(message))
 				return;
 		}
 
@@ -550,7 +550,7 @@ public partial class App
 	/// once the browser has started, so the exit that follows does not wait for it.
 	/// </summary>
 	/// <returns><see langword="true"/> when the notification is shown; otherwise exit right away.</returns>
-	private bool ShowLaunchNotification(ApplicationViewModel viewModel, string message)
+	private bool ShowLaunchNotification(string message)
 	{
 		ApplicationCancellationToken.Cancel();
 		try
@@ -565,21 +565,29 @@ public partial class App
 
 		// There may be no window now, and the loading window, if it was shown, is about to close.
 		ShutdownMode = ShutdownMode.OnExplicitShutdown;
-		launch_notification.Expired += (_, _) =>
-		{
-			launch_notification = null;
-			ExitApplication(null, EventArgs.Empty);
-		};
-		launch_notification.Clicked += (_, _) =>
-		{
-			launch_notification = null;
-			Logger.LogLaunchNotificationClicked();
-			viewModel.Feedback.Execute(null);
-			ShowWindow(viewModel, roomForLog: true);
-			ShutdownMode = ShutdownMode.OnLastWindowClose;
-			shown_window?.Activate();
-		};
+		launch_notification.Expired += OnLaunchNotificationExpired;
+		launch_notification.Clicked += OnLaunchNotificationClicked;
 		return true;
+	}
+
+	private static void OnLaunchNotificationExpired(object? sender, EventArgs e)
+	{
+		launch_notification = null;
+		ExitApplication(sender, e);
+	}
+
+	private void OnLaunchNotificationClicked(object? sender, EventArgs e)
+	{
+		launch_notification = null;
+		if (ViewModel == null)
+		{
+			return;
+		}
+		Logger.LogLaunchNotificationClicked();
+		ViewModel.Feedback.Execute(null);
+		ShowWindow(ViewModel, roomForLog: true);
+		ShutdownMode = ShutdownMode.OnLastWindowClose;
+		shown_window?.Activate();
 	}
 
 	/// <summary>

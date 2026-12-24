@@ -46,7 +46,7 @@ internal sealed unsafe partial class LaunchNotification : IDisposable
 		);
 		window.AddHook(WindowProc);
 		timeout = new DispatcherTimer { Interval = GetDisplayTime() + TimeoutMargin };
-		timeout.Tick += (_, _) => Close(Expired);
+		timeout.Tick += OnTimeout;
 
 		small_icon = LoadAppIcon(SM_CXSMICON, SM_CYSMICON);
 		large_icon = LoadAppIcon(SM_CXICON, SM_CYICON);
@@ -90,6 +90,8 @@ internal sealed unsafe partial class LaunchNotification : IDisposable
 		_ = DestroyIcon(small_icon);
 		_ = DestroyIcon(large_icon);
 	}
+
+	private void OnTimeout(object? sender, EventArgs e) => Close(Expired);
 
 	private void Close(EventHandler? reason)
 	{

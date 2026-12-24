@@ -17,6 +17,7 @@ public partial class ConfigurationWindow
 	/// <summary>False when the window opened at a size the user didn't choose, which should not be remembered.</summary>
 	private readonly bool remember_size;
 
+	/// <summary>Opens at the size it had last time.</summary>
 	/// <param name="roomForLog">
 	/// Open tall enough to show the log on the Feedback tab, which the default size has no room for.
 	/// </param>

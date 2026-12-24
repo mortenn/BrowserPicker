@@ -200,23 +200,24 @@ public sealed class ApplicationViewModel : ModelBase
 
 		// Logged at Information so the Feedback log shows why no picker appeared (see #321).
 		Logger.LogOpeningWithoutPicker(start.Model.Name, Describe(reason));
+		string? message = null;
 		if (Configuration.Settings.NotifyAfterAutomaticLaunch)
 		{
-			Logger.LogLaunchNotification(start.Model.Name, profile?.Name ?? "(none)");
-			LaunchNotification = profile is null
+			Logger.LogLaunchNotification(start.Model.Name, profile?.Name);
+			message = profile is null
 				? string.Format(Strings.LaunchNotification_Opened, start.Model.Name)
 				: string.Format(Strings.LaunchNotification_OpenedWithProfile, start.Model.Name, profile.Name);
 		}
-		start.LaunchWithProfile(privateMode, profile, arguments);
+		start.LaunchWithProfile(privateMode, profile, arguments, message);
 		return false;
 	}
 
 	/// <summary>
 	/// The message to show once a link has opened without the picker, when
-	/// <see cref="IApplicationSettings.NotifyAfterAutomaticLaunch"/> is on. It is set just before the browser starts,
-	/// cleared when the browser could not be started, and taken by the app when it exits; null otherwise.
+	/// <see cref="IApplicationSettings.NotifyAfterAutomaticLaunch"/> is on. It is set when the browser has started and
+	/// taken by the app when it exits; null otherwise.
 	/// </summary>
-	public string? LaunchNotification { get; internal set; }
+	public string? LaunchMessage { get; internal set; }
 
 	/// <summary>
 	/// True when the chosen keys are held as the link opens. Key combinations must match exactly, so Alt+Shift
