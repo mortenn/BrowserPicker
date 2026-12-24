@@ -669,6 +669,111 @@
   <data name="Editor_Profiles" xml:space="preserve">
     <value>Profiles</value>
   </data>
+  <data name="Explain_Address" xml:space="preserve">
+    <value>Address: {0}</value>
+  </data>
+  <data name="Explain_AlwaysPrompt" xml:space="preserve">
+    <value>“{0}” is on, so the picker is shown without checking the rules.</value>
+  </data>
+  <data name="Explain_AskWithoutDefault" xml:space="preserve">
+    <value>“{0}” is on, so the picker is shown.</value>
+  </data>
+  <data name="Explain_BrowserDisabled" xml:space="preserve">
+    <value>{0} is disabled in the browser list.</value>
+  </data>
+  <data name="Explain_BrowserNotListed" xml:space="preserve">
+    <value>{0} is not in the browser list. It was removed, or is no longer installed.</value>
+  </data>
+  <data name="Explain_BrowserNotRunning" xml:space="preserve">
+    <value>{0} is not running, and “{1}” is off.</value>
+  </data>
+  <data name="Explain_Fallback" xml:space="preserve">
+    <value>The fallback browser is {0}.</value>
+  </data>
+  <data name="Explain_FirstByLength" xml:space="preserve">
+    <value>The first rule below wins: its match is longer than that of the next rule.</value>
+  </data>
+  <data name="Explain_FirstByOrder" xml:space="preserve">
+    <value>The first rule below wins: it matches as well as the next rule, and is higher in the rule list.</value>
+  </data>
+  <data name="Explain_FirstBySourceApp" xml:space="preserve">
+    <value>The first rule below wins: rules with a source app come before rules without one.</value>
+  </data>
+  <data name="Explain_FromApp" xml:space="preserve">
+    <value>from {0}</value>
+  </data>
+  <data name="Explain_HeadingLaunch" xml:space="preserve">
+    <value>Opens with</value>
+  </data>
+  <data name="Explain_HeadingLink" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Explain_HeadingRules" xml:space="preserve">
+    <value>Matching rules, best first</value>
+  </data>
+  <data name="Explain_HeadingWhy" xml:space="preserve">
+    <value>Why</value>
+  </data>
+  <data name="Explain_InvalidAddress" xml:space="preserve">
+    <value>This is not a complete address, such as https://example.com, so no rule is checked.</value>
+  </data>
+  <data name="Explain_LaunchArguments" xml:space="preserve">
+    <value>Extra arguments: {0}</value>
+  </data>
+  <data name="Explain_LaunchBrowser" xml:space="preserve">
+    <value>Browser: {0}</value>
+  </data>
+  <data name="Explain_LaunchPrivate" xml:space="preserve">
+    <value>In private mode</value>
+  </data>
+  <data name="Explain_LaunchProfile" xml:space="preserve">
+    <value>Profile: {0}</value>
+  </data>
+  <data name="Explain_NoBrowserRunning" xml:space="preserve">
+    <value>No enabled browser is running, so the picker is shown.</value>
+  </data>
+  <data name="Explain_NoRule" xml:space="preserve">
+    <value>No rule matches this address.</value>
+  </data>
+  <data name="Explain_OnlyRule" xml:space="preserve">
+    <value>The rule below is the only one that matches.</value>
+  </data>
+  <data name="Explain_OnlyRunningBrowser" xml:space="preserve">
+    <value>{0} is the only enabled browser that is running, so it opens the link.</value>
+  </data>
+  <data name="Explain_PrivateModeUnavailable" xml:space="preserve">
+    <value>{0} has no private mode arguments, so the link opens normally.</value>
+  </data>
+  <data name="Explain_ProfileUnavailable" xml:space="preserve">
+    <value>The profile {0} is hidden or no longer exists, so {1} opens without it.</value>
+  </data>
+  <data name="Explain_Rule" xml:space="preserve">
+    <value>{0}. {1} (match length {2}): {3}</value>
+  </data>
+  <data name="Explain_RuleIgnoresLink" xml:space="preserve">
+    <value>It ignores the link.</value>
+  </data>
+  <data name="Explain_RuleShowsPicker" xml:space="preserve">
+    <value>It shows the picker.</value>
+  </data>
+  <data name="Explain_RulesTie" xml:space="preserve">
+    <value>The best rules below match equally well but do different things. “{0}” is on, so the picker is shown.</value>
+  </data>
+  <data name="Explain_SeveralBrowsersRunning" xml:space="preserve">
+    <value>More than one enabled browser is running, so the picker is shown.</value>
+  </data>
+  <data name="Explain_ShortLink" xml:space="preserve">
+    <value>This is a short link. When it is opened, it is expanded first, and the rules see the address it leads to. The test does not use the network, so it checks the short link itself.</value>
+  </data>
+  <data name="Explain_ShortLinkNotExpanded" xml:space="preserve">
+    <value>This is a short link, but “{0}” is off, so the rules see the short link itself.</value>
+  </data>
+  <data name="Explain_SourceApp" xml:space="preserve">
+    <value>Source app: {0}</value>
+  </data>
+  <data name="Explain_Unwrapped" xml:space="preserve">
+    <value>Unwrapped to: {0}</value>
+  </data>
   <data name="Feedback_ApplicationLog" xml:space="preserve">
     <value>Application log</value>
   </data>

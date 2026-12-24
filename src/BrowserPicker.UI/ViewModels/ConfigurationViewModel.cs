@@ -381,6 +381,8 @@ public sealed class ConfigurationViewModel : ModelBase
 			if (value == TestDefaultsTabIndex)
 			{
 				PrefillTestDefaultsUrl();
+				// Settings on other tabs may have changed.
+				OnTestDefaultsStateChanged();
 			}
 		}
 	}
@@ -1291,6 +1293,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	private void OnTestDefaultsStateChanged()
 	{
 		OnPropertyChanged(nameof(TestDefaultsResult));
+		OnPropertyChanged(nameof(TestExplanation));
 		OnPropertyChanged(nameof(TestActualResult));
 	}
 
@@ -1381,8 +1384,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		set
 		{
 			SetProperty(ref test_defaults_url, value);
-			OnPropertyChanged(nameof(TestDefaultsResult));
-			OnPropertyChanged(nameof(TestActualResult));
+			OnTestDefaultsStateChanged();
 		}
 	}
 
@@ -1406,6 +1408,21 @@ public sealed class ConfigurationViewModel : ModelBase
 	public string DetectedSourceApp => ParentViewModel.SourceApp ?? Strings.TestDefaults_UnknownSourceApp;
 
 	/// <summary>
+	/// The address the rules are checked against: <see cref="TestDefaultsURL"/> after unwrapping jump pages.
+	/// </summary>
+	private string? UnwrappedTestUrl => UrlHandler.UnwrapJumpPages(test_defaults_url).LastOrDefault();
+
+	/// <summary>
+	/// Why <see cref="TestDefaultsURL"/> would go where <see cref="TestActualResult"/> says, step by step.
+	/// </summary>
+	public IReadOnlyList<LinkExplanation.Section> TestExplanation =>
+		[
+			.. ParentViewModel
+				.ExplainLink(test_defaults_url, SourceApp.Normalize(test_defaults_source_app))
+				.GetSections(),
+		];
+
+	/// <summary>
 	/// The browser name that would be selected for <see cref="TestDefaultsURL"/> based on configured defaults only.
 	/// </summary>
 	public string TestDefaultsResult
@@ -1413,7 +1430,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		get
 		{
 			var (idOrName, _, privateMode, action) = ParentViewModel.GetMatchedBrowserKeyForUrl(
-				test_defaults_url,
+				UnwrappedTestUrl,
 				SourceApp.Normalize(test_defaults_source_app)
 			);
 			if (action == RuleAction.DoNothing)
@@ -1440,8 +1457,8 @@ public sealed class ConfigurationViewModel : ModelBase
 		get
 		{
 			var (browser, _, privateMode, reason, _) = ParentViewModel.GetBrowserToLaunch(
-				test_defaults_url,
-				test_defaults_source_app
+				UnwrappedTestUrl,
+				SourceApp.Normalize(test_defaults_source_app)
 			);
 			if (reason == AutomaticLaunchReason.DoNothing)
 			{

@@ -438,6 +438,39 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		return trimmed;
 	}
 
+	/// <summary>
+	/// Unwraps jump pages, such as Safe Links, by the same steps as <see cref="Start"/>, but without the network:
+	/// short links are not expanded.
+	/// </summary>
+	/// <param name="requestedUrl">The URL as it would be passed to the application.</param>
+	/// <returns>
+	/// The requested URL, followed by each URL it was unwrapped to. The rules are checked against the last one.
+	/// Empty when there is no URL.
+	/// </returns>
+	public static IReadOnlyList<string> UnwrapJumpPages(string? requestedUrl)
+	{
+		var url = NormalizeRequestedUrl(requestedUrl);
+		if (string.IsNullOrEmpty(url))
+		{
+			return [];
+		}
+
+		var urls = new List<string> { url };
+		if (!Uri.TryCreate(url, UriKind.Absolute, out var current))
+		{
+			return urls;
+		}
+		var visited = new HashSet<string> { current.AbsoluteUri };
+		while (
+			ResolveJumpPage(current).url is { } jump && TryFollow(jump, visited, NullLogger.Instance, out var followed)
+		)
+		{
+			urls.Add(jump);
+			current = followed;
+		}
+		return urls;
+	}
+
 	private static (string? url, bool isSafeLinks) ResolveJumpPage(Uri uri)
 	{
 		return (
@@ -489,7 +522,10 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		return (location.IsAbsoluteUri ? location : new Uri(shortenerUri, location)).OriginalString;
 	}
 
-	private static bool IsSameOrSubdomain(string host, string domain)
+	/// <summary>
+	/// True when the host is the domain or a subdomain of it, ignoring case.
+	/// </summary>
+	public static bool IsSameOrSubdomain(string host, string domain)
 	{
 		return host.Equals(domain, StringComparison.OrdinalIgnoreCase)
 			|| host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
@@ -502,7 +538,15 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 	/// followed, at most <see cref="MaxFollowedLinks"/> in a row and never back to a URL already visited.
 	/// Otherwise the current URL is kept and the reason is logged.
 	/// </summary>
-	private bool TryFollow(string target, HashSet<string> visited, [NotNullWhen(true)] out Uri? followed)
+	private bool TryFollow(string target, HashSet<string> visited, [NotNullWhen(true)] out Uri? followed) =>
+		TryFollow(target, visited, logger, out followed);
+
+	private static bool TryFollow(
+		string target,
+		HashSet<string> visited,
+		ILogger logger,
+		[NotNullWhen(true)] out Uri? followed
+	)
 	{
 		string? reason = null;
 		if (

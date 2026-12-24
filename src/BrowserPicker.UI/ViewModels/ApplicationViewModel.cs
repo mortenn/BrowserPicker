@@ -228,8 +228,8 @@ public sealed class ApplicationViewModel : ModelBase
 	/// <param name="sourceApp">Process name of the app that opened the link, or null when it is unknown.</param>
 	/// <returns>
 	/// The browser view model and optional profile to launch, whether to open it in private mode, why it was chosen
-	/// and the rule's extra arguments; or nulls when the picker should be shown, with
-	/// <see cref="AutomaticLaunchReason.DoNothing"/> when the link should be ignored.
+	/// and the rule's extra arguments; or nulls and why the picker should be shown, with
+	/// <see cref="AutomaticLaunchReason.DoNothing"/> when the link should be ignored instead.
 	/// </returns>
 	internal (
 		BrowserViewModel? Browser,
@@ -251,12 +251,13 @@ public sealed class ApplicationViewModel : ModelBase
 		if (Configuration.Settings.AlwaysPrompt)
 		{
 			Logger.LogAutomationAlwaysPrompt();
-			return (null, null, false, AutomaticLaunchReason.None, null);
+			return (null, null, false, AutomaticLaunchReason.AlwaysPrompt, null);
 		}
 		var match = GetBrowserToLaunchForUrl(targetUrl, sourceApp);
 		if (match.Tie || match.Action == RuleAction.ShowPicker)
 		{
-			return (null, null, false, AutomaticLaunchReason.None, null);
+			var reason = match.Tie ? AutomaticLaunchReason.RulesTie : AutomaticLaunchReason.RuleShowsPicker;
+			return (null, null, false, reason, null);
 		}
 		if (match.Action == RuleAction.DoNothing)
 		{
@@ -286,19 +287,24 @@ public sealed class ApplicationViewModel : ModelBase
 				Configuration.Settings.AlwaysUseDefaults,
 				browser.IsRunning
 			);
+			last_browser_problem = RuleBrowserProblem.NotRunning;
 		}
 		if (browser is null && Configuration.Settings.AlwaysAskWithoutDefault)
 		{
 			Logger.LogAutomationAlwaysPromptWithoutDefaults();
-			return (null, null, false, AutomaticLaunchReason.None, null);
+			return (null, null, false, AutomaticLaunchReason.AskWithoutDefault, null);
 		}
 
 		var active = Choices.Where(b => b is { IsRunning: true, Model.Disabled: false }).ToList();
 		Logger.LogAutomationRunningCount(active.Count);
 		Logger.LogAutomationRunningBrowsers(string.Join(", ", active.Select(b => $"{b.Model.Name}({b.Model.Id})")));
-		if (active.Count != 1)
+		if (active.Count == 0)
 		{
-			return (null, null, false, AutomaticLaunchReason.None, null);
+			return (null, null, false, AutomaticLaunchReason.NoBrowserRunning, null);
+		}
+		if (active.Count > 1)
+		{
+			return (null, null, false, AutomaticLaunchReason.SeveralBrowsersRunning, null);
 		}
 
 		Logger.LogAutomationSingleRunningBrowser(active[0].Model.Name);
@@ -340,6 +346,12 @@ public sealed class ApplicationViewModel : ModelBase
 			resolved?.Model.Disabled,
 			resolved?.Model.Removed
 		);
+		last_browser_problem = resolved switch
+		{
+			null => RuleBrowserProblem.NotListed,
+			{ Model.Disabled: true } => RuleBrowserProblem.Disabled,
+			_ => RuleBrowserProblem.None,
+		};
 
 		return resolved is { Model: { Disabled: false, Removed: false } }
 			? match with
@@ -360,6 +372,40 @@ public sealed class ApplicationViewModel : ModelBase
 	{
 		var match = MatchBrowserKeyForUrl(targetUrl, sourceApp);
 		return (match.BrowserKey, match.ProfileId, match.PrivateMode, match.Action);
+	}
+
+	/// <summary>
+	/// Explains where a link would go and why, for the Test defaults tab. Makes the same decision as when a link is
+	/// opened, but opens nothing and does not use the network.
+	/// </summary>
+	/// <param name="url">The link to explain, before jump pages are unwrapped.</param>
+	/// <param name="sourceApp">Normalised process name of the app that opens the link, or null when it is unknown.</param>
+	internal LinkExplanation ExplainLink(string? url, string? sourceApp)
+	{
+		var addresses = UrlHandler.UnwrapJumpPages(url);
+		var targetUrl = addresses.LastOrDefault();
+		// Matched separately first, because the decision skips the rules when the picker is always shown.
+		var match = MatchBrowserKeyForUrl(targetUrl, sourceApp);
+		var (browser, profile, privateMode, reason, arguments) = GetBrowserToLaunch(targetUrl, sourceApp);
+		return new LinkExplanation
+		{
+			Addresses = addresses,
+			IsShortLink =
+				Uri.TryCreate(targetUrl, UriKind.Absolute, out var uri)
+				&& Configuration.Settings.UrlShorteners.Any(s => UrlHandler.IsSameOrSubdomain(uri.Host, s)),
+			ExpandsShortLinks = Configuration.Settings.ProbeRedirects,
+			SourceApp = sourceApp,
+			Matches = last_matches,
+			Browsers = [.. Choices.Select(choice => choice.Model)],
+			BrowserKey = match.BrowserKey,
+			BrowserProblem = last_browser_problem,
+			Reason = reason,
+			Browser = browser?.Model,
+			Profile = profile,
+			PrivateMode = privateMode,
+			AsksForPrivateMode = match.PrivateMode,
+			Arguments = arguments,
+		};
 	}
 
 	/// <summary>
@@ -391,6 +437,8 @@ public sealed class ApplicationViewModel : ModelBase
 	private RuleDecision MatchBrowserKeyForUrl(string? targetUrl, string? sourceApp)
 	{
 		last_match_description = "no rule";
+		last_matches = [];
+		last_browser_problem = RuleBrowserProblem.None;
 		if (Configuration.Settings.Defaults.Count <= 0 || string.IsNullOrWhiteSpace(targetUrl))
 		{
 			Logger.LogAutomationNoDefaultsConfigured();
@@ -417,6 +465,7 @@ public sealed class ApplicationViewModel : ModelBase
 			.ToList();
 
 		Logger.LogAutomationMatchesFound(auto.Count);
+		last_matches = auto;
 		foreach (var match in auto)
 		{
 			Logger.LogAutomationMatchCandidate(
@@ -1011,6 +1060,11 @@ public sealed class ApplicationViewModel : ModelBase
 	private bool configuration_mode;
 	private string last_match_description = "not evaluated";
 	private bool alt_pressed;
+
+	// What the last decision saw, for ExplainLink.
+	private IReadOnlyList<(DefaultSetting Rule, int MatchLength)> last_matches = [];
+	private RuleBrowserProblem last_browser_problem;
+
 	private readonly bool force_choice;
 	private bool pinned;
 	private bool copied;
