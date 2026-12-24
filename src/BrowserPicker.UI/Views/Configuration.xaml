@@ -709,6 +709,7 @@
 						<RowDefinition Height="Auto" />
 						<RowDefinition Height="*" />
 						<RowDefinition Height="Auto" />
+						<RowDefinition Height="Auto" />
 					</Grid.RowDefinitions>
 					<TextBlock Margin="5" Text="{x:Static res:Strings.Defaults_Heading}" />
 					<DataGrid
@@ -779,6 +780,13 @@
 									<Style TargetType="TextBlock">
 										<Setter Property="VerticalAlignment" Value="Center" />
 										<Setter Property="Padding" Value="5,0" />
+										<Setter Property="ToolTip" Value="{Binding PatternError}" />
+										<Setter Property="Foreground" Value="OrangeRed" />
+										<Style.Triggers>
+											<DataTrigger Binding="{Binding PatternError}" Value="{x:Null}">
+												<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
+											</DataTrigger>
+										</Style.Triggers>
 									</Style>
 								</DataGridTextColumn.ElementStyle>
 								<DataGridTextColumn.EditingElementStyle>
@@ -923,7 +931,23 @@
 							</DataGridTextColumn>
 						</DataGrid.Columns>
 					</DataGrid>
-					<Grid Grid.Row="2" Margin="0,8,0,0">
+					<TextBlock
+						Grid.Row="2"
+						Margin="5,8,5,0"
+						Foreground="OrangeRed"
+						Text="{Binding RegexRuleError}"
+						TextWrapping="Wrap">
+						<TextBlock.Style>
+							<Style TargetType="TextBlock">
+								<Style.Triggers>
+									<DataTrigger Binding="{Binding RegexRuleError}" Value="{x:Null}">
+										<Setter Property="Visibility" Value="Collapsed" />
+									</DataTrigger>
+								</Style.Triggers>
+							</Style>
+						</TextBlock.Style>
+					</TextBlock>
+					<Grid Grid.Row="3" Margin="0,8,0,0">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="*" />

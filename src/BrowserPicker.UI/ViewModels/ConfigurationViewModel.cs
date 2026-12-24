@@ -270,6 +270,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	/// <param name="e">The event data related to the collection changes.</param>
 	private void Defaults_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
 	{
+		OnPropertyChanged(nameof(RegexRuleError));
 		if (e.NewItems?.Count > 0)
 		{
 			foreach (var item in e.NewItems.OfType<DefaultSetting>())
@@ -305,6 +306,10 @@ public sealed class ConfigurationViewModel : ModelBase
 
 		switch (e.PropertyName)
 		{
+			case nameof(DefaultSetting.PatternError):
+				OnPropertyChanged(nameof(RegexRuleError));
+				break;
+
 			case nameof(DefaultSetting.Deleted) when item.Deleted:
 				Defaults.Remove(item);
 				break;
@@ -489,6 +494,7 @@ public sealed class ConfigurationViewModel : ModelBase
 				return;
 			}
 			SetProperty(ref new_match_type, value);
+			OnPropertyChanged(nameof(RegexRuleError));
 		}
 	}
 
@@ -498,8 +504,33 @@ public sealed class ConfigurationViewModel : ModelBase
 	public string NewDefaultPattern
 	{
 		get => new_fragment;
-		set => SetProperty(ref new_fragment, value);
+		set
+		{
+			if (SetProperty(ref new_fragment, value))
+			{
+				OnPropertyChanged(nameof(RegexRuleError));
+			}
+		}
 	}
+
+	/// <summary>
+	/// Describes the invalid regular expression of the rule being added, or else of the first configured rule that
+	/// has one. Null when there is none.
+	/// </summary>
+	public string? RegexRuleError
+	{
+		get
+		{
+			var error =
+				NewDefaultRegexError ?? Defaults.Select(rule => rule.PatternError).FirstOrDefault(e => e != null);
+			return error == null ? null : string.Format(Strings.Defaults_InvalidRegex, error);
+		}
+	}
+
+	private string? NewDefaultRegexError =>
+		NewDefaultMatchType == MatchType.Regex && !string.IsNullOrWhiteSpace(NewDefaultPattern)
+			? DefaultSetting.GetRegexError(NewDefaultPattern.Trim())
+			: null;
 
 	/// <summary>
 	/// Gets or sets the browser id or display name for the new default rule being added.
@@ -1055,6 +1086,12 @@ public sealed class ConfigurationViewModel : ModelBase
 	/// </summary>
 	private void AddDefaultSetting()
 	{
+		// RegexRuleError tells the user why nothing was added.
+		if (NewDefaultRegexError != null)
+		{
+			return;
+		}
+
 		if (
 			!AddNewDefault(
 				NewDefaultMatchType,

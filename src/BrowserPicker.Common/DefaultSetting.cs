@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
-using System.Text.RegularExpressions;
 using BrowserPicker.Common.Framework;
 
 namespace BrowserPicker.Common;
@@ -29,6 +28,7 @@ public sealed class DefaultSetting(
 	private RuleAction action;
 	private string? arguments;
 	private bool deleted;
+	private RuleRegex? regex;
 
 	/// <summary>
 	/// Parses a registry or encoded rule string into a <see cref="DefaultSetting"/>.
@@ -76,6 +76,7 @@ public sealed class DefaultSetting(
 			type = value;
 			OnPropertyChanged();
 			OnPropertyChanged(nameof(SettingKey));
+			OnPropertyChanged(nameof(PatternError));
 		}
 	}
 
@@ -120,7 +121,9 @@ public sealed class DefaultSetting(
 			// Trigger deletion of old registry key
 			OnPropertyChanging(nameof(SettingKey));
 			pattern = value;
+			regex = null;
 			OnPropertyChanged();
+			OnPropertyChanged(nameof(PatternError));
 			OnPropertyChanged(nameof(IsValid));
 			OnPropertyChanged(nameof(SettingKey));
 		}
@@ -225,6 +228,29 @@ public sealed class DefaultSetting(
 		!string.IsNullOrWhiteSpace(pattern) || pattern == string.Empty && Type == MatchType.Default || HasSourceApp;
 
 	/// <summary>
+	/// Why the pattern of a <see cref="MatchType.Regex"/> rule is invalid, or null when nothing is wrong with it.
+	/// A rule with an invalid pattern never matches.
+	/// </summary>
+	[JsonIgnore]
+	public string? PatternError =>
+		Type == MatchType.Regex && !string.IsNullOrWhiteSpace(pattern) ? GetRegex(pattern).Error : null;
+
+	/// <summary>
+	/// Checks a pattern for a new <see cref="MatchType.Regex"/> rule.
+	/// </summary>
+	/// <param name="pattern">The pattern to check.</param>
+	/// <returns>Why the pattern is invalid, or null when it is valid.</returns>
+	public static string? GetRegexError(string pattern) => new RuleRegex(pattern).Error;
+
+	/// <summary>
+	/// Returns why the rule's regular expression was skipped while matching, because it is invalid or too slow.
+	/// Each problem is returned once, so that it is logged once.
+	/// </summary>
+	public string? TakeRegexProblem() => regex?.TakeProblem();
+
+	private RuleRegex GetRegex(string value) => regex ??= new RuleRegex(value);
+
+	/// <summary>
 	/// Command that marks this rule as deleted.
 	/// </summary>
 	[JsonIgnore]
@@ -269,7 +295,7 @@ public sealed class DefaultSetting(
 				? pattern.Length
 				: 0,
 			MatchType.Prefix when pattern is not null => url.OriginalString.StartsWith(pattern) ? pattern.Length : 0,
-			MatchType.Regex when pattern is not null => Regex.Match(url.OriginalString, pattern).Length,
+			MatchType.Regex when pattern is not null => GetRegex(pattern).MatchLength(url.OriginalString),
 			MatchType.Contains when pattern is not null => url.OriginalString.Contains(pattern) ? pattern.Length : 0,
 			MatchType.Folder when pattern is not null => FileFolder.MatchLength(url, pattern),
 			_ => 0,

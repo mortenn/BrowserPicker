@@ -416,6 +416,14 @@ public sealed class ApplicationViewModel : ModelBase
 			.ThenByDescending(match => match.MatchLength)
 			.ToList();
 
+		foreach (var rule in Configuration.Settings.Defaults)
+		{
+			if (rule.TakeRegexProblem() is { } problem)
+			{
+				Logger.LogRegexRuleSkipped(rule.Pattern, problem);
+			}
+		}
+
 		Logger.LogAutomationMatchesFound(auto.Count);
 		foreach (var match in auto)
 		{
