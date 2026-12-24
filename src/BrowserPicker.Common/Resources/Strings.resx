@@ -1083,6 +1083,18 @@
   <data name="Picker_UrlNotAbsolute" xml:space="preserve">
     <value>This text is not an absolute URL.</value>
   </data>
+  <data name="Picker_UrlNoteIpAddress" xml:space="preserve">
+    <value>The host is an IP address ({0}), not a domain name.</value>
+  </data>
+  <data name="Picker_UrlNoteMixedScripts" xml:space="preserve">
+    <value>“{0}” mixes letters from different alphabets, which can imitate another name.</value>
+  </data>
+  <data name="Picker_UrlNotePort" xml:space="preserve">
+    <value>Port {0} is not the default for {1}.</value>
+  </data>
+  <data name="Picker_UrlNoteUserInfo" xml:space="preserve">
+    <value>This link opens {0}. The text before the @ is not the host.</value>
+  </data>
   <data name="Picker_UrlNothingToInspect" xml:space="preserve">
     <value>No URL to inspect.</value>
   </data>

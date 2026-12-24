@@ -19,7 +19,7 @@ Most of what Browser Picker does happens on your computer. A few features contac
 | Certificate history (crt.sh) | Only with the connection check, when enabled | crt.sh, run by Sectigo, receives the host name, for example `www.example.com` | Yes |
 | URLhaus (abuse.ch) | Only with the connection check, when enabled and an Auth-Key is saved | URLhaus receives the host name and your Auth-Key | Yes |
 
-Wrapped links from Outlook Safe Links, Teams and Facebook are unwrapped locally, with no network request.
+Wrapped links from Outlook Safe Links, Teams and Facebook are unwrapped locally, with no network request. The [link hints](picker.md#the-address-bar) in the address bar's tooltip don't use the network either. A link without hints isn't necessarily safe.
 
 ## Automatic probes
 

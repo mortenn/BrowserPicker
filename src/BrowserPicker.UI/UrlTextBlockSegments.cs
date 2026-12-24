@@ -63,6 +63,7 @@ public static class UrlTextBlockSegments
 				run.FontWeight = FontWeights.SemiBold;
 				run.TextDecorations = TextDecorations.Underline;
 				break;
+			case UrlDisplaySegmentKind.UserInfo:
 			case UrlDisplaySegmentKind.Path:
 			case UrlDisplaySegmentKind.Query:
 			case UrlDisplaySegmentKind.Fragment:
