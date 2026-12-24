@@ -86,6 +86,13 @@ internal static class Program
 				ApplyDiagnosticLogSettings(diagnosticFileLog, configuration);
 			}
 		};
+		// list, test, default and --help print their result and exit, before anything that starts a window
+		// or background work. Environment.Exit makes sure no leftover thread keeps the process alive.
+		if (CommandLineRunner.IsCommand(args))
+		{
+			Environment.Exit(CommandLineRunner.Run(args, configuration));
+		}
+
 		var app = host.Services.GetRequiredService<App>();
 
 		// Theme and app resources are loaded by App.EnsureThemeResources when the first window opens,
