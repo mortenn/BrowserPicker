@@ -8,7 +8,7 @@
 
 Browser Picker is a default browser replacement for Windows. When you open a link outside a browser, it lets you pick which browser, profile or container opens it, or follows rules you set up.
 
-![The picker window with four browsers, one of them running](docs/selector.png)
+![The picker window with three browsers. Firefox is running and shows its containers, and Chrome shows its profiles](docs/selector.png)
 
 ## Features
 
