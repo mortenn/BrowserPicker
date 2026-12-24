@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using BrowserPicker.Common;
@@ -75,6 +76,8 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		WriteIndented = true,
 		AllowTrailingCommas = true,
 		ReadCommentHandling = JsonCommentHandling.Skip,
+		// The days of a schedule are easier to edit by hand as names.
+		Converters = { new JsonStringEnumConverter<DayOfWeek>() },
 	};
 
 	// JsonNode.Parse does not take the serializer options, so comments and trailing commas need these as well.
@@ -247,6 +250,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	{
 		var snapshot = new SerializableSettings(source);
 		UpdateSettings(snapshot);
+		UpdateSchedules(snapshot.Schedules ?? []);
 		UpdateBrowsers(snapshot.BrowserList);
 		UpdateDefaults(snapshot.Defaults);
 		UpdateKeybindings(snapshot.KeyBindings);
@@ -657,6 +661,8 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 
 	public List<DefaultSetting> Defaults { get; }
 
+	public List<RuleSchedule> Schedules { get; } = [];
+
 	public List<KeyBinding> KeyBindings =>
 		BrowserList
 			.Where(b => !string.IsNullOrEmpty(b.CustomKeyBind))
@@ -899,6 +905,28 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		SaveToFile();
 	}
 
+	public void AddSchedule(RuleSchedule schedule)
+	{
+		var id = schedule.Id;
+		for (var number = 2; Schedules.Any(s => s.Id == schedule.Id); number++)
+			schedule.Id = $"{id}-{number}";
+		schedule.PropertyChanged += Schedule_PropertyChanged;
+		Schedules.Add(schedule);
+		OnPropertyChanged(nameof(Schedules));
+		SaveToFile();
+	}
+
+	public void RemoveSchedule(RuleSchedule schedule)
+	{
+		if (!Schedules.Remove(schedule))
+			return;
+		schedule.PropertyChanged -= Schedule_PropertyChanged;
+		foreach (var rule in Defaults.Where(d => d.Schedules?.ContainsKey(schedule.Id) == true))
+			rule.SetSchedule(schedule.Id, null);
+		OnPropertyChanged(nameof(Schedules));
+		SaveToFile();
+	}
+
 	public Task Start(CancellationToken cancellationToken) =>
 		discovery = Task.Run(() => FindBrowsers(cancellationToken), cancellationToken);
 
@@ -1095,6 +1123,22 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		}
 	}
 
+	private void UpdateSchedules(List<RuleSchedule> schedules)
+	{
+		foreach (var schedule in Schedules)
+			schedule.PropertyChanged -= Schedule_PropertyChanged;
+		Schedules.Clear();
+		foreach (var schedule in schedules)
+		{
+			// Either can be left out of a file written by hand.
+			schedule.Id = string.IsNullOrEmpty(schedule.Id) ? schedule.Name : schedule.Id;
+			schedule.Name = string.IsNullOrEmpty(schedule.Name) ? schedule.Id : schedule.Name;
+			schedule.PropertyChanged += Schedule_PropertyChanged;
+			Schedules.Add(schedule);
+		}
+		OnPropertyChanged(nameof(Schedules));
+	}
+
 	private void UpdateDefaults(List<DefaultSetting> defaults)
 	{
 		var fallback = defaults.FirstOrDefault(d => d.Type == Common.MatchType.Default);
@@ -1127,6 +1171,8 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 			var newSetting = new DefaultSetting(setting.Type, setting.Pattern, null, setting.Profile, setting.SourceApp)
 			{
 				Enabled = setting.Enabled,
+				// Drop schedules that no longer exist, so a new one can't take over their rules by using the same id.
+				Schedules = setting.Schedules?.Where(s => Schedules.Any(x => x.Id == s.Key)).ToDictionary(),
 				PrivateMode = setting.PrivateMode,
 				Action = setting.Action,
 				Arguments = setting.Arguments,
@@ -1156,6 +1202,8 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		if (sender is DefaultSetting)
 			SaveToFile();
 	}
+
+	private void Schedule_PropertyChanged(object? sender, PropertyChangedEventArgs e) => SaveToFile();
 
 	private void Browser_PropertyChanged(object? sender, PropertyChangedEventArgs e)
 	{
@@ -1666,6 +1714,8 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	{
 		first_time = settings.FirstTime;
 		UpdateSettings(settings);
+		// First, because adding the browsers and rules already saves the file, and rules refer to schedules.
+		UpdateSchedules(settings.Schedules ?? []);
 		UpdateBrowsers(settings.BrowserList);
 		UpdateDefaults(settings.Defaults);
 		UpdateKeybindings(settings.KeyBindings);

@@ -243,6 +243,9 @@
   <data name="Config_TabDefaults" xml:space="preserve">
     <value>默认规则</value>
   </data>
+  <data name="Config_TabSchedules" xml:space="preserve">
+    <value>时间表</value>
+  </data>
   <data name="Config_TabSecurity" xml:space="preserve">
     <value>安全</value>
   </data>
@@ -1149,6 +1152,54 @@
   <data name="RuleAction_ShowPicker" xml:space="preserve">
     <value>显示选择器</value>
   </data>
+  <data name="Schedules_Custom" xml:space="preserve">
+    <value>新时间表</value>
+  </data>
+  <data name="Schedules_During" xml:space="preserve">
+    <value>时段内</value>
+  </data>
+  <data name="Schedules_DuringToolTip" xml:space="preserve">
+    <value>规则在计划时段内是否启用。如果两个生效的时间表对同一规则的设置不一致，则规则停用。</value>
+  </data>
+  <data name="Schedules_Empty" xml:space="preserve">
+    <value>添加时间表即可在特定时间启用或停用规则，例如仅在工作时间启用。</value>
+  </data>
+  <data name="Schedules_From" xml:space="preserve">
+    <value>从</value>
+  </data>
+  <data name="Schedules_Heading" xml:space="preserve">
+    <value>在特定时间启用或停用规则</value>
+  </data>
+  <data name="Schedules_Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Schedules_NextDay" xml:space="preserve">
+    <value>（次日）</value>
+  </data>
+  <data name="Schedules_Night" xml:space="preserve">
+    <value>夜间</value>
+  </data>
+  <data name="Schedules_OfficeHours" xml:space="preserve">
+    <value>工作时间</value>
+  </data>
+  <data name="Schedules_Otherwise" xml:space="preserve">
+    <value>其他时间</value>
+  </data>
+  <data name="Schedules_OtherwiseToolTip" xml:space="preserve">
+    <value>规则在其时间表之外是否启用。这就是“默认规则”选项卡中该规则的“启用”复选框。</value>
+  </data>
+  <data name="Schedules_Rule" xml:space="preserve">
+    <value>规则</value>
+  </data>
+  <data name="Schedules_TimeToolTip" xml:space="preserve">
+    <value>本地时间，例如 09:00 或 21:00。不包括结束时间本身。开始和结束时间相同表示一整天。</value>
+  </data>
+  <data name="Schedules_To" xml:space="preserve">
+    <value>到</value>
+  </data>
+  <data name="Schedules_Weekend" xml:space="preserve">
+    <value>周末</value>
+  </data>
   <data name="Security_ApplyProfile" xml:space="preserve">
     <value>应用预设</value>
   </data>
@@ -1272,8 +1323,17 @@
   <data name="TestDefaults_PrivateMode" xml:space="preserve">
     <value>{0}（隐私模式）</value>
   </data>
+  <data name="TestDefaults_ScheduledRule" xml:space="preserve">
+    <value>匹配的规则：</value>
+  </data>
   <data name="TestDefaults_SourceApp" xml:space="preserve">
     <value>来源应用：</value>
+  </data>
+  <data name="TestDefaults_TurnedOffBySchedule" xml:space="preserve">
+    <value>{0}（由时间表“{1}”停用）</value>
+  </data>
+  <data name="TestDefaults_TurnedOnBySchedule" xml:space="preserve">
+    <value>{0}（由时间表“{1}”启用）</value>
   </data>
   <data name="TestDefaults_UnknownSourceApp" xml:space="preserve">
     <value>（未知）</value>

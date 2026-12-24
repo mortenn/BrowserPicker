@@ -31,9 +31,16 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 	/// <param name="logger">Logger for URL resolution and favicon steps.</param>
 	/// <param name="requestedUrl">The URL passed to the application (e.g. from command line).</param>
 	/// <param name="settings">Application settings (shorteners, network access).</param>
-	public UrlHandler(ILogger<UrlHandler> logger, string? requestedUrl, IApplicationSettings settings)
+	/// <param name="clock">Tells when the link was opened; the system clock when null.</param>
+	public UrlHandler(
+		ILogger<UrlHandler> logger,
+		string? requestedUrl,
+		IApplicationSettings settings,
+		TimeProvider? clock = null
+	)
 	{
 		this.logger = logger;
+		OpenedAt = (clock ?? TimeProvider.System).GetLocalNow().DateTime;
 		requestedUrl = NormalizeRequestedUrl(requestedUrl);
 		logger.LogRequestedUrl(requestedUrl);
 		var canProbe = requestedUrl != null;
@@ -44,6 +51,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		logger.LogNetworkAccessDisabled(!probe_redirects && !probe_favicons);
 		url_shorteners = [.. settings.UrlShorteners];
 		defaults = [.. settings.Defaults];
+		active_schedules = RuleSchedule.ActiveAt(settings.Schedules, OpenedAt);
 
 		// Add new ones to config as requested
 		var newShorteners = DefaultUrlShorteners.Except(url_shorteners).ToArray();
@@ -83,6 +91,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		favicons_for_defaults = true;
 		url_shorteners = [.. DefaultUrlShorteners];
 		defaults = [];
+		active_schedules = [];
 		TargetURL = "https://www.github.com/mortenn/BrowserPicker";
 		uri = new Uri(TargetURL);
 		host_name = uri.Host;
@@ -144,7 +153,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 					break;
 				}
 
-				if (ShouldProbeFavicon(pageUri, probe_favicons, favicons_for_defaults, defaults))
+				if (ShouldProbeFavicon(pageUri, probe_favicons, favicons_for_defaults, defaults, active_schedules))
 				{
 					// Do not hold up the picker (or an automatic launch) for the icon; it appears when it arrives.
 					FindIconInBackground(pageUri, cancellationToken);
@@ -175,7 +184,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			return;
 		}
 
-		if (!ShouldProbeFavicon(pageUri, settings.ProbeFavicons, settings.FaviconsForDefaults, settings.Defaults))
+		if (!ShouldProbeFavicon(pageUri, settings))
 		{
 			return;
 		}
@@ -193,7 +202,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 				return;
 			}
 
-			if (!ShouldProbeFavicon(pageUri, settings.ProbeFavicons, settings.FaviconsForDefaults, settings.Defaults))
+			if (!ShouldProbeFavicon(pageUri, settings))
 			{
 				return;
 			}
@@ -448,11 +457,21 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		).FirstOrDefault(jump => jump.url != null);
 	}
 
+	private bool ShouldProbeFavicon(Uri pageUri, IApplicationSettings settings) =>
+		ShouldProbeFavicon(
+			pageUri,
+			settings.ProbeFavicons,
+			settings.FaviconsForDefaults,
+			settings.Defaults,
+			RuleSchedule.ActiveAt(settings.Schedules, OpenedAt)
+		);
+
 	private static bool ShouldProbeFavicon(
 		Uri pageUri,
 		bool probeFavicons,
 		bool faviconsForDefaults,
-		IEnumerable<DefaultSetting> rules
+		IEnumerable<DefaultSetting> rules,
+		IReadOnlyList<RuleSchedule> activeSchedules
 	)
 	{
 		if (!probeFavicons)
@@ -460,12 +479,16 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			return false;
 		}
 
-		return !faviconsForDefaults || DefaultsMatch(pageUri, rules);
+		return !faviconsForDefaults || DefaultsMatch(pageUri, rules, activeSchedules);
 	}
 
-	private static bool DefaultsMatch(Uri url, IEnumerable<DefaultSetting> rules)
+	private static bool DefaultsMatch(
+		Uri url,
+		IEnumerable<DefaultSetting> rules,
+		IReadOnlyList<RuleSchedule> activeSchedules
+	)
 	{
-		return rules.Any(rule => rule.MatchLength(url) > 0);
+		return rules.Any(rule => rule.MatchLength(url, activeSchedules: activeSchedules) > 0);
 	}
 
 	private async Task<string?> ResolveRedirect(Uri shortenerUri, CancellationToken cancellationToken)
@@ -564,6 +587,11 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 	/// The URL as originally passed to the application.
 	/// </summary>
 	public string? TargetURL { get; }
+
+	/// <summary>
+	/// The local time the link was opened at. Every rule is judged at this moment, however long the link takes to resolve.
+	/// </summary>
+	public DateTime OpenedAt { get; }
 
 	/// <summary>
 	/// The resolved URL after following shorteners or jump pages; same as <see cref="TargetURL"/> if no resolution occurred.
@@ -708,6 +736,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 	private bool fav_icon_probed;
 	private readonly List<string> url_shorteners;
 	private readonly List<DefaultSetting> defaults;
+	private readonly IReadOnlyList<RuleSchedule> active_schedules;
 	private readonly SemaphoreSlim favicon_refresh_lock = new(1, 1);
 	private static readonly HttpClient Client = new(new HttpClientHandler { AllowAutoRedirect = false });
 	private readonly bool probe_redirects;

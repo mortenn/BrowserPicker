@@ -89,6 +89,9 @@ public static partial class LoggingExtensions
 	[LoggerMessage(EventId = 1019, Level = LogLevel.Debug, Message = "No browser defaults configured")]
 	public static partial void LogAutomationNoDefaultsConfigured(this ILogger logger);
 
+	[LoggerMessage(EventId = 1120, Level = LogLevel.Debug, Message = "Active schedules: {Schedules}")]
+	public static partial void LogAutomationActiveSchedules(this ILogger logger, string schedules);
+
 	[LoggerMessage(EventId = 1020, Level = LogLevel.Information, Message = "{Count} configured defaults match the URL")]
 	public static partial void LogAutomationMatchesFound(this ILogger logger, int count);
 

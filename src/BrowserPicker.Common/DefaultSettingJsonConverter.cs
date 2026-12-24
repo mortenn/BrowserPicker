@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -16,6 +17,7 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		string? profile = null;
 		string? sourceApp = null;
 		var enabled = true;
+		IReadOnlyDictionary<string, bool>? schedules = null;
 		var privateMode = false;
 		var action = RuleAction.Open;
 		string? arguments = null;
@@ -60,6 +62,9 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 					enabled = reader.TokenType != JsonTokenType.False;
 					reader.Skip();
 					break;
+				case "Schedules":
+					schedules = JsonSerializer.Deserialize<IReadOnlyDictionary<string, bool>>(ref reader, options);
+					break;
 				case "PrivateMode":
 					privateMode = reader.TokenType == JsonTokenType.True;
 					reader.Skip();
@@ -87,6 +92,7 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		return new DefaultSetting(type, pattern, browser, profile, sourceApp)
 		{
 			Enabled = enabled,
+			Schedules = schedules,
 			PrivateMode = privateMode,
 			Action = action,
 			Arguments = arguments,
@@ -111,6 +117,15 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		if (!value.Enabled)
 		{
 			writer.WriteBoolean("Enabled", false);
+		}
+		if (value.Schedules != null)
+		{
+			writer.WriteStartObject("Schedules");
+			foreach (var (scheduleId, enabledDuring) in value.Schedules)
+			{
+				writer.WriteBoolean(scheduleId, enabledDuring);
+			}
+			writer.WriteEndObject();
 		}
 		if (value.PrivateMode)
 		{

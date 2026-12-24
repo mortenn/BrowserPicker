@@ -166,7 +166,8 @@ public sealed class ApplicationViewModel : ModelBase
 
 		var (start, profile, privateMode, reason, arguments) = GetBrowserToLaunch(
 			Url.UnderlyingTargetURL ?? Url.TargetURL,
-			SourceApp
+			SourceApp,
+			Url.OpenedAt
 		);
 		Logger.LogAutomationChoice(start?.Model.Name);
 		Logger.LogUrlDecision(
@@ -226,6 +227,7 @@ public sealed class ApplicationViewModel : ModelBase
 	/// </summary>
 	/// <param name="targetUrl">The URL to match against browser rules and settings.</param>
 	/// <param name="sourceApp">Process name of the app that opened the link, or null when it is unknown.</param>
+	/// <param name="now">The local time to use for the schedules of the rules.</param>
 	/// <returns>
 	/// The browser view model and optional profile to launch, whether to open it in private mode, why it was chosen
 	/// and the rule's extra arguments; or nulls when the picker should be shown, with
@@ -237,7 +239,7 @@ public sealed class ApplicationViewModel : ModelBase
 		bool PrivateMode,
 		AutomaticLaunchReason Reason,
 		string? Arguments
-	) GetBrowserToLaunch(string? targetUrl, string? sourceApp)
+	) GetBrowserToLaunch(string? targetUrl, string? sourceApp, DateTime now)
 	{
 		Logger.LogAutomationInputs(
 			targetUrl,
@@ -253,7 +255,7 @@ public sealed class ApplicationViewModel : ModelBase
 			Logger.LogAutomationAlwaysPrompt();
 			return (null, null, false, AutomaticLaunchReason.None, null);
 		}
-		var match = GetBrowserToLaunchForUrl(targetUrl, sourceApp);
+		var match = GetBrowserToLaunchForUrl(targetUrl, sourceApp, now);
 		if (match.Tie || match.Action == RuleAction.ShowPicker)
 		{
 			return (null, null, false, AutomaticLaunchReason.None, null);
@@ -320,13 +322,14 @@ public sealed class ApplicationViewModel : ModelBase
 	/// </summary>
 	/// <param name="targetUrl">The URL to evaluate against browser rules.</param>
 	/// <param name="sourceApp">Process name of the app that opened the link, or null when it is unknown.</param>
+	/// <param name="now">The local time to use for the schedules of the rules.</param>
 	/// <returns>
 	/// The match with the id of an enabled browser as <see cref="RuleDecision.BrowserKey"/>, or
 	/// <see cref="RuleDecision.None"/> if none is found, with <see cref="RuleDecision.Tie"/> set when rules tie.
 	/// </returns>
-	private RuleDecision GetBrowserToLaunchForUrl(string? targetUrl, string? sourceApp)
+	private RuleDecision GetBrowserToLaunchForUrl(string? targetUrl, string? sourceApp, DateTime now)
 	{
-		var match = MatchBrowserKeyForUrl(targetUrl, sourceApp);
+		var match = MatchBrowserKeyForUrl(targetUrl, sourceApp, now);
 		if (match.Action != RuleAction.Open || string.IsNullOrWhiteSpace(match.BrowserKey))
 		{
 			return RuleDecision.None with { Action = match.Action, Tie = match.Tie };
@@ -355,10 +358,11 @@ public sealed class ApplicationViewModel : ModelBase
 	/// </summary>
 	internal (string? BrowserKey, string? ProfileId, bool PrivateMode, RuleAction Action) GetMatchedBrowserKeyForUrl(
 		string? targetUrl,
-		string? sourceApp
+		string? sourceApp,
+		DateTime now
 	)
 	{
-		var match = MatchBrowserKeyForUrl(targetUrl, sourceApp);
+		var match = MatchBrowserKeyForUrl(targetUrl, sourceApp, now);
 		return (match.BrowserKey, match.ProfileId, match.PrivateMode, match.Action);
 	}
 
@@ -388,7 +392,7 @@ public sealed class ApplicationViewModel : ModelBase
 		public static RuleDecision None => new(null, null, false, AutomaticLaunchReason.None);
 	}
 
-	private RuleDecision MatchBrowserKeyForUrl(string? targetUrl, string? sourceApp)
+	private RuleDecision MatchBrowserKeyForUrl(string? targetUrl, string? sourceApp, DateTime now)
 	{
 		last_match_description = "no rule";
 		if (Configuration.Settings.Defaults.Count <= 0 || string.IsNullOrWhiteSpace(targetUrl))
@@ -407,10 +411,15 @@ public sealed class ApplicationViewModel : ModelBase
 			Logger.LogAutomationInvalidUrl(targetUrl);
 			return RuleDecision.None;
 		}
+		var schedules = RuleSchedule.ActiveAt(Configuration.Settings.Schedules, now);
+		if (schedules.Count > 0)
+		{
+			Logger.LogAutomationActiveSchedules(string.Join(", ", schedules.Select(schedule => schedule.Name)));
+		}
 		// Rules with a source app come first, because they are more specific to this link; within each group the
 		// longest URL match wins, and equal matches keep the order of the rules (OrderBy is stable).
 		var auto = Configuration
-			.Settings.Defaults.Select(rule => (Rule: rule, MatchLength: rule.MatchLength(url, sourceApp)))
+			.Settings.Defaults.Select(rule => (Rule: rule, MatchLength: rule.MatchLength(url, sourceApp, schedules)))
 			.Where(match => match.MatchLength > 0)
 			.OrderByDescending(match => match.Rule.HasSourceApp)
 			.ThenByDescending(match => match.MatchLength)
