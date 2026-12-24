@@ -189,6 +189,20 @@ public static partial class LoggingExtensions
 	public static partial void LogAutomationRuleTie(this ILogger logger);
 
 	[LoggerMessage(
+		EventId = 1051,
+		Level = LogLevel.Information,
+		Message = "Ignoring the link: the matching rule {Rule} is set to do nothing"
+	)]
+	public static partial void LogAutomationRuleDoNothing(this ILogger logger, string rule);
+
+	[LoggerMessage(
+		EventId = 1052,
+		Level = LogLevel.Information,
+		Message = "Showing the picker: the matching rule {Rule} is set to show the picker"
+	)]
+	public static partial void LogAutomationRuleShowPicker(this ILogger logger, string rule);
+
+	[LoggerMessage(
 		EventId = 1040,
 		Level = LogLevel.Information,
 		Message = "Opening the link in {BrowserName} without showing the picker: {Reason}"
@@ -271,4 +285,198 @@ public static partial class LoggingExtensions
 
 	[LoggerMessage(EventId = 1054, Level = LogLevel.Warning, Message = "Did not open the link in {Browser}: {Reason}")]
 	public static partial void LogUrlRejected(this ILogger logger, string browser, string reason);
+
+	[LoggerMessage(
+		EventId = 1055,
+		Level = LogLevel.Debug,
+		Message = "Skipping settings save for {Path} because the file could not be loaded"
+	)]
+	public static partial void LogSettingsSaveSkipped(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1056,
+		Level = LogLevel.Debug,
+		Message = "Timed out waiting to reload settings from {Path}"
+	)]
+	public static partial void LogSettingsReloadLockTimeout(this ILogger logger, string path);
+
+	[LoggerMessage(EventId = 1057, Level = LogLevel.Debug, Message = "Settings file {Path} is not readable yet")]
+	public static partial void LogSettingsFileNotReadable(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1058,
+		Level = LogLevel.Warning,
+		Message = "Settings file {Path} has errors and was not reloaded: {Error}"
+	)]
+	public static partial void LogSettingsFileInvalid(this ILogger logger, string path, string error);
+
+	[LoggerMessage(EventId = 1059, Level = LogLevel.Information, Message = "Reloaded settings after {Path} changed")]
+	public static partial void LogSettingsReloaded(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1060,
+		Level = LogLevel.Warning,
+		Message = "Unable to watch settings file {Path} for changes"
+	)]
+	public static partial void LogSettingsWatchFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(EventId = 1061, Level = LogLevel.Warning, Message = "Failed to reload settings from {Path}")]
+	public static partial void LogSettingsReloadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1062,
+		Level = LogLevel.Warning,
+		Message = "Gave up reloading settings from {Path}; the next change will try again"
+	)]
+	public static partial void LogSettingsReloadGaveUp(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1063,
+		Level = LogLevel.Information,
+		Message = "Portable browser registration check completed with {Result}. {Detail}"
+	)]
+	public static partial void LogPortableRegistrationChecked(this ILogger logger, Enum result, string? detail);
+
+	[LoggerMessage(
+		EventId = 1064,
+		Level = LogLevel.Information,
+		Message = "Copied portable settings fallback from {Source} to {Destination}"
+	)]
+	public static partial void LogPortableSettingsCopied(this ILogger logger, string source, string destination);
+
+	[LoggerMessage(
+		EventId = 1065,
+		Level = LogLevel.Warning,
+		Message = "Failed to load settings from {Path}; using defaults"
+	)]
+	public static partial void LogSettingsLoadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1066,
+		Level = LogLevel.Information,
+		Message = "Migrated configuration from registry to {Path}"
+	)]
+	public static partial void LogSettingsMigratedFromRegistry(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1067,
+		Level = LogLevel.Warning,
+		Message = "Failed to parse settings from {Path}; keeping in-memory defaults without persisting: {Error}"
+	)]
+	public static partial void LogSettingsParseFailed(this ILogger logger, string path, string error);
+
+	[LoggerMessage(EventId = 1068, Level = LogLevel.Warning, Message = "Timed out waiting to save settings to {Path}")]
+	public static partial void LogSettingsSaveLockTimeout(this ILogger logger, string path);
+
+	[LoggerMessage(EventId = 1069, Level = LogLevel.Warning, Message = "Failed to save settings to {Path}")]
+	public static partial void LogSettingsSaveFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(EventId = 1070, Level = LogLevel.Debug, Message = "Chromium User Data directory not found: {Path}")]
+	public static partial void LogChromiumUserDataNotFound(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1071,
+		Level = LogLevel.Debug,
+		Message = "Only {Count} Chromium profile(s) found, no profile selection needed"
+	)]
+	public static partial void LogChromiumSingleProfile(this ILogger logger, int count);
+
+	[LoggerMessage(EventId = 1072, Level = LogLevel.Debug, Message = "Discovered Chromium profile: {Id} ({Name})")]
+	public static partial void LogChromiumProfileDiscovered(this ILogger logger, string id, string name);
+
+	[LoggerMessage(EventId = 1073, Level = LogLevel.Debug, Message = "Chromium Local State not found: {Path}")]
+	public static partial void LogChromiumLocalStateNotFound(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1074,
+		Level = LogLevel.Debug,
+		Message = "Skipping Local State file larger than {Limit} bytes ({Size} bytes): {Path}"
+	)]
+	public static partial void LogChromiumLocalStateTooLarge(this ILogger logger, long limit, long size, string path);
+
+	[LoggerMessage(EventId = 1075, Level = LogLevel.Debug, Message = "Could not read profiles from {Path}")]
+	public static partial void LogChromiumProfilesReadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1076,
+		Level = LogLevel.Debug,
+		Message = "Skipping Preferences file larger than {Limit} bytes ({Size} bytes): {Path}"
+	)]
+	public static partial void LogChromiumPreferencesTooLarge(this ILogger logger, long limit, long size, string path);
+
+	[LoggerMessage(EventId = 1077, Level = LogLevel.Debug, Message = "Could not read profile name from {Path}")]
+	public static partial void LogChromiumProfileNameReadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(EventId = 1078, Level = LogLevel.Debug, Message = "Firefox data directory not found: {Path}")]
+	public static partial void LogFirefoxDataDirectoryNotFound(this ILogger logger, string path);
+
+	[LoggerMessage(EventId = 1079, Level = LogLevel.Debug, Message = "profiles.ini not found at {Path}")]
+	public static partial void LogFirefoxProfilesIniNotFound(this ILogger logger, string path);
+
+	[LoggerMessage(
+		EventId = 1080,
+		Level = LogLevel.Debug,
+		Message = "Could not determine active Firefox profile for {Exe}"
+	)]
+	public static partial void LogFirefoxActiveProfileUnknown(this ILogger logger, string? exe);
+
+	[LoggerMessage(EventId = 1081, Level = LogLevel.Debug, Message = "Could not read profiles.ini at {Path}")]
+	public static partial void LogFirefoxProfilesIniReadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1082,
+		Level = LogLevel.Debug,
+		Message = "Matched Firefox profile {Name} to installation {Dir}"
+	)]
+	public static partial void LogFirefoxProfileMatchedInstallation(this ILogger logger, string name, string dir);
+
+	[LoggerMessage(EventId = 1083, Level = LogLevel.Debug, Message = "Could not read compatibility.ini at {Path}")]
+	public static partial void LogFirefoxCompatibilityIniReadFailed(
+		this ILogger logger,
+		Exception exception,
+		string path
+	);
+
+	[LoggerMessage(
+		EventId = 1084,
+		Level = LogLevel.Debug,
+		Message = "Ignoring Firefox profile {Name}: last used by Firefox {Version}, before dedicated profiles"
+	)]
+	public static partial void LogFirefoxLegacyProfileIgnored(this ILogger logger, string name, int? version);
+
+	[LoggerMessage(
+		EventId = 1085,
+		Level = LogLevel.Debug,
+		Message = "No compatibility.ini match for {Exe}, falling back to {Path}"
+	)]
+	public static partial void LogFirefoxFallbackProfile(this ILogger logger, string? exe, string path);
+
+	[LoggerMessage(
+		EventId = 1086,
+		Level = LogLevel.Debug,
+		Message = "Several Firefox profiles are installation defaults; launching each with -P"
+	)]
+	public static partial void LogFirefoxSeveralInstallDefaults(this ILogger logger);
+
+	[LoggerMessage(
+		EventId = 1087,
+		Level = LogLevel.Debug,
+		Message = "Discovered Firefox profile: {Name} (default={IsDefault})"
+	)]
+	public static partial void LogFirefoxProfileDiscovered(this ILogger logger, string name, bool isDefault);
+
+	[LoggerMessage(
+		EventId = 1088,
+		Level = LogLevel.Debug,
+		Message = "Discovered Firefox container: {Name} (color={Color}, icon={Icon})"
+	)]
+	public static partial void LogFirefoxContainerDiscovered(
+		this ILogger logger,
+		string name,
+		string? color,
+		string? icon
+	);
+
+	[LoggerMessage(EventId = 1089, Level = LogLevel.Debug, Message = "Could not read containers.json at {Path}")]
+	public static partial void LogFirefoxContainersReadFailed(this ILogger logger, Exception exception, string path);
 }

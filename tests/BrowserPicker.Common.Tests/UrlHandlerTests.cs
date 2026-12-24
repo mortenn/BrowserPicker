@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Security;
@@ -346,6 +347,8 @@ public class UrlSecurityPresentationTests
 		string expectedDomain
 	)
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl(url);
 
 		presentation.SchemeState.Should().Be(expectedSchemeState);
@@ -361,6 +364,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlBuildsCompactTooltip()
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl("https://www.github.com/mortenn/BrowserPicker");
 
 		presentation
@@ -387,6 +392,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlBuildsCompactIdnTooltip()
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl("https://xn--bcher-kva.example/");
 
 		presentation
@@ -406,6 +413,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlBuildsCompactFileTooltip()
 	{
+		UseEnglish();
+
 		const string url = "file:///c:/windows/win.ini";
 		var presentation = UrlSecurityPresentation.FromDisplayUrl(url);
 
@@ -424,6 +433,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlShowsUnicodeAndAsciiForIdn()
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl("https://xn--bcher-kva.example/");
 
 		presentation.SchemeState.Should().Be(UrlSecuritySchemeState.Secure);
@@ -440,6 +451,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlFallsBackForUnclassifiedHost()
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl("https://example.invalid-tld123/path");
 
 		presentation.Segments.Should().NotContain(segment => segment.Kind == UrlDisplaySegmentKind.RegistrableDomain);
@@ -455,6 +468,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlShowsDriveFileUrlsAsWindowsPathsWithEmphasizedDrive()
 	{
+		UseEnglish();
+
 		const string url = "file:///c:/windows/win.ini";
 		var presentation = UrlSecurityPresentation.FromDisplayUrl(url);
 
@@ -472,6 +487,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlShowsUncFileUrlsAsWindowsPaths()
 	{
+		UseEnglish();
+
 		const string url = "file://server/share/file.txt";
 		var presentation = UrlSecurityPresentation.FromDisplayUrl(url);
 
@@ -489,6 +506,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlSegmentsNonFileUrlsWithoutAuthorityHost()
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl("mailto:user@example.com");
 
 		presentation.SchemeState.Should().Be(UrlSecuritySchemeState.Neutral);
@@ -514,6 +533,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryReportsSanHostMatch()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("example.com", "example.com", "*.example.org");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -536,6 +557,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryReportsWeakCipherStrength()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("example.com", "example.com");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -547,12 +570,15 @@ public class UrlSecurityPresentationTests
 			TlsCipherSuite.TLS_RSA_WITH_AES_128_CBC_SHA
 		);
 
+		summary.CipherStrength.Should().Be(TlsCipherStrength.Weak);
 		summary.ToDisplayText().Should().Contain("Cipher strength: Weak");
 	}
 
 	[Fact]
 	public void TlsCertificateSummaryReportsInsecureProtocol()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("example.com", "example.com");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -570,6 +596,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryDoesNotOvermatchWildcards()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("example.com", "*.example.org");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -587,6 +615,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryOnlyAcceptsHttpsTargets()
 	{
+		UseEnglish();
+
 		var accepted = TlsCertificateSummary.TryCreateTarget("http://example.com", out _, out var errorMessage);
 
 		accepted.Should().BeFalse();
@@ -596,6 +626,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryCanSkipCertificateRecords()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("example.com", "example.com");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -613,6 +645,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryReportsAlignedCaaRecords()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("Let's Encrypt", ["example.com"], includeEmbeddedSct: true);
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -623,6 +657,8 @@ public class UrlSecurityPresentationTests
 			caaRecords: ["0 issue \"letsencrypt.org\""]
 		);
 
+		summary.CertificateAuthorityAuthorization.Should().Be(CertificateAuthorityAuthorizationStatus.Aligned);
+		summary.TransparencyState.Should().Be(CertificateTransparencyState.LooksNormal);
 		summary.ToDisplayText().Should().Contain("CAA: Aligned");
 		summary.ToDisplayText().Should().NotContain("letsencrypt.org");
 		summary.ToDisplayText().Should().Contain("Certificate transparency: Looks normal");
@@ -634,6 +670,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryReportsUnalignedCaaRecords()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("Example CA", "example.com");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -644,6 +682,7 @@ public class UrlSecurityPresentationTests
 			caaRecords: ["0 issue \"letsencrypt.org\""]
 		);
 
+		summary.CertificateAuthorityAuthorization.Should().Be(CertificateAuthorityAuthorizationStatus.Unaligned);
 		summary.ToDisplayText().Should().Contain("CAA: Unaligned");
 		summary.ToDisplayText().Should().NotContain("letsencrypt.org");
 	}
@@ -651,6 +690,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryReportsNoCaaRecords()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("Example CA", "example.com");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -662,6 +703,32 @@ public class UrlSecurityPresentationTests
 
 		summary.ToDisplayText().Should().Contain("CAA: None");
 	}
+
+	[Fact]
+	public void TlsCertificateSummaryFollowsTheDisplayLanguage()
+	{
+		CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-Hans");
+
+		using var certificate = CreateCertificate("example.com", "example.com");
+
+		var summary = TlsCertificateSummary.FromCertificate(
+			new Uri("https://example.com"),
+			certificate,
+			SslPolicyErrors.None,
+			[],
+			SslProtocols.Tls12,
+			TlsCipherSuite.TLS_RSA_WITH_AES_128_CBC_SHA,
+			certificateRecordsChecked: false
+		);
+
+		summary.CipherStrength.Should().Be(TlsCipherStrength.Weak);
+		summary.ValidationText.Should().Be("有效");
+		summary.CipherStrengthName.Should().Be("弱");
+		summary.CertificateTransparencyText.Should().Be("未检查");
+		summary.ToDisplayText().Should().Contain("密码强度：弱。");
+	}
+
+	private static void UseEnglish() => CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
 	private static X509Certificate2 CreateCertificate(string commonName, params string[] dnsNames) =>
 		CreateCertificate(commonName, dnsNames, includeEmbeddedSct: false);

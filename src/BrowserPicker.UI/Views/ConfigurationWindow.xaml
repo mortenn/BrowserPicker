@@ -16,11 +16,39 @@
 	d:DataContext="{d:DesignInstance viewModels:ConfigurationViewModel,
 									 d:IsDesignTimeCreatable=True}"
 	Background="{DynamicResource {x:Static ui:App.ContentBackgroundBrushKey}}"
+	Closed="Window_Closed"
+	Loaded="Window_Loaded"
 	PreviewKeyUp="Window_PreviewKeyUp"
 	SizeChanged="Window_SizeChanged"
 	WindowStartupLocation="CenterScreen"
 	mc:Ignorable="d">
+	<Window.Resources>
+		<BooleanToVisibilityConverter x:Key="SettingsFileErrorVisibility" />
+	</Window.Resources>
 	<Grid Margin="10" TextElement.FontSize="{Binding Settings.FontSize, FallbackValue=14}" TextElement.Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}">
-		<views:Configuration />
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+		<Border
+			Margin="0,0,0,8"
+			Padding="8"
+			BorderBrush="OrangeRed"
+			BorderThickness="1"
+			CornerRadius="4"
+			Visibility="{Binding HasSettingsFileError, Converter={StaticResource SettingsFileErrorVisibility}}">
+			<StackPanel>
+				<TextBlock FontWeight="SemiBold" Text="{x:Static res:Strings.SettingsFile_LoadError}" TextWrapping="Wrap" />
+				<TextBox
+					Margin="0,4,0,0"
+					Background="Transparent"
+					BorderThickness="0"
+					Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
+					IsReadOnly="True"
+					Text="{Binding SettingsFileError, Mode=OneWay}"
+					TextWrapping="Wrap" />
+			</StackPanel>
+		</Border>
+		<views:Configuration Grid.Row="1" />
 	</Grid>
 </Window>

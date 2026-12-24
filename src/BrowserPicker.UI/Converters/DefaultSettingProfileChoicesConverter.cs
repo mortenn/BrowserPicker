@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Data;
 using BrowserPicker.Common;
+using BrowserPicker.Common.Resources;
 using BrowserPicker.UI.ViewModels;
 
 namespace BrowserPicker.UI.Converters;
@@ -15,7 +16,7 @@ namespace BrowserPicker.UI.Converters;
 public sealed class DefaultSettingProfileChoicesConverter : IMultiValueConverter
 {
 	/// <summary>Placeholder entry meaning "no specific profile"; its empty id is stored as null on the rule.</summary>
-	public static readonly BrowserProfile NoProfile = new(string.Empty, "(none)", null);
+	public static readonly BrowserProfile NoProfile = new(string.Empty, Strings.Defaults_NoProfile, null);
 
 	public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
 	{

@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Input;
+using BrowserPicker.Windows;
 
 namespace BrowserPicker.UI.Views;
 
@@ -19,6 +20,22 @@ public partial class ConfigurationWindow
 			Width = Math.Max(MinWidth, settings.ConfigWindowWidth);
 		if (settings.ConfigWindowHeight > 0)
 			Height = Math.Max(MinHeight, settings.ConfigWindowHeight);
+	}
+
+	/// <summary>
+	/// Reload the settings file while this window is open, so a hand edit shows up here and is not
+	/// overwritten by the next change made in the window.
+	/// </summary>
+	private void Window_Loaded(object sender, RoutedEventArgs e)
+	{
+		if (App.Settings is JsonAppSettings settings)
+			settings.StartWatchingFile();
+	}
+
+	private void Window_Closed(object? sender, EventArgs e)
+	{
+		if (App.Settings is JsonAppSettings settings)
+			settings.StopWatchingFile();
 	}
 
 	private void Window_SizeChanged(object sender, SizeChangedEventArgs e)

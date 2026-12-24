@@ -53,7 +53,7 @@ public static class ChromiumProfileDiscovery
 
 		if (!Directory.Exists(root))
 		{
-			logger?.LogDebug("Chromium User Data directory not found: {Path}", root);
+			logger?.LogChromiumUserDataNotFound(root);
 			return [];
 		}
 
@@ -64,13 +64,13 @@ public static class ChromiumProfileDiscovery
 			return profiles;
 		}
 
-		logger?.LogDebug("Only {Count} Chromium profile(s) found, no profile selection needed", profiles.Count);
+		logger?.LogChromiumSingleProfile(profiles.Count);
 		return [];
 	}
 
 	private static BrowserProfile CreateProfile(string dirName, string displayName, ILogger? logger)
 	{
-		logger?.LogDebug("Discovered Chromium profile: {Id} ({Name})", dirName, displayName);
+		logger?.LogChromiumProfileDiscovered(dirName, displayName);
 		return new BrowserProfile(id: dirName, name: displayName, commandArgs: $"--profile-directory=\"{dirName}\"");
 	}
 
@@ -85,7 +85,7 @@ public static class ChromiumProfileDiscovery
 		var file = Path.Combine(root, "Local State");
 		if (!File.Exists(file))
 		{
-			logger?.LogDebug("Chromium Local State not found: {Path}", file);
+			logger?.LogChromiumLocalStateNotFound(file);
 			return null;
 		}
 
@@ -94,12 +94,7 @@ public static class ChromiumProfileDiscovery
 			var size = new FileInfo(file).Length;
 			if (size > MaxJsonFileSize)
 			{
-				logger?.LogDebug(
-					"Skipping Local State file larger than {Limit} bytes ({Size} bytes): {Path}",
-					MaxJsonFileSize,
-					size,
-					file
-				);
+				logger?.LogChromiumLocalStateTooLarge(MaxJsonFileSize, size, file);
 				return null;
 			}
 
@@ -132,7 +127,7 @@ public static class ChromiumProfileDiscovery
 		catch (Exception ex)
 			when (ex is JsonException or IOException or UnauthorizedAccessException or OutOfMemoryException)
 		{
-			logger?.LogDebug(ex, "Could not read profiles from {Path}", file);
+			logger?.LogChromiumProfilesReadFailed(ex, file);
 			return null;
 		}
 	}
@@ -248,12 +243,7 @@ public static class ChromiumProfileDiscovery
 			var size = new FileInfo(preferencesPath).Length;
 			if (size > MaxJsonFileSize)
 			{
-				logger?.LogDebug(
-					"Skipping Preferences file larger than {Limit} bytes ({Size} bytes): {Path}",
-					MaxJsonFileSize,
-					size,
-					preferencesPath
-				);
+				logger?.LogChromiumPreferencesTooLarge(MaxJsonFileSize, size, preferencesPath);
 				return null;
 			}
 
@@ -264,7 +254,7 @@ public static class ChromiumProfileDiscovery
 		catch (Exception ex)
 			when (ex is JsonException or IOException or UnauthorizedAccessException or OutOfMemoryException)
 		{
-			logger?.LogDebug(ex, "Could not read profile name from {Path}", preferencesPath);
+			logger?.LogChromiumProfileNameReadFailed(ex, preferencesPath);
 			return null;
 		}
 	}

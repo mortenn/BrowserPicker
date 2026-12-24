@@ -16,4 +16,7 @@ public enum AutomaticLaunchReason
 
 	/// <summary>No rule matched, and exactly one browser was running.</summary>
 	OnlyRunningBrowser,
+
+	/// <summary>A rule matched the URL and is set to do nothing, so the link is ignored.</summary>
+	DoNothing,
 }
