@@ -12,7 +12,7 @@ Most of what Browser Picker does happens on your computer. A few features contac
 | Feature | When | Who receives what | Uses the Windows proxy |
 | --- | --- | --- | --- |
 | Expand short links | Automatically, when the picker opens | The shortener's server receives the full short URL | Yes |
-| Favicon | Automatically, when the picker opens | The website receives a request for the full URL, then for its icon | Yes |
+| Favicon | Automatically, when the picker opens | The website receives a request for `/favicon.ico` and, if that gives no icon, for its home page (`/`) and the icon named there. The path and query of your link are not sent | Yes |
 | Connection check | Only when you click the padlock and confirm | The website receives a TLS connection (no page request) | No, it connects directly |
 | CAA records (part of the connection check) | Only with the connection check, when enabled | Your DNS resolver receives the host name and its parent domains | Not applicable (DNS) |
 | Domain registration (RDAP) | Only with the connection check, when enabled | The domain's registry receives the domain, for example `example.com`; `data.iana.org` serves the list of registries | Yes |
@@ -26,7 +26,7 @@ Wrapped links from Outlook Safe Links, Teams and Facebook are unwrapped locally,
 These run while the picker prepares the window, before you pick a browser.
 
 - **Probe URL shorteners / redirects** requests the URL to find out where it redirects. With **Only for known URL shorteners** (the default), this only happens for hosts in the **URL shorteners** tab.
-- **Probe favicon** requests the page to find its icon for the address bar. With **Only for URLs matching defaults** (the default), this only happens for URLs that match one of your [rules](rules.md).
+- **Probe favicon** requests the site's icon for the address bar. It never requests the link itself, so links that work only once, such as sign-in or password reset links, are not used up. It reads at most 64 KB of the home page and skips icons larger than 512 KB. With **Only for URLs matching defaults** (the default), this only happens for URLs that match one of your [rules](rules.md).
 
 The **URL shorteners** tab lists the built-in shortener hosts and lets you add your own.
 

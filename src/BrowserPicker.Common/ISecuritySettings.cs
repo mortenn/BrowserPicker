@@ -16,7 +16,7 @@ public interface ISecuritySettings
 	bool RedirectsKnownOnly { get; set; }
 
 	/// <summary>
-	/// When true, probes URLs for a favicon to show in the picker UI.
+	/// When true, looks up the favicon of the URL's site to show in the picker UI. The URL itself is not requested.
 	/// </summary>
 	bool ProbeFavicons { get; set; }
 
