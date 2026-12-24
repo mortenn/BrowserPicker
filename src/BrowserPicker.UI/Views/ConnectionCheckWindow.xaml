@@ -25,7 +25,7 @@
 			<Setter Property="Padding" Value="12,5" />
 			<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
 			<Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
-			<Setter Property="BorderBrush" Value="#666666" />
+			<Setter Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
 			<Setter Property="BorderThickness" Value="1" />
 			<Setter Property="Cursor" Value="Hand" />
 			<Setter Property="Template">
@@ -43,7 +43,7 @@
 						<ControlTemplate.Triggers>
 							<Trigger Property="IsMouseOver" Value="True">
 								<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource {x:Static ui:App.SubtleOverlayBrushKey}}" />
-								<Setter TargetName="Chrome" Property="BorderBrush" Value="#888888" />
+								<Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource TextFillColorSecondaryBrush}" />
 							</Trigger>
 							<Trigger Property="IsPressed" Value="True">
 								<Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
