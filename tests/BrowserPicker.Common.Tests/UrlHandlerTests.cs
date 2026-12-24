@@ -179,6 +179,62 @@ public class UrlHandlerTests
 		handler.GetTargetUrl(false).Should().Be(requested);
 	}
 
+	[Theory]
+	[InlineData("https://example.com/", 1)]
+	[InlineData("not a url", 1)]
+	[InlineData(@"C:\Reports\q1.html", 1)]
+	[InlineData("mailto:someone@example.com", 1)]
+	[InlineData("https://eur01.safelinks.protection.outlook.com/?data=05", 1)]
+	[InlineData("https://eur01.safelinks.protection.outlook.com/?url=javascript%3Aalert(1)", 1)]
+	[InlineData("'https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fa%2520b'", 2)]
+	[InlineData("https://l.facebook.com/l.php?u=https%3A%2F%2Fbit.ly%2Fx", 2)]
+	[InlineData(
+		"https://l.facebook.com/l.php?u=https%3A%2F%2Fl.facebook.com%2Fl.php%3Fu%3Dhttps%253A%252F%252Fa.example",
+		3
+	)]
+	public async Task UnwrapsJumpPagesLikeAnOpenedLink(string requested, int expectedCount)
+	{
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, NoNetworkSettings());
+		await handler.Start(CancellationToken.None);
+
+		var urls = UrlHandler.UnwrapJumpPages(requested);
+
+		urls.Should().HaveCount(expectedCount);
+		urls[0].Should().Be(handler.TargetURL);
+		urls[^1].Should().Be(handler.UnderlyingTargetURL);
+	}
+
+	[Theory]
+	[InlineData("https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fa", true)]
+	[InlineData(
+		"https://l.facebook.com/l.php?u=https%3A%2F%2Feur01.safelinks.protection.outlook.com%2F%3Furl%3Dhttps%253A%252F%252Fa.example",
+		true
+	)]
+	[InlineData("https://eur01.safelinks.protection.outlook.com/?url=javascript%3Aalert(1)", false)]
+	[InlineData("https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com", false)]
+	[InlineData("https://example.com/", false)]
+	public async Task FindsTheSafeLinksPageThatIsOpenedInstead(string requested, bool expected)
+	{
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, NoNetworkSettings());
+		await handler.Start(CancellationToken.None);
+
+		var safeLink = UrlHandler.UnwrapJumpPages(requested).SkipLast(1).FirstOrDefault(UrlHandler.IsSafeLinksPage);
+
+		(safeLink != null).Should().Be(expected);
+		handler
+			.GetTargetUrl(expandFileUrls: false, openOriginalSafeLinks: true)
+			.Should()
+			.Be(safeLink ?? handler.UnderlyingTargetURL);
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData("  ")]
+	public void HasNothingToUnwrapWithoutAUrl(string? requested)
+	{
+		UrlHandler.UnwrapJumpPages(requested).Should().BeEmpty();
+	}
+
 	[Fact]
 	public async Task FollowsAbsoluteAndRelativeRedirects()
 	{

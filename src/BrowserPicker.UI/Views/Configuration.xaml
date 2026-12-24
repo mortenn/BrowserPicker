@@ -1043,6 +1043,7 @@
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
 						</Grid.RowDefinitions>
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="Auto" />
@@ -1092,6 +1093,33 @@
 							Margin="8,0,0,0"
 							Foreground="LightGreen"
 							Text="{Binding TestActualResult}" />
+
+						<ItemsControl
+							Grid.Row="6"
+							Grid.Column="0"
+							Grid.ColumnSpan="2"
+							Focusable="False"
+							ItemsSource="{Binding TestExplanation}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate DataType="common:LinkExplanation+Section">
+									<StackPanel Margin="0,12,0,0">
+										<TextBlock FontWeight="Bold" Text="{Binding Heading, Mode=OneTime}" />
+										<TextBox
+											MinHeight="0"
+											Margin="-2,2,0,0"
+											Padding="0"
+											AutomationProperties.Name="{Binding Heading, Mode=OneTime}"
+											Background="Transparent"
+											BorderThickness="0"
+											FontWeight="Normal"
+											Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
+											IsReadOnly="True"
+											Text="{Binding Text, Mode=OneTime}"
+											TextWrapping="Wrap" />
+									</StackPanel>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
 					</Grid>
 				</ScrollViewer>
 			</TabItem>

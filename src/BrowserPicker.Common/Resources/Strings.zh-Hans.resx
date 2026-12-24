@@ -669,6 +669,117 @@
   <data name="Editor_Profiles" xml:space="preserve">
     <value>配置文件</value>
   </data>
+  <data name="Explain_Address" xml:space="preserve">
+    <value>地址：{0}</value>
+  </data>
+  <data name="Explain_AlwaysPrompt" xml:space="preserve">
+    <value>“{0}”已启用，因此不检查规则，直接显示选择器。</value>
+  </data>
+  <data name="Explain_AskWithoutDefault" xml:space="preserve">
+    <value>“{0}”已启用，因此显示选择器。</value>
+  </data>
+  <data name="Explain_BrowserDisabled" xml:space="preserve">
+    <value>{0} 在浏览器列表中已被禁用。</value>
+  </data>
+  <data name="Explain_BrowserNotListed" xml:space="preserve">
+    <value>{0} 不在浏览器列表中：已被移除，或不再安装。</value>
+  </data>
+  <data name="Explain_BrowserNotRunning" xml:space="preserve">
+    <value>{0} 未在运行，并且“{1}”未启用。</value>
+  </data>
+  <data name="Explain_Fallback" xml:space="preserve">
+    <value>备用浏览器是 {0}。</value>
+  </data>
+  <data name="Explain_FirstByLength" xml:space="preserve">
+    <value>下方第一条规则生效：它的匹配长度比下一条规则更长。</value>
+  </data>
+  <data name="Explain_FirstByOrder" xml:space="preserve">
+    <value>下方第一条规则生效：它与下一条规则的匹配程度相同，但在规则列表中更靠前。</value>
+  </data>
+  <data name="Explain_FirstBySourceApp" xml:space="preserve">
+    <value>下方第一条规则生效：指定了来源应用的规则优先于未指定的规则。</value>
+  </data>
+  <data name="Explain_FromApp" xml:space="preserve">
+    <value>来自 {0}</value>
+  </data>
+  <data name="Explain_HeadingLaunch" xml:space="preserve">
+    <value>打开方式</value>
+  </data>
+  <data name="Explain_HeadingLink" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="Explain_HeadingRules" xml:space="preserve">
+    <value>匹配的规则（最佳匹配在前）</value>
+  </data>
+  <data name="Explain_HeadingWhy" xml:space="preserve">
+    <value>原因</value>
+  </data>
+  <data name="Explain_InvalidAddress" xml:space="preserve">
+    <value>这不是完整的地址（例如 https://example.com），因此不检查任何规则。</value>
+  </data>
+  <data name="Explain_LaunchArguments" xml:space="preserve">
+    <value>额外参数：{0}</value>
+  </data>
+  <data name="Explain_LaunchBrowser" xml:space="preserve">
+    <value>浏览器：{0}</value>
+  </data>
+  <data name="Explain_LaunchPrivate" xml:space="preserve">
+    <value>使用隐私模式</value>
+  </data>
+  <data name="Explain_LaunchProfile" xml:space="preserve">
+    <value>配置文件：{0}</value>
+  </data>
+  <data name="Explain_MayRedirect" xml:space="preserve">
+    <value>“{0}”未启用，因此打开任何链接时都会先检查它是否重定向，规则检查的是它指向的地址。此测试不使用网络，因此检查的是此地址本身。</value>
+  </data>
+  <data name="Explain_NoBrowserRunning" xml:space="preserve">
+    <value>没有已启用的浏览器正在运行，因此显示选择器。</value>
+  </data>
+  <data name="Explain_NoRule" xml:space="preserve">
+    <value>没有规则匹配此地址。</value>
+  </data>
+  <data name="Explain_OnlyRule" xml:space="preserve">
+    <value>只有下方这条规则匹配。</value>
+  </data>
+  <data name="Explain_OnlyRunningBrowser" xml:space="preserve">
+    <value>{0} 是唯一正在运行的已启用浏览器，因此由它打开链接。</value>
+  </data>
+  <data name="Explain_OpensOriginalSafeLink" xml:space="preserve">
+    <value>由于“{0}”已启用，浏览器会打开原始的安全链接地址。</value>
+  </data>
+  <data name="Explain_PrivateModeUnavailable" xml:space="preserve">
+    <value>{0} 没有隐私模式参数，因此链接将正常打开。</value>
+  </data>
+  <data name="Explain_ProfileUnavailable" xml:space="preserve">
+    <value>配置文件 {0} 已隐藏或不再存在，因此 {1} 打开时不使用它。</value>
+  </data>
+  <data name="Explain_Rule" xml:space="preserve">
+    <value>{0}. {1}（匹配长度 {2}）：{3}</value>
+  </data>
+  <data name="Explain_RuleIgnoresLink" xml:space="preserve">
+    <value>它会忽略该链接。</value>
+  </data>
+  <data name="Explain_RuleShowsPicker" xml:space="preserve">
+    <value>它会显示选择器。</value>
+  </data>
+  <data name="Explain_RulesTie" xml:space="preserve">
+    <value>下方最佳规则的匹配程度相同，但处理方式不同。“{0}”已启用，因此显示选择器。</value>
+  </data>
+  <data name="Explain_SeveralBrowsersRunning" xml:space="preserve">
+    <value>有多个已启用的浏览器正在运行，因此显示选择器。</value>
+  </data>
+  <data name="Explain_ShortLink" xml:space="preserve">
+    <value>这是短链接。打开时会先将其展开，规则检查的是它指向的地址。此测试不使用网络，因此检查的是短链接本身。</value>
+  </data>
+  <data name="Explain_ShortLinkNotExpanded" xml:space="preserve">
+    <value>这是短链接，但“{0}”未启用，因此规则检查的是短链接本身。</value>
+  </data>
+  <data name="Explain_SourceApp" xml:space="preserve">
+    <value>来源应用：{0}</value>
+  </data>
+  <data name="Explain_Unwrapped" xml:space="preserve">
+    <value>解包后：{0}</value>
+  </data>
   <data name="Feedback_ApplicationLog" xml:space="preserve">
     <value>应用程序日志</value>
   </data>
