@@ -364,6 +364,16 @@ public static partial class LoggingExtensions
 	[LoggerMessage(EventId = 1069, Level = LogLevel.Warning, Message = "Failed to save settings to {Path}")]
 	public static partial void LogSettingsSaveFailed(this ILogger logger, Exception exception, string path);
 
+	[LoggerMessage(EventId = 1130, Level = LogLevel.Information, Message = "Could not check for updates: {Reason}")]
+	public static partial void LogUpdateCheckFailed(this ILogger logger, string reason);
+
+	[LoggerMessage(
+		EventId = 1131,
+		Level = LogLevel.Debug,
+		Message = "Latest release is {Latest}, installed version is {Installed}"
+	)]
+	public static partial void LogUpdateCheckCompleted(this ILogger logger, Version latest, Version? installed);
+
 	[LoggerMessage(EventId = 1070, Level = LogLevel.Debug, Message = "Chromium User Data directory not found: {Path}")]
 	public static partial void LogChromiumUserDataNotFound(this ILogger logger, string path);
 

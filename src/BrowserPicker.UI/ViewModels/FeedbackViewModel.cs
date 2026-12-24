@@ -859,6 +859,7 @@ public sealed class FeedbackViewModel : ModelBase
 		public bool DisableTransparency { get; set; } = true;
 		public double WindowOpacity { get; set; } = 0.92;
 		public bool DisableNetworkAccess { get; set; }
+		public bool CheckForUpdates { get; set; }
 		public bool ProbeRedirects { get; set; } = true;
 		public bool RedirectsKnownOnly { get; set; } = true;
 		public bool ProbeFavicons { get; set; } = true;

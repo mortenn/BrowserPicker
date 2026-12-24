@@ -129,6 +129,9 @@ public sealed class AppSettings : IApplicationSettings
 	public bool DisableNetworkAccess { get; set; }
 
 	/// <inheritdoc />
+	public bool CheckForUpdates { get; set; }
+
+	/// <inheritdoc />
 	public bool ProbeRedirects { get; set; } = true;
 
 	/// <inheritdoc />
