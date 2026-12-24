@@ -729,6 +729,9 @@
   <data name="Explain_LaunchProfile" xml:space="preserve">
     <value>Profile: {0}</value>
   </data>
+  <data name="Explain_MayRedirect" xml:space="preserve">
+    <value>“{0}” is off, so any link is checked for a redirect when it is opened, and the rules see the address it leads to. The test does not use the network, so it checks this address itself.</value>
+  </data>
   <data name="Explain_NoBrowserRunning" xml:space="preserve">
     <value>No enabled browser is running, so the picker is shown.</value>
   </data>
@@ -740,6 +743,9 @@
   </data>
   <data name="Explain_OnlyRunningBrowser" xml:space="preserve">
     <value>{0} is the only enabled browser that is running, so it opens the link.</value>
+  </data>
+  <data name="Explain_OpensOriginalSafeLink" xml:space="preserve">
+    <value>The browser opens the original Safe Links address, because “{0}” is on.</value>
   </data>
   <data name="Explain_PrivateModeUnavailable" xml:space="preserve">
     <value>{0} has no private mode arguments, so the link opens normally.</value>

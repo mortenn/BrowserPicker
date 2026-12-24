@@ -158,6 +158,26 @@ public class LinkExplanationTests
 			);
 	}
 
+	/// <summary>
+	/// The settings store the fallback browser as a rule with an empty pattern, which matches every link.
+	/// </summary>
+	[Fact]
+	public void DoesNotCallTheFallbackBrowserARule()
+	{
+		var fallback = new DefaultSetting(MatchType.Default, string.Empty, "other");
+		var rule = new DefaultSetting(MatchType.Hostname, "example.com", "demo");
+
+		var fallbackOnly = Explain(AutomaticLaunchReason.Rule, fallback);
+		var ruleAndFallback = Explain(AutomaticLaunchReason.Rule, rule, fallback);
+
+		GetReasons(fallbackOnly)
+			.Should()
+			.Equal(Strings.Explain_NoRule, string.Format(Strings.Explain_Fallback, "Other Browser"));
+		fallbackOnly.GetSections().Should().NotContain(section => section.Heading == Strings.Explain_HeadingRules);
+		GetReasons(ruleAndFallback).Should().Equal(Strings.Explain_OnlyRule);
+		GetLines(ruleAndFallback, Strings.Explain_HeadingRules).Should().ContainSingle();
+	}
+
 	[Fact]
 	public void SaysWhenTheProfileOrPrivateModeOfTheRuleIsNotUsed()
 	{
@@ -248,6 +268,31 @@ public class LinkExplanationTests
 				expandsShortLinks
 					? Strings.Explain_ShortLink
 					: string.Format(Strings.Explain_ShortLinkNotExpanded, Strings.Security_ProbeShorteners),
+				string.Format(Strings.Explain_SourceApp, "ms-teams")
+			);
+	}
+
+	[Fact]
+	public void SaysWhatHappensToALinkThatMayRedirectAndToASafeLink()
+	{
+		var explanation = new LinkExplanation
+		{
+			Addresses = ["https://safe.example/?url=x", Link],
+			ExpandsShortLinks = true,
+			MayRedirect = true,
+			OpensOriginalSafeLink = true,
+			SourceApp = "ms-teams",
+			Matches = [],
+			Browsers = [],
+		};
+
+		GetLines(explanation, Strings.Explain_HeadingLink)
+			.Should()
+			.Equal(
+				string.Format(Strings.Explain_Address, "https://safe.example/?url=x"),
+				string.Format(Strings.Explain_Unwrapped, Link),
+				string.Format(Strings.Explain_OpensOriginalSafeLink, Strings.Security_OpenOriginalSafeLinks),
+				string.Format(Strings.Explain_MayRedirect, Strings.Security_OnlyKnownShorteners),
 				string.Format(Strings.Explain_SourceApp, "ms-teams")
 			);
 	}

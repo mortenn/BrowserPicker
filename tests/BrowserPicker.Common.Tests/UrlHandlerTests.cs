@@ -205,6 +205,29 @@ public class UrlHandlerTests
 	}
 
 	[Theory]
+	[InlineData("https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fa", true)]
+	[InlineData(
+		"https://l.facebook.com/l.php?u=https%3A%2F%2Feur01.safelinks.protection.outlook.com%2F%3Furl%3Dhttps%253A%252F%252Fa.example",
+		true
+	)]
+	[InlineData("https://eur01.safelinks.protection.outlook.com/?url=javascript%3Aalert(1)", false)]
+	[InlineData("https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com", false)]
+	[InlineData("https://example.com/", false)]
+	public async Task FindsTheSafeLinksPageThatIsOpenedInstead(string requested, bool expected)
+	{
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, NoNetworkSettings());
+		await handler.Start(CancellationToken.None);
+
+		var safeLink = UrlHandler.UnwrapJumpPages(requested).SkipLast(1).FirstOrDefault(UrlHandler.IsSafeLinksPage);
+
+		(safeLink != null).Should().Be(expected);
+		handler
+			.GetTargetUrl(expandFileUrls: false, openOriginalSafeLinks: true)
+			.Should()
+			.Be(safeLink ?? handler.UnderlyingTargetURL);
+	}
+
+	[Theory]
 	[InlineData(null)]
 	[InlineData("  ")]
 	public void HasNothingToUnwrapWithoutAUrl(string? requested)

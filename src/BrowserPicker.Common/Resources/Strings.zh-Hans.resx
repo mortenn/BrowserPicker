@@ -729,6 +729,9 @@
   <data name="Explain_LaunchProfile" xml:space="preserve">
     <value>配置文件：{0}</value>
   </data>
+  <data name="Explain_MayRedirect" xml:space="preserve">
+    <value>“{0}”未启用，因此打开任何链接时都会先检查它是否重定向，规则检查的是它指向的地址。此测试不使用网络，因此检查的是此地址本身。</value>
+  </data>
   <data name="Explain_NoBrowserRunning" xml:space="preserve">
     <value>没有已启用的浏览器正在运行，因此显示选择器。</value>
   </data>
@@ -740,6 +743,9 @@
   </data>
   <data name="Explain_OnlyRunningBrowser" xml:space="preserve">
     <value>{0} 是唯一正在运行的已启用浏览器，因此由它打开链接。</value>
+  </data>
+  <data name="Explain_OpensOriginalSafeLink" xml:space="preserve">
+    <value>由于“{0}”已启用，浏览器会打开原始的安全链接地址。</value>
   </data>
   <data name="Explain_PrivateModeUnavailable" xml:space="preserve">
     <value>{0} 没有隐私模式参数，因此链接将正常打开。</value>

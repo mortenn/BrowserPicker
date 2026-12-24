@@ -387,13 +387,19 @@ public sealed class ApplicationViewModel : ModelBase
 		// Matched separately first, because the decision skips the rules when the picker is always shown.
 		var match = MatchBrowserKeyForUrl(targetUrl, sourceApp);
 		var (browser, profile, privateMode, reason, arguments) = GetBrowserToLaunch(targetUrl, sourceApp);
+		var settings = Configuration.Settings;
 		return new LinkExplanation
 		{
 			Addresses = addresses,
 			IsShortLink =
 				Uri.TryCreate(targetUrl, UriKind.Absolute, out var uri)
-				&& Configuration.Settings.UrlShorteners.Any(s => UrlHandler.IsSameOrSubdomain(uri.Host, s)),
-			ExpandsShortLinks = Configuration.Settings.ProbeRedirects,
+				&& settings.UrlShorteners.Any(s => UrlHandler.IsSameOrSubdomain(uri.Host, s)),
+			ExpandsShortLinks = settings.ProbeRedirects,
+			MayRedirect =
+				settings is { ProbeRedirects: true, RedirectsKnownOnly: false }
+				&& (uri?.Scheme == Uri.UriSchemeHttp || uri?.Scheme == Uri.UriSchemeHttps),
+			OpensOriginalSafeLink =
+				settings.OpenOriginalSafeLinks && addresses.SkipLast(1).Any(UrlHandler.IsSafeLinksPage),
 			SourceApp = sourceApp,
 			Matches = last_matches,
 			Browsers = [.. Choices.Select(choice => choice.Model)],

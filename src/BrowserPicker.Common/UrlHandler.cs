@@ -471,6 +471,12 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		return urls;
 	}
 
+	/// <summary>
+	/// True when the URL is a Safe Links page that names the address it leads to.
+	/// </summary>
+	public static bool IsSafeLinksPage(string url) =>
+		Uri.TryCreate(url, UriKind.Absolute, out var uri) && ResolveJumpPage(uri).isSafeLinks;
+
 	private static (string? url, bool isSafeLinks) ResolveJumpPage(Uri uri)
 	{
 		return (

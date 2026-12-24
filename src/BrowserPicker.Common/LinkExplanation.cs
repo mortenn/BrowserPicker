@@ -23,11 +23,30 @@ public sealed class LinkExplanation
 	/// <summary>True when short links are expanded when a link is opened.</summary>
 	public bool ExpandsShortLinks { get; init; }
 
+	/// <summary>
+	/// True when the last of the <see cref="Addresses"/> is not a known short link, but is checked for a redirect all
+	/// the same when it is opened, because <see cref="IApplicationSettings.RedirectsKnownOnly"/> is off.
+	/// </summary>
+	public bool MayRedirect { get; init; }
+
+	/// <summary>
+	/// True when the browser opens the Safe Links address instead of the address it was unwrapped to; see
+	/// <see cref="IApplicationSettings.OpenOriginalSafeLinks"/>.
+	/// </summary>
+	public bool OpensOriginalSafeLink { get; init; }
+
 	/// <summary>Normalised process name of the app that opened the link, or null when it is unknown.</summary>
 	public string? SourceApp { get; init; }
 
-	/// <summary>The rules that match the link, with their match length, in the order they were considered.</summary>
-	public required IReadOnlyList<(DefaultSetting Rule, int MatchLength)> Matches { get; init; }
+	/// <summary>
+	/// The rules that match the link, with their match length, in the order they were considered. Leaves out the
+	/// fallback browser: it is stored as a rule that matches every link, but it isn't one to the user.
+	/// </summary>
+	public required IReadOnlyList<(DefaultSetting Rule, int MatchLength)> Matches
+	{
+		get;
+		init => field = [.. value.Where(match => match.Rule.Type != MatchType.Default)];
+	}
 
 	/// <summary>The browsers to look up names in.</summary>
 	public required IReadOnlyList<BrowserModel> Browsers { get; init; }
@@ -180,11 +199,19 @@ public sealed class LinkExplanation
 		{
 			yield return string.Format(Strings.Explain_Unwrapped, address);
 		}
+		if (OpensOriginalSafeLink)
+		{
+			yield return string.Format(Strings.Explain_OpensOriginalSafeLink, Strings.Security_OpenOriginalSafeLinks);
+		}
 		if (IsShortLink)
 		{
 			yield return ExpandsShortLinks
 				? Strings.Explain_ShortLink
 				: string.Format(Strings.Explain_ShortLinkNotExpanded, Strings.Security_ProbeShorteners);
+		}
+		else if (MayRedirect)
+		{
+			yield return string.Format(Strings.Explain_MayRedirect, Strings.Security_OnlyKnownShorteners);
 		}
 		yield return string.Format(Strings.Explain_SourceApp, SourceApp ?? Strings.TestDefaults_UnknownSourceApp);
 	}
