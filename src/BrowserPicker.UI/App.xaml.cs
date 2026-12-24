@@ -415,21 +415,23 @@ public partial class App
 	{
 		try
 		{
-			var tasks = BackgroundTasks
-				.Select(async task =>
-				{
-					await task.Start(ApplicationCancellationToken.Token).ConfigureAwait(false);
-					// Browser discovery returns early, without an exception, when the application is closing.
-					if (task == Settings && !ApplicationCancellationToken.IsCancellationRequested)
-						StartupTimings?.Mark(StartupMilestone.BrowsersDiscovered);
-				})
-				.ToArray();
+			var tasks = BackgroundTasks.Select(RunLongRunningProcess).ToArray();
 			// ConfigureAwait(false): the continuation must not need the UI thread, which ExitApplication may block.
 			await Task.WhenAll(tasks).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
 			// ignored
+		}
+	}
+
+	private static async Task RunLongRunningProcess(ILongRunningProcess process)
+	{
+		await process.Start(ApplicationCancellationToken.Token).ConfigureAwait(false);
+		// Browser discovery returns early, without an exception, when the application is closing.
+		if (process == Settings && !ApplicationCancellationToken.IsCancellationRequested)
+		{
+			StartupTimings?.Mark(StartupMilestone.BrowsersDiscovered);
 		}
 	}
 
