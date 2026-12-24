@@ -520,6 +520,9 @@
 							<CheckBox IsChecked="{Binding Settings.OnlyCountBrowsersOnCurrentDesktop}" ToolTip="{x:Static res:Strings.Config_OnlyCountBrowsersOnCurrentDesktopToolTip}">
 								<TextBlock Text="{x:Static res:Strings.Config_OnlyCountBrowsersOnCurrentDesktop}" TextWrapping="Wrap" />
 							</CheckBox>
+							<CheckBox IsChecked="{Binding Settings.NotifyAfterAutomaticLaunch}" ToolTip="{x:Static res:Strings.Config_NotifyAfterAutomaticLaunchToolTip}">
+								<TextBlock Text="{x:Static res:Strings.Config_NotifyAfterAutomaticLaunch}" TextWrapping="Wrap" />
+							</CheckBox>
 
 							<TextBlock Margin="0,16,0,6" FontWeight="Bold" Text="{x:Static res:Strings.Config_LookupTimeout}" />
 							<StackPanel Margin="20,0,0,0">

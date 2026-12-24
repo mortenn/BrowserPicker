@@ -617,9 +617,15 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 	/// <param name="privacy">Open in the browser's private mode.</param>
 	/// <param name="profile">The profile to open, or null for the browser's default.</param>
 	/// <param name="arguments">Extra arguments from the rule that chose the browser, added right before the URL.</param>
-	internal void LaunchWithProfile(bool privacy, BrowserProfile? profile, string? arguments = null)
+	/// <param name="message">What to tell the user once the browser has started, or null for nothing.</param>
+	internal void LaunchWithProfile(
+		bool privacy,
+		BrowserProfile? profile,
+		string? arguments = null,
+		string? message = null
+	)
 	{
-		Launch(privacy, profile, arguments);
+		Launch(privacy, profile, arguments, message);
 	}
 
 	/// <summary>
@@ -635,7 +641,7 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 		return string.IsNullOrWhiteSpace(privacyArgs) ? ruleArguments : privacyArgs.TrimEnd() + " " + ruleArguments;
 	}
 
-	private void Launch(bool privacy, BrowserProfile? profile = null, string? arguments = null)
+	private void Launch(bool privacy, BrowserProfile? profile = null, string? arguments = null, string? message = null)
 	{
 		if (parent_view_model.Url.TargetURL == null)
 		{
@@ -671,6 +677,7 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 			var process = new ProcessStartInfo(Model.Command, args) { UseShellExecute = false };
 			Logger.LogBrowserLaunching(Model.Name, profile?.Name ?? "(none)", Model.Command, args);
 			_ = Process.Start(process);
+			parent_view_model.LaunchMessage = message;
 		}
 		catch (ArgumentException e) when (e.ParamName == "url")
 		{

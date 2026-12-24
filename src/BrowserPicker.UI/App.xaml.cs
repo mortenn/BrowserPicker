@@ -11,12 +11,17 @@ using BrowserPicker.Common;
 using BrowserPicker.Common.Resources;
 using BrowserPicker.UI.ViewModels;
 using BrowserPicker.UI.Views;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Win32;
 
 namespace BrowserPicker.UI;
 
 public partial class App
 {
+	private static ILogger<App> Logger => Services?.GetService<ILogger<App>>() ?? NullLogger<App>.Instance;
+
 	private const int LoadingWindowDelayMilliseconds = 300;
 
 	/// <summary>How long shutdown waits for background work to observe cancellation before closing anyway.</summary>
@@ -422,24 +427,34 @@ public partial class App
 		{
 			return;
 		}
+		ShowWindow(ViewModel);
+	}
+
+	/// <summary>
+	/// Shows the window for the current mode, and switches windows when the mode changes
+	/// </summary>
+	/// <param name="viewModel">The view model to show.</param>
+	/// <param name="roomForLog">Make the configuration window tall enough to show the log on the Feedback tab.</param>
+	private void ShowWindow(ApplicationViewModel viewModel, bool roomForLog = false)
+	{
 		EnsureThemeResources();
-		ViewModel.PropertyChanged += (_, e) =>
+		viewModel.PropertyChanged += (_, e) =>
 		{
 			if (e.PropertyName == nameof(ApplicationViewModel.ConfigurationMode))
-				ShowWindowForMode(ViewModel);
+				ShowWindowForMode(viewModel);
 		};
-		ShowWindowForMode(ViewModel);
+		ShowWindowForMode(viewModel, roomForLog);
 	}
 
 	/// <summary>
 	/// Shows the configuration window in configuration mode and the picker otherwise, then closes the window
 	/// that was shown before. The new window opens first, so closing the old one does not end the application.
 	/// </summary>
-	private void ShowWindowForMode(ApplicationViewModel viewModel)
+	private void ShowWindowForMode(ApplicationViewModel viewModel, bool roomForLog = false)
 	{
 		var previous = shown_window;
 		shown_window = viewModel.ConfigurationMode
-			? new ConfigurationWindow { DataContext = viewModel.Configuration }
+			? new ConfigurationWindow(roomForLog) { DataContext = viewModel.Configuration }
 			: new MainWindow { DataContext = viewModel };
 		MainWindow = shown_window;
 		shown_window.Show();
@@ -498,6 +513,19 @@ public partial class App
 
 	private static void ExitApplication(object? sender, EventArgs args)
 	{
+		// The notification is still up and exits the app itself when it goes away. Without this, the focus moving to
+		// the browser that just started would count as leaving the picker and end the app at once.
+		if (launch_notification != null)
+			return;
+
+		// After an automatic launch the browser has already started; show the notification, and exit when it closes.
+		if (Current is App { ViewModel: { LaunchMessage: { } message } viewModel } app)
+		{
+			viewModel.LaunchMessage = null;
+			if (app.ShowLaunchNotification(message))
+				return;
+		}
+
 		ApplicationCancellationToken.Cancel();
 		StartShutdownWatchdog();
 
@@ -514,6 +542,52 @@ public partial class App
 		{
 			Current.Shutdown();
 		}
+	}
+
+	/// <summary>
+	/// Shows a Windows notification that says which browser opened the link. The application exits when it goes away,
+	/// or shows the log of this launch when it is clicked. Background work is cancelled now, since nothing needs it
+	/// once the browser has started, so the exit that follows does not wait for it.
+	/// </summary>
+	/// <returns><see langword="true"/> when the notification is shown; otherwise exit right away.</returns>
+	private bool ShowLaunchNotification(string message)
+	{
+		ApplicationCancellationToken.Cancel();
+		try
+		{
+			launch_notification = new LaunchNotification(message, Strings.LaunchNotification_ShowLog);
+		}
+		catch (Exception exception)
+		{
+			Logger.LogLaunchNotificationFailed(exception);
+			return false;
+		}
+
+		// There may be no window now, and the loading window, if it was shown, is about to close.
+		ShutdownMode = ShutdownMode.OnExplicitShutdown;
+		launch_notification.Expired += OnLaunchNotificationExpired;
+		launch_notification.Clicked += OnLaunchNotificationClicked;
+		return true;
+	}
+
+	private static void OnLaunchNotificationExpired(object? sender, EventArgs e)
+	{
+		launch_notification = null;
+		ExitApplication(sender, e);
+	}
+
+	private void OnLaunchNotificationClicked(object? sender, EventArgs e)
+	{
+		launch_notification = null;
+		if (ViewModel == null)
+		{
+			return;
+		}
+		Logger.LogLaunchNotificationClicked();
+		ViewModel.Feedback.Execute(null);
+		ShowWindow(ViewModel, roomForLog: true);
+		ShutdownMode = ShutdownMode.OnLastWindowClose;
+		shown_window?.Activate();
 	}
 
 	/// <summary>
@@ -537,6 +611,10 @@ public partial class App
 
 	/// <summary>The picker or configuration window currently shown by <see cref="ShowWindowForMode"/>.</summary>
 	private Window? shown_window;
+
+	/// <summary>The notification shown after an automatic launch, while it is up.</summary>
+	private static LaunchNotification? launch_notification;
+
 	public static IServiceProvider Services { get; set; } = null!;
 
 	private static readonly List<ILongRunningProcess> BackgroundTasks = [];

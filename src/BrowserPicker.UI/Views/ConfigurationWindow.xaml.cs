@@ -11,15 +11,28 @@ namespace BrowserPicker.UI.Views;
 /// </summary>
 public partial class ConfigurationWindow
 {
-	public ConfigurationWindow()
+	/// <summary>Height at which the Feedback tab has room for the log below its other options.</summary>
+	private const double HeightWithLog = 800;
+
+	/// <summary>False when the window opened at a size the user didn't choose, which should not be remembered.</summary>
+	private readonly bool remember_size;
+
+	/// <summary>Opens at the size it had last time.</summary>
+	/// <param name="roomForLog">
+	/// Open tall enough to show the log on the Feedback tab, which the default size has no room for.
+	/// </param>
+	public ConfigurationWindow(bool roomForLog = false)
 	{
 		InitializeComponent();
+		remember_size = !roomForLog;
 		if (App.Settings is not { } settings)
 			return;
 		if (settings.ConfigWindowWidth > 0)
 			Width = Math.Max(MinWidth, settings.ConfigWindowWidth);
 		if (settings.ConfigWindowHeight > 0)
 			Height = Math.Max(MinHeight, settings.ConfigWindowHeight);
+		if (roomForLog)
+			Height = Math.Max(Height, Math.Min(HeightWithLog, SystemParameters.WorkArea.Height));
 	}
 
 	/// <summary>
@@ -41,7 +54,7 @@ public partial class ConfigurationWindow
 	private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
 	{
 		// Remember the size for next time, but not a maximized or minimized one.
-		if (WindowState != WindowState.Normal || App.Settings is not { } settings)
+		if (!remember_size || WindowState != WindowState.Normal || App.Settings is not { } settings)
 			return;
 		settings.ConfigWindowWidth = Math.Max(MinWidth, e.NewSize.Width);
 		settings.ConfigWindowHeight = Math.Max(MinHeight, e.NewSize.Height);

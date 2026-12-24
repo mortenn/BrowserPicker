@@ -472,4 +472,25 @@ public static partial class LoggingExtensions
 
 	[LoggerMessage(EventId = 1089, Level = LogLevel.Debug, Message = "Could not read containers.json at {Path}")]
 	public static partial void LogFirefoxContainersReadFailed(this ILogger logger, Exception exception, string path);
+
+	[LoggerMessage(
+		EventId = 1095,
+		Level = LogLevel.Debug,
+		Message = "Showing a notification that the link opened in {Browser} (profile {Profile})"
+	)]
+	public static partial void LogLaunchNotification(this ILogger logger, string browser, string? profile);
+
+	[LoggerMessage(
+		EventId = 1096,
+		Level = LogLevel.Warning,
+		Message = "Could not show the notification after opening the link; exiting without it"
+	)]
+	public static partial void LogLaunchNotificationFailed(this ILogger logger, Exception exception);
+
+	[LoggerMessage(
+		EventId = 1097,
+		Level = LogLevel.Debug,
+		Message = "The notification was clicked; showing the log of this launch"
+	)]
+	public static partial void LogLaunchNotificationClicked(this ILogger logger);
 }

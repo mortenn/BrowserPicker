@@ -112,6 +112,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		public bool AlwaysAskWithoutDefault { get; set; }
 		public ForcePickerKeys ForcePickerKeys { get; set; }
 		public bool AskOnRuleTie { get; set; }
+		public bool NotifyAfterAutomaticLaunch { get; set; }
 		public bool OnlyCountBrowsersOnCurrentDesktop { get; set; }
 		public int UrlLookupTimeoutMilliseconds { get; set; } = 2000;
 		public SerializableSettings.SortOrder SortBy { get; set; } = SerializableSettings.SortOrder.Alphabetical;
