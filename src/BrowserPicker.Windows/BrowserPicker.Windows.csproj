@@ -5,6 +5,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="BrowserPicker.Common.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\BrowserPicker.Common\BrowserPicker.Common.csproj" />
   </ItemGroup>
 </Project>

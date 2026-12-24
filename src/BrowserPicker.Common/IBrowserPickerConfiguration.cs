@@ -18,6 +18,12 @@ public interface IBrowserPickerConfiguration : IApplicationSettings, INotifyProp
 	public string? DefaultBrowser { get; set; }
 
 	/// <summary>
+	/// When true, links that fall through to <see cref="DefaultBrowser"/> open in its private mode.
+	/// Stored on the fallback rule, so it has no effect while there is no fallback browser.
+	/// </summary>
+	public bool DefaultBrowserPrivateMode { get; set; }
+
+	/// <summary>
 	/// Add a new browser to the list
 	/// </summary>
 	void AddBrowser(BrowserModel browser);
@@ -42,12 +48,14 @@ public interface IBrowserPickerConfiguration : IApplicationSettings, INotifyProp
 	/// <param name="browser">The browser id or display name to use for this rule.</param>
 	/// <param name="profile">Optional profile id to target within the browser.</param>
 	/// <param name="sourceApp">Optional process name of the app that must have opened the link.</param>
+	/// <param name="privateMode">When true, links matched by the rule open in the browser's private mode.</param>
 	void AddDefault(
 		MatchType matchType,
 		string pattern,
 		string browser,
 		string? profile = null,
-		string? sourceApp = null
+		string? sourceApp = null,
+		bool privateMode = false
 	);
 
 	/// <summary>

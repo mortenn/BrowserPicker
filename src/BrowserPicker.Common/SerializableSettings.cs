@@ -23,6 +23,8 @@ public sealed class SerializableSettings : IApplicationSettings
 		AlwaysPrompt = applicationSettings.AlwaysPrompt;
 		AlwaysUseDefaults = applicationSettings.AlwaysUseDefaults;
 		AlwaysAskWithoutDefault = applicationSettings.AlwaysAskWithoutDefault;
+		ForcePickerKeys = applicationSettings.ForcePickerKeys;
+		AskOnRuleTie = applicationSettings.AskOnRuleTie;
 		OnlyCountBrowsersOnCurrentDesktop = applicationSettings.OnlyCountBrowsersOnCurrentDesktop;
 		UrlLookupTimeoutMilliseconds = applicationSettings.UrlLookupTimeoutMilliseconds;
 		SortBy = applicationSettings.SortBy;
@@ -36,6 +38,9 @@ public sealed class SerializableSettings : IApplicationSettings
 		CheckCertificateRecords = applicationSettings.CheckCertificateRecords;
 		HideManualConnectionCheck = applicationSettings.HideManualConnectionCheck;
 		SkipConnectionCheckConfirmation = applicationSettings.SkipConnectionCheckConfirmation;
+		LookupDomainRegistration = applicationSettings.LookupDomainRegistration;
+		LookupCrtSh = applicationSettings.LookupCrtSh;
+		LookupUrlhaus = applicationSettings.LookupUrlhaus;
 		UrlShorteners = applicationSettings.UrlShorteners;
 		BrowserList = [.. applicationSettings.BrowserList.Where(b => !b.Removed)];
 		Defaults = [.. applicationSettings.Defaults.Where(d => !d.Deleted && !string.IsNullOrWhiteSpace(d.Browser))];
@@ -81,6 +86,10 @@ public sealed class SerializableSettings : IApplicationSettings
 	public bool AlwaysUseDefaults { get; set; }
 
 	/// <inheritdoc />
+	public ForcePickerKeys ForcePickerKeys { get; set; }
+	public bool AskOnRuleTie { get; set; }
+
+	/// <inheritdoc />
 	public bool AlwaysAskWithoutDefault { get; set; }
 
 	/// <inheritdoc />
@@ -118,6 +127,15 @@ public sealed class SerializableSettings : IApplicationSettings
 
 	/// <inheritdoc />
 	public bool SkipConnectionCheckConfirmation { get; set; }
+
+	/// <inheritdoc />
+	public bool LookupDomainRegistration { get; set; }
+
+	/// <inheritdoc />
+	public bool LookupCrtSh { get; set; }
+
+	/// <inheritdoc />
+	public bool LookupUrlhaus { get; set; }
 
 	/// <summary>
 	/// When true, the picker closes itself when it loses focus. Defaults to being enabled.

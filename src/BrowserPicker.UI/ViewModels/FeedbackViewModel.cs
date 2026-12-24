@@ -824,6 +824,8 @@ public sealed class FeedbackViewModel : ModelBase
 		public bool AlwaysPrompt { get; set; } = true;
 		public bool AlwaysUseDefaults { get; set; } = true;
 		public bool AlwaysAskWithoutDefault { get; set; }
+		public ForcePickerKeys ForcePickerKeys { get; set; }
+		public bool AskOnRuleTie { get; set; }
 		public bool OnlyCountBrowsersOnCurrentDesktop { get; set; }
 		public int UrlLookupTimeoutMilliseconds { get; set; } = 2000;
 		public SerializableSettings.SortOrder SortBy { get; set; } = SerializableSettings.SortOrder.Automatic;
@@ -864,6 +866,9 @@ public sealed class FeedbackViewModel : ModelBase
 		public bool CheckCertificateRecords { get; set; } = true;
 		public bool HideManualConnectionCheck { get; set; }
 		public bool SkipConnectionCheckConfirmation { get; set; }
+		public bool LookupDomainRegistration { get; set; }
+		public bool LookupCrtSh { get; set; }
+		public bool LookupUrlhaus { get; set; }
 		public string[] UrlShorteners { get; set; } = [.. UrlHandler.DefaultUrlShorteners, "example.com"];
 		public List<BrowserModel> BrowserList { get; } =
 		[
@@ -917,6 +922,7 @@ public sealed class FeedbackViewModel : ModelBase
 		public bool OpenOriginalSafeLinks { get; set; }
 		public bool UseFallbackDefault { get; set; } = true;
 		public string? DefaultBrowser { get; set; } = Firefox.Instance.Name;
+		public bool DefaultBrowserPrivateMode { get; set; }
 		public string BackupLog => "Copied configuration JSON to the clipboard.";
 		public IComparer<BrowserModel>? BrowserSorter => null;
 		public event PropertyChangedEventHandler? PropertyChanged;
@@ -935,7 +941,8 @@ public sealed class FeedbackViewModel : ModelBase
 			string pattern,
 			string browser,
 			string? profile = null,
-			string? sourceApp = null
+			string? sourceApp = null,
+			bool privateMode = false
 		) { }
 
 		public Task SaveAsync(string fileName) => Task.CompletedTask;

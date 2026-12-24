@@ -25,6 +25,9 @@ public sealed class DefaultSetting(
 	private string? browser = initialBrowser;
 	private string? profile = initialProfile;
 	private string? source_app = Common.SourceApp.Normalize(initialSourceApp);
+	private bool private_mode;
+	private RuleAction action;
+	private string? arguments;
 	private bool deleted;
 
 	/// <summary>
@@ -148,6 +151,47 @@ public sealed class DefaultSetting(
 		get => profile;
 		set => SetProperty(ref profile, string.IsNullOrEmpty(value) ? null : value);
 	}
+
+	/// <summary>
+	/// When true, links matched by this rule open in the browser's private mode.
+	/// Browsers without private mode arguments open normally; see <see cref="LaunchesPrivate"/>.
+	/// </summary>
+	public bool PrivateMode
+	{
+		get => private_mode;
+		set => SetProperty(ref private_mode, value);
+	}
+
+	/// <summary>
+	/// What the rule does with a link it matches. <see cref="RuleAction.Open"/> opens it in <see cref="Browser"/>;
+	/// the other actions ignore the browser and profile.
+	/// </summary>
+	public RuleAction Action
+	{
+		get => action;
+		set => SetProperty(ref action, value);
+	}
+
+	/// <summary>
+	/// Optional extra command-line arguments for the browser, added right before the URL, for example
+	/// <c>--new-window</c>. An argument ending with <c>=</c>, such as <c>--app=</c>, is joined to the URL.
+	/// Null when there are none.
+	/// </summary>
+	public string? Arguments
+	{
+		get => arguments;
+		set => SetProperty(ref arguments, string.IsNullOrWhiteSpace(value) ? null : value.Trim());
+	}
+
+	/// <summary>
+	/// Decides whether an automatic launch uses private mode: the rule must ask for it, and the browser must
+	/// have private mode arguments. Otherwise the browser opens normally.
+	/// </summary>
+	/// <param name="privateMode">The <see cref="PrivateMode"/> of the rule that chose the browser.</param>
+	/// <param name="browser">The browser that will be launched.</param>
+	/// <returns>True when the browser should be launched with its private mode arguments.</returns>
+	public static bool LaunchesPrivate(bool privateMode, BrowserModel browser) =>
+		privateMode && !string.IsNullOrWhiteSpace(browser.PrivacyArgs);
 
 	/// <summary>
 	/// Optional process name of the app that must have opened the link, for example <c>ms-teams</c>.

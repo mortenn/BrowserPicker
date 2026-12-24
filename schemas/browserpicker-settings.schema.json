@@ -17,6 +17,12 @@
     "AlwaysUseDefaults": {
       "type": "boolean"
     },
+    "ForcePickerKeys": {
+      "$ref": "#/definitions/ForcePickerKeys"
+    },
+    "AskOnRuleTie": {
+      "type": "boolean"
+    },
     "AlwaysAskWithoutDefault": {
       "type": "boolean"
     },
@@ -56,6 +62,15 @@
       "type": "boolean"
     },
     "SkipConnectionCheckConfirmation": {
+      "type": "boolean"
+    },
+    "LookupDomainRegistration": {
+      "type": "boolean"
+    },
+    "LookupCrtSh": {
+      "type": "boolean"
+    },
+    "LookupUrlhaus": {
       "type": "boolean"
     },
     "AutoCloseOnFocusLost": {
@@ -138,6 +153,28 @@
     }
   },
   "definitions": {
+    "ForcePickerKeys": {
+      "type": "integer",
+      "description": "",
+      "x-enumNames": [
+        "Alt",
+        "CtrlShift",
+        "CtrlAlt",
+        "AltShift",
+        "CapsLock",
+        "NumLock",
+        "ScrollLock"
+      ],
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
     "BrowserModel": {
       "allOf": [
         {
@@ -301,6 +338,18 @@
                 "string"
               ]
             },
+            "PrivateMode": {
+              "type": "boolean"
+            },
+            "Action": {
+              "$ref": "#/definitions/RuleAction"
+            },
+            "Arguments": {
+              "type": [
+                "null",
+                "string"
+              ]
+            },
             "SourceApp": {
               "type": [
                 "null",
@@ -329,6 +378,20 @@
         3,
         4,
         5
+      ]
+    },
+    "RuleAction": {
+      "type": "integer",
+      "description": "",
+      "x-enumNames": [
+        "Open",
+        "ShowPicker",
+        "DoNothing"
+      ],
+      "enum": [
+        0,
+        1,
+        2
       ]
     },
     "KeyBinding": {

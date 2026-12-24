@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -101,10 +102,11 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 				return;
 			}
 			HostName = uri.IsFile ? null : uri.Host;
+			var visited = new HashSet<string> { uri.AbsoluteUri };
 			while (true)
 			{
 				var (jump, isSafeLinks) = ResolveJumpPage(uri);
-				if (jump != null)
+				if (jump != null && TryFollow(jump, visited, out var jumpUri))
 				{
 					logger.LogJumpUrl(uri);
 					if (isSafeLinks)
@@ -112,22 +114,23 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 						// Keep the outermost Safe Links URL, so it can be opened instead of the unwrapped one.
 						safe_links_url ??= UnderlyingTargetURL;
 					}
+					// Keep the target exactly as written, so rules and signed links behave the same as without the jump page.
 					UnderlyingTargetURL = jump;
 					resolved_target_url = jump;
-					uri = new Uri(jump);
-					HostName = uri.IsFile ? null : uri.Host;
+					uri = jumpUri;
+					HostName = uri.Host;
 					continue;
 				}
 
 				var shortened = await ResolveRedirect(uri, cancellationToken);
-				if (shortened != null)
+				if (shortened != null && TryFollow(shortened, visited, out var shortenedUri))
 				{
 					logger.LogShortenedUrl(shortened);
 					IsShortenedURL = true;
 					UnderlyingTargetURL = shortened;
 					resolved_target_url = shortened;
-					uri = new Uri(shortened);
-					HostName = uri.IsFile ? null : uri.Host;
+					uri = shortenedUri;
+					HostName = uri.Host;
 					continue;
 				}
 
@@ -472,13 +475,63 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			return null;
 		}
 
-		if (redirects_known_only && url_shorteners.All(s => !shortenerUri.Host.EndsWith(s)))
+		if (redirects_known_only && !url_shorteners.Any(s => IsSameOrSubdomain(shortenerUri.Host, s)))
 		{
 			return null;
 		}
 		var response = await Client.GetAsync(shortenerUri, cancellationToken);
 		var location = response.Headers.Location;
-		return location?.OriginalString;
+		if (location == null)
+		{
+			return null;
+		}
+		// A relative Location such as "/x" or "//host/x" is relative to the shortener's URL.
+		return (location.IsAbsoluteUri ? location : new Uri(shortenerUri, location)).OriginalString;
+	}
+
+	private static bool IsSameOrSubdomain(string host, string domain)
+	{
+		return host.Equals(domain, StringComparison.OrdinalIgnoreCase)
+			|| host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
+	}
+
+	private const int MaxFollowedLinks = 10;
+
+	/// <summary>
+	/// Checks a jump page or redirect target before it replaces the current URL. Only http and https targets are
+	/// followed, at most <see cref="MaxFollowedLinks"/> in a row and never back to a URL already visited.
+	/// Otherwise the current URL is kept and the reason is logged.
+	/// </summary>
+	private bool TryFollow(string target, HashSet<string> visited, [NotNullWhen(true)] out Uri? followed)
+	{
+		string? reason = null;
+		if (
+			!Uri.TryCreate(target, UriKind.Absolute, out followed)
+			|| target.Any(char.IsControl)
+			|| target != target.Trim()
+		)
+		{
+			reason = "it is not a valid absolute URL";
+		}
+		else if (followed.Scheme != Uri.UriSchemeHttp && followed.Scheme != Uri.UriSchemeHttps)
+		{
+			reason = "only http and https links are followed";
+		}
+		else if (visited.Count > MaxFollowedLinks) // The starting URL and every link followed so far.
+		{
+			reason = $"more than {MaxFollowedLinks} links in a row";
+		}
+		else if (!visited.Add(followed.AbsoluteUri))
+		{
+			reason = "it leads back to a URL already visited";
+		}
+
+		if (reason != null)
+		{
+			logger.LogLinkTargetNotFollowed(target, reason);
+			followed = null;
+		}
+		return followed != null;
 	}
 
 	/// <summary>

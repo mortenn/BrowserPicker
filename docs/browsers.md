@@ -48,7 +48,7 @@ Select **Add browser**, or **Edit** on an existing entry. You can add any progra
 Browser Picker reads the profiles of Chromium-based browsers (Chrome, Edge, Vivaldi and others) and Firefox-based browsers, and shows them in the picker.
 
 - Chromium profiles and their names come from the browser's `Local State` file.
-- Firefox and Zen profiles come from `profiles.ini`. When an installation has several profiles, each one is listed, followed by its containers as **Profile › Container**. An installation with one profile is listed as a single entry.
+- Firefox and Zen profiles come from `profiles.ini`. When an installation has several profiles, each one is listed, followed by its containers as **Profile › Container**. An installation with one profile is listed as a single entry. A profile appears once it has been started with that installation, and Browser Picker opens it with `-P "Profile name"`. Containers of the installation's default profile open without `-P`.
 - In the Browsers tab, use the toggle next to each profile to choose whether it appears in the picker.
 - In [Behaviour](behaviour.md) > **Profile display**, choose whether profiles are grouped under their browser or shown as separate entries.
 
@@ -60,6 +60,6 @@ Browser Picker can list Firefox containers, read from `containers.json` in the m
 
 1. Edit the Firefox or Zen Browser entry and turn on **Enable container support (Firefox / Zen)**.
 2. Refresh the browser list.
-3. Install [Open external links in a container](https://addons.mozilla.org/en-US/firefox/addon/open-url-in-container/) in the profile you use. It handles the `ext+container:` links Browser Picker sends; browsers don't understand them without it.
+3. Install [Open external links in a container](https://addons.mozilla.org/en-US/firefox/addon/open-url-in-container/) in the profile you use. It handles the `ext+container:` links Browser Picker sends; browsers don't understand them without it. Install it in every profile whose containers you use.
 
 Zen Browser profiles are read from `%AppData%\zen`.

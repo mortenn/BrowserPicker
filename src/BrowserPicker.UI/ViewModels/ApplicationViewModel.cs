@@ -153,25 +153,29 @@ public sealed class ApplicationViewModel : ModelBase
 			return true;
 		}
 
-		if (
-			Url.TargetURL == null
-			|| Keyboard.Modifiers == ModifierKeys.Alt
-			|| Configuration.Settings.AlwaysPrompt
-			|| ConfigurationMode
-			|| force_choice
-		)
+		if (Url.TargetURL == null || Configuration.Settings.AlwaysPrompt || ConfigurationMode || force_choice)
 		{
 			return true;
 		}
 
-		var (start, profile, reason) = GetBrowserToLaunch(Url.UnderlyingTargetURL ?? Url.TargetURL, SourceApp);
+		if (IsHeld(Configuration.Settings.ForcePickerKeys))
+		{
+			Logger.LogForcePickerKeysHeld(Configuration.Settings.ForcePickerKeys);
+			return true;
+		}
+
+		var (start, profile, privateMode, reason, arguments) = GetBrowserToLaunch(
+			Url.UnderlyingTargetURL ?? Url.TargetURL,
+			SourceApp
+		);
 		Logger.LogAutomationChoice(start?.Model.Name);
 		Logger.LogUrlDecision(
 			Url.TargetURL,
 			Common.SourceApp.Display(SourceApp),
 			Url.UnderlyingTargetURL ?? Url.TargetURL,
 			last_match_description,
-			start?.Model.Name ?? "(none, picker shown)",
+			start?.Model.Name
+				?? (reason == AutomaticLaunchReason.DoNothing ? "(none, link ignored)" : "(none, picker shown)"),
 			profile?.Name ?? "(none)"
 		);
 
@@ -182,6 +186,13 @@ public sealed class ApplicationViewModel : ModelBase
 			return true;
 		}
 #endif
+		if (reason == AutomaticLaunchReason.DoNothing)
+		{
+			// No window and no browser: the link is ignored. A launch ends the app in BrowserViewModel; here
+			// nothing else does, so shut down now or the process keeps running without a window.
+			OnShutdown?.Invoke(this, EventArgs.Empty);
+			return false;
+		}
 		if (start == null)
 		{
 			return true;
@@ -189,9 +200,26 @@ public sealed class ApplicationViewModel : ModelBase
 
 		// Logged at Information so the Feedback log shows why no picker appeared (see #321).
 		Logger.LogOpeningWithoutPicker(start.Model.Name, Describe(reason));
-		start.LaunchWithProfile(false, profile);
+		start.LaunchWithProfile(privateMode, profile, arguments);
 		return false;
 	}
+
+	/// <summary>
+	/// True when the chosen keys are held as the link opens. Key combinations must match exactly, so Alt+Shift
+	/// does not count as Alt and holding the Windows key cancels any of them. The lock keys only need to be on.
+	/// </summary>
+	private static bool IsHeld(ForcePickerKeys keys) =>
+		keys switch
+		{
+			ForcePickerKeys.CapsLock when Keyboard.IsKeyToggled(Key.CapsLock) => true,
+			ForcePickerKeys.NumLock when Keyboard.IsKeyToggled(Key.NumLock) => true,
+			ForcePickerKeys.ScrollLock when Keyboard.IsKeyToggled(Key.Scroll) => true,
+			ForcePickerKeys.Alt when Keyboard.Modifiers == ModifierKeys.Alt => true,
+			ForcePickerKeys.CtrlShift when Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) => true,
+			ForcePickerKeys.CtrlAlt when Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Alt) => true,
+			ForcePickerKeys.AltShift when Keyboard.Modifiers == (ModifierKeys.Alt | ModifierKeys.Shift) => true,
+			_ => false,
+		};
 
 	/// <summary>
 	/// Determines and retrieves the appropriate browser (and optional profile) to launch based on the provided URL.
@@ -199,12 +227,17 @@ public sealed class ApplicationViewModel : ModelBase
 	/// <param name="targetUrl">The URL to match against browser rules and settings.</param>
 	/// <param name="sourceApp">Process name of the app that opened the link, or null when it is unknown.</param>
 	/// <returns>
-	/// The browser view model and optional profile to launch, and why it was chosen; or nulls when the picker should be shown.
+	/// The browser view model and optional profile to launch, whether to open it in private mode, why it was chosen
+	/// and the rule's extra arguments; or nulls when the picker should be shown, with
+	/// <see cref="AutomaticLaunchReason.DoNothing"/> when the link should be ignored.
 	/// </returns>
-	internal (BrowserViewModel? Browser, BrowserProfile? Profile, AutomaticLaunchReason Reason) GetBrowserToLaunch(
-		string? targetUrl,
-		string? sourceApp
-	)
+	internal (
+		BrowserViewModel? Browser,
+		BrowserProfile? Profile,
+		bool PrivateMode,
+		AutomaticLaunchReason Reason,
+		string? Arguments
+	) GetBrowserToLaunch(string? targetUrl, string? sourceApp)
 	{
 		Logger.LogAutomationInputs(
 			targetUrl,
@@ -218,11 +251,19 @@ public sealed class ApplicationViewModel : ModelBase
 		if (Configuration.Settings.AlwaysPrompt)
 		{
 			Logger.LogAutomationAlwaysPrompt();
-			return (null, null, AutomaticLaunchReason.None);
+			return (null, null, false, AutomaticLaunchReason.None, null);
 		}
-		var (urlBrowserId, profileId, source) = GetBrowserToLaunchForUrl(targetUrl, sourceApp);
-		var browser = ResolveBrowser(urlBrowserId, includeDisabled: false);
-		var profile = ResolveProfile(browser, profileId);
+		var match = GetBrowserToLaunchForUrl(targetUrl, sourceApp);
+		if (match.Tie || match.Action == RuleAction.ShowPicker)
+		{
+			return (null, null, false, AutomaticLaunchReason.None, null);
+		}
+		if (match.Action == RuleAction.DoNothing)
+		{
+			return (null, null, false, AutomaticLaunchReason.DoNothing, null);
+		}
+		var browser = ResolveBrowser(match.BrowserKey, includeDisabled: false);
+		var profile = ResolveProfile(browser, match.ProfileId);
 		Logger.LogAutomationBrowserSelected(browser?.Model.Name, browser?.IsRunning);
 		if (browser != null && (Configuration.Settings.AlwaysUseDefaults || browser.IsRunning))
 		{
@@ -231,7 +272,12 @@ public sealed class ApplicationViewModel : ModelBase
 				Configuration.Settings.AlwaysUseDefaults,
 				browser.IsRunning
 			);
-			return (browser, profile, source);
+			var privateMode = DefaultSetting.LaunchesPrivate(match.PrivateMode, browser.Model);
+			if (match.PrivateMode && !privateMode)
+			{
+				Logger.LogAutomationPrivateModeUnavailable(browser.Model.Name);
+			}
+			return (browser, profile, privateMode, match.Source, match.Arguments);
 		}
 		if (browser != null)
 		{
@@ -244,7 +290,7 @@ public sealed class ApplicationViewModel : ModelBase
 		if (browser is null && Configuration.Settings.AlwaysAskWithoutDefault)
 		{
 			Logger.LogAutomationAlwaysPromptWithoutDefaults();
-			return (null, null, AutomaticLaunchReason.None);
+			return (null, null, false, AutomaticLaunchReason.None, null);
 		}
 
 		var active = Choices.Where(b => b is { IsRunning: true, Model.Disabled: false }).ToList();
@@ -252,11 +298,11 @@ public sealed class ApplicationViewModel : ModelBase
 		Logger.LogAutomationRunningBrowsers(string.Join(", ", active.Select(b => $"{b.Model.Name}({b.Model.Id})")));
 		if (active.Count != 1)
 		{
-			return (null, null, AutomaticLaunchReason.None);
+			return (null, null, false, AutomaticLaunchReason.None, null);
 		}
 
 		Logger.LogAutomationSingleRunningBrowser(active[0].Model.Name);
-		return (active[0], null, AutomaticLaunchReason.OnlyRunningBrowser);
+		return (active[0], null, false, AutomaticLaunchReason.OnlyRunningBrowser, null);
 	}
 
 	/// <summary>
@@ -277,21 +323,21 @@ public sealed class ApplicationViewModel : ModelBase
 	/// </summary>
 	/// <param name="targetUrl">The URL to evaluate against browser rules.</param>
 	/// <param name="sourceApp">Process name of the app that opened the link, or null when it is unknown.</param>
-	/// <returns>A tuple of the browser id and optional profile id, or (null, null) if none is found.</returns>
-	private (string? BrowserId, string? ProfileId, AutomaticLaunchReason Source) GetBrowserToLaunchForUrl(
-		string? targetUrl,
-		string? sourceApp
-	)
+	/// <returns>
+	/// The match with the id of an enabled browser as <see cref="RuleDecision.BrowserKey"/>, or
+	/// <see cref="RuleDecision.None"/> if none is found, with <see cref="RuleDecision.Tie"/> set when rules tie.
+	/// </returns>
+	private RuleDecision GetBrowserToLaunchForUrl(string? targetUrl, string? sourceApp)
 	{
-		var (matchedKey, profileId, source) = MatchBrowserKeyForUrl(targetUrl, sourceApp);
-		if (string.IsNullOrWhiteSpace(matchedKey))
+		var match = MatchBrowserKeyForUrl(targetUrl, sourceApp);
+		if (match.Action != RuleAction.Open || string.IsNullOrWhiteSpace(match.BrowserKey))
 		{
-			return (null, null, AutomaticLaunchReason.None);
+			return RuleDecision.None with { Action = match.Action, Tie = match.Tie };
 		}
 
-		var resolved = ResolveBrowser(matchedKey, includeDisabled: true);
+		var resolved = ResolveBrowser(match.BrowserKey, includeDisabled: true);
 		Logger.LogAutomationResolvedBrowser(
-			matchedKey,
+			match.BrowserKey,
 			resolved?.Model.Id,
 			resolved?.Model.Name,
 			resolved?.Model.Disabled,
@@ -299,30 +345,59 @@ public sealed class ApplicationViewModel : ModelBase
 		);
 
 		return resolved is { Model: { Disabled: false, Removed: false } }
-			? (resolved.Model.Id, profileId, source)
-			: (null, null, AutomaticLaunchReason.None);
+			? match with
+			{
+				BrowserKey = resolved.Model.Id,
+			}
+			: RuleDecision.None;
 	}
 
 	/// <summary>
 	/// Matches the given URL against configured rules and returns the configured browser key and optional profile,
-	/// even when that browser is currently disabled.
+	/// even when that browser is currently disabled, and whether the rule asks for private mode.
 	/// </summary>
-	internal (string? BrowserKey, string? ProfileId) GetMatchedBrowserKeyForUrl(string? targetUrl, string? sourceApp)
-	{
-		var (browserKey, profileId, _) = MatchBrowserKeyForUrl(targetUrl, sourceApp);
-		return (browserKey, profileId);
-	}
-
-	private (string? BrowserKey, string? ProfileId, AutomaticLaunchReason Source) MatchBrowserKeyForUrl(
+	internal (string? BrowserKey, string? ProfileId, bool PrivateMode, RuleAction Action) GetMatchedBrowserKeyForUrl(
 		string? targetUrl,
 		string? sourceApp
 	)
+	{
+		var match = MatchBrowserKeyForUrl(targetUrl, sourceApp);
+		return (match.BrowserKey, match.ProfileId, match.PrivateMode, match.Action);
+	}
+
+	/// <summary>
+	/// What the rules decided for a link.
+	/// </summary>
+	/// <param name="BrowserKey">The browser id or display name to open, or null when no rule or fallback applies.</param>
+	/// <param name="ProfileId">Optional profile id to open the browser with.</param>
+	/// <param name="PrivateMode">True when the matching rule or the fallback browser asks for private mode.</param>
+	/// <param name="Source">Whether a rule or the fallback browser chose the browser.</param>
+	/// <param name="Action">What the matching rule does with the link.</param>
+	/// <param name="Arguments">The matching rule's extra command-line arguments, if any.</param>
+	/// <param name="Tie">
+	/// True when <see cref="IApplicationSettings.AskOnRuleTie"/> is set and the longest match of the winning group is a
+	/// tie between different targets; no browser is returned then.
+	/// </param>
+	private readonly record struct RuleDecision(
+		string? BrowserKey,
+		string? ProfileId,
+		bool PrivateMode,
+		AutomaticLaunchReason Source,
+		RuleAction Action = RuleAction.Open,
+		string? Arguments = null,
+		bool Tie = false
+	)
+	{
+		public static RuleDecision None => new(null, null, false, AutomaticLaunchReason.None);
+	}
+
+	private RuleDecision MatchBrowserKeyForUrl(string? targetUrl, string? sourceApp)
 	{
 		last_match_description = "no rule";
 		if (Configuration.Settings.Defaults.Count <= 0 || string.IsNullOrWhiteSpace(targetUrl))
 		{
 			Logger.LogAutomationNoDefaultsConfigured();
-			return (null, null, AutomaticLaunchReason.None);
+			return RuleDecision.None;
 		}
 
 		Uri url;
@@ -333,7 +408,7 @@ public sealed class ApplicationViewModel : ModelBase
 		catch (UriFormatException)
 		{
 			Logger.LogAutomationInvalidUrl(targetUrl);
-			return (null, null, AutomaticLaunchReason.None);
+			return RuleDecision.None;
 		}
 		// Rules with a source app come first, because they are more specific to this link; within each group the
 		// longest URL match wins, and equal matches keep the order of the rules (OrderBy is stable).
@@ -358,16 +433,50 @@ public sealed class ApplicationViewModel : ModelBase
 
 		string? matchedKey = null;
 		string? matchedProfile = null;
+		var matchedPrivate = false;
+		string? matchedArguments = null;
 		string? matchedSource = null;
+		if (
+			Configuration.Settings.AskOnRuleTie
+			&& IsRuleTie(auto, key => ResolveBrowser(key, includeDisabled: true)?.Model.Id ?? key)
+		)
+		{
+			Logger.LogAutomationRuleTie();
+			last_match_description = "rules tie";
+			return RuleDecision.None with { Tie = true };
+		}
 		if (auto.Count > 0)
 		{
 			var best = auto[0].Rule;
+			if (best.Action != RuleAction.Open)
+			{
+				var rule = best.HasSourceApp
+					? $"{best.Type} '{best.Pattern}' from app '{best.SourceApp}'"
+					: $"{best.Type} '{best.Pattern}'";
+				if (best.Action == RuleAction.DoNothing)
+				{
+					Logger.LogAutomationRuleDoNothing(rule);
+					last_match_description = $"rule {rule} (do nothing)";
+				}
+				else
+				{
+					Logger.LogAutomationRuleShowPicker(rule);
+					last_match_description = $"rule {rule} (show picker)";
+				}
+				return RuleDecision.None with { Source = AutomaticLaunchReason.Rule, Action = best.Action };
+			}
 			matchedKey = best.Browser;
+			matchedArguments = best.Arguments;
 			matchedProfile = best.Profile;
+			matchedPrivate = best.PrivateMode;
 			matchedSource = "rule";
 			last_match_description = best.HasSourceApp
 				? $"rule {best.Type} '{best.Pattern}' from app '{best.SourceApp}'"
 				: $"rule {best.Type} '{best.Pattern}'";
+			if (best.PrivateMode)
+			{
+				last_match_description += " (private mode)";
+			}
 		}
 		else if (
 			Configuration.Settings.UseFallbackDefault
@@ -375,8 +484,11 @@ public sealed class ApplicationViewModel : ModelBase
 		)
 		{
 			matchedKey = Configuration.Settings.DefaultBrowser;
+			matchedPrivate = Configuration.Settings.DefaultBrowserPrivateMode;
 			matchedSource = "fallback";
-			last_match_description = "fallback default browser";
+			last_match_description = matchedPrivate
+				? "fallback default browser (private mode)"
+				: "fallback default browser";
 		}
 
 		Logger.LogAutomationMatchedKey(matchedKey, matchedSource ?? "none");
@@ -386,7 +498,54 @@ public sealed class ApplicationViewModel : ModelBase
 			"fallback" => AutomaticLaunchReason.Fallback,
 			_ => AutomaticLaunchReason.None,
 		};
-		return (matchedKey, matchedProfile, source);
+		return new RuleDecision(matchedKey, matchedProfile, matchedPrivate, source, Arguments: matchedArguments);
+	}
+
+	/// <summary>
+	/// Returns true when the longest match in the winning group is shared by two or more rules that point to
+	/// different browsers or profiles, differ in <see cref="DefaultSetting.PrivateMode"/>, or do different things with
+	/// the link (<see cref="DefaultSetting.Action"/>, <see cref="DefaultSetting.Arguments"/>), whatever their match
+	/// type. Rules that agree on all of these are not a tie; rules that don't open a browser are compared by their
+	/// action only. The fallback (<see cref="MatchType.Default"/>) rule is not counted. Only the group that wins by
+	/// precedence can tie: when a rule with a source app matches, rules without one are not counted, however long
+	/// their match.
+	/// </summary>
+	/// <param name="matches">The rules that match the link, with their match length.</param>
+	/// <param name="resolveBrowser">
+	/// Maps a rule's browser (an id or a display name) to the browser it opens, so rules naming the same browser
+	/// differently are not a tie.
+	/// </param>
+	private static bool IsRuleTie(
+		List<(DefaultSetting Rule, int MatchLength)> matches,
+		Func<string?, string?> resolveBrowser
+	)
+	{
+		var sourceAppGroup = matches.Any(m => m.Rule.HasSourceApp);
+		var rules = matches
+			.Where(m => m.Rule.HasSourceApp == sourceAppGroup && m.Rule.Type != MatchType.Default)
+			.ToList();
+		if (rules.Count < 2)
+		{
+			return false;
+		}
+		var longest = rules.Max(m => m.MatchLength);
+		return rules
+				.Where(m => m.MatchLength == longest)
+				// Profile ids are compared without case, as when the profile is resolved at launch.
+				// Rules that don't open a browser are compared by their action only.
+				.Select(m =>
+					m.Rule.Action != RuleAction.Open
+						? (Action: m.Rule.Action, Browser: null, Profile: null, PrivateMode: false, Arguments: null)
+						: (
+							Action: m.Rule.Action,
+							Browser: resolveBrowser(m.Rule.Browser),
+							Profile: string.IsNullOrEmpty(m.Rule.Profile) ? null : m.Rule.Profile.ToUpperInvariant(),
+							m.Rule.PrivateMode,
+							m.Rule.Arguments
+						)
+				)
+				.Distinct()
+				.Count() > 1;
 	}
 
 	private BrowserViewModel? ResolveBrowser(string? browserKey, bool includeDisabled)
@@ -623,7 +782,8 @@ public sealed class ApplicationViewModel : ModelBase
 			viewModel = new ConnectionCheckViewModel(
 				uri,
 				Configuration.Settings.CheckCertificateRecords,
-				Configuration.Settings.SkipConnectionCheckConfirmation
+				Configuration.Settings.SkipConnectionCheckConfirmation,
+				GetExternalLookups()
 			);
 		}
 
@@ -633,6 +793,27 @@ public sealed class ApplicationViewModel : ModelBase
 		{
 			ConnectionCheckState = viewModel.ResultState;
 		}
+	}
+
+	/// <summary>
+	/// The opt-in third-party lookups that run with a manual connection check.
+	/// </summary>
+	private List<IExternalLookup> GetExternalLookups()
+	{
+		var lookups = new List<IExternalLookup>();
+		if (Configuration.Settings.LookupDomainRegistration)
+		{
+			lookups.Add(new RdapDomainLookup());
+		}
+		if (Configuration.Settings.LookupCrtSh)
+		{
+			lookups.Add(new CertificateHistoryLookup());
+		}
+		if (Configuration.Settings.LookupUrlhaus)
+		{
+			lookups.Add(new UrlhausLookup(Windows.UrlhausAuthKey.Read));
+		}
+		return lookups;
 	}
 
 	/// <summary>

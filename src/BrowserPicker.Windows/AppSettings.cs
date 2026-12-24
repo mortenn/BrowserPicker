@@ -37,6 +37,9 @@ public sealed class AppSettings : IApplicationSettings
 			CheckCertificateRecords = true;
 			HideManualConnectionCheck = false;
 			SkipConnectionCheckConfirmation = false;
+			LookupDomainRegistration = false;
+			LookupCrtSh = false;
+			LookupUrlhaus = false;
 			UrlShorteners = Reg.Get<string[]>() ?? [];
 			WindowWidth = double.TryParse(Reg.GetValue("WindowWidth") as string, out var w) ? w : 0;
 			WindowHeight = double.TryParse(Reg.GetValue("WindowHeight") as string, out var h) ? h : 0;
@@ -60,10 +63,16 @@ public sealed class AppSettings : IApplicationSettings
 	public bool AlwaysUseDefaults { get; set; } = true;
 
 	/// <inheritdoc />
+	public bool AskOnRuleTie { get; set; }
+
+	/// <inheritdoc />
 	public bool AlwaysAskWithoutDefault { get; set; }
 
 	/// <inheritdoc />
 	public bool OnlyCountBrowsersOnCurrentDesktop { get; set; }
+
+	/// <inheritdoc />
+	public ForcePickerKeys ForcePickerKeys { get; set; }
 
 	/// <inheritdoc />
 	public int UrlLookupTimeoutMilliseconds { get; set; } = 2000;
@@ -139,6 +148,15 @@ public sealed class AppSettings : IApplicationSettings
 
 	/// <inheritdoc />
 	public bool SkipConnectionCheckConfirmation { get; set; }
+
+	/// <inheritdoc />
+	public bool LookupDomainRegistration { get; set; }
+
+	/// <inheritdoc />
+	public bool LookupCrtSh { get; set; }
+
+	/// <inheritdoc />
+	public bool LookupUrlhaus { get; set; }
 
 	/// <inheritdoc />
 	public string[] UrlShorteners { get; set; } = [];

@@ -23,6 +23,12 @@ public interface IApplicationSettings : ISecuritySettings
 	bool AlwaysUseDefaults { get; set; }
 
 	/// <summary>
+	/// When set to true, the user choice prompt will be shown when two or more rules match equally well
+	/// but point to different browsers or profiles
+	/// </summary>
+	bool AskOnRuleTie { get; set; }
+
+	/// <summary>
 	/// When set to true and there is no matching default browser, the user choice prompt will be shown
 	/// </summary>
 	bool AlwaysAskWithoutDefault { get; set; }
@@ -32,6 +38,11 @@ public interface IApplicationSettings : ISecuritySettings
 	/// Applies both to the single-running-browser fallback and to rules that require their browser to be running.
 	/// </summary>
 	bool OnlyCountBrowsersOnCurrentDesktop { get; set; }
+
+	/// <summary>
+	/// The keys that, held as a link opens, show the picker instead of opening the link automatically.
+	/// </summary>
+	ForcePickerKeys ForcePickerKeys { get; set; }
 
 	/// <summary>
 	/// Timeout for resolving underlying URL for an address

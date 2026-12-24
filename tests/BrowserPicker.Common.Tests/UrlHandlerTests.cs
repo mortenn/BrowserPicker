@@ -1,8 +1,13 @@
 using System.Buffers.Binary;
+using System.Globalization;
+using System.IO;
+using System.Net;
 using System.Net.Security;
+using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using AwesomeAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -137,6 +142,130 @@ public class UrlHandlerTests
 	private static string OutlookSafeLink(string target) =>
 		$"https://eur01.safelinks.protection.outlook.com/?url={Uri.EscapeDataString(target)}&data=05%7C02&reserved=0";
 
+	[Theory]
+	[InlineData("https://bücher.example/straße?q=ä b&sig=AbC%2Fd%3D")]
+	[InlineData("https://Example.com/a/../b?x=%41")]
+	[InlineData("https://example.com/\" --injected \"")]
+	public async Task KeepsTheUnwrappedTargetAsWritten(string target)
+	{
+		var requested = OutlookSafeLink(target);
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, NoNetworkSettings());
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(target);
+		handler.GetTargetUrl(false).Should().Be(target);
+		handler.GetTargetUrl(false, openOriginalSafeLinks: true).Should().Be(requested);
+	}
+
+	[Theory]
+	[InlineData("--injected")]
+	[InlineData("  https://example.com/")]
+	[InlineData("/relative/path")]
+	[InlineData("//example.com/path")]
+	[InlineData("file:///c:/windows/win.ini")]
+	[InlineData(@"\\server\share\file.html")]
+	[InlineData("javascript:alert(1)")]
+	[InlineData("ms-settings:privacy")]
+	public async Task KeepsTheJumpPageWhenItsTargetIsNotAWebUrl(string target)
+	{
+		var requested = OutlookSafeLink(target);
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, NoNetworkSettings());
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(requested);
+		handler.HostName.Should().Be("eur01.safelinks.protection.outlook.com");
+		handler.GetTargetUrl(false).Should().Be(requested);
+	}
+
+	[Fact]
+	public async Task FollowsAbsoluteAndRelativeRedirects()
+	{
+		using var server = new RedirectServer(path =>
+			path switch
+			{
+				"/short" => "/next",
+				"/next" => "//example.com/final",
+				_ => null,
+			}
+		);
+		var handler = new UrlHandler(
+			NullLogger<UrlHandler>.Instance,
+			server.Url("/short"),
+			RedirectSettings(RedirectServer.Host)
+		);
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be("http://example.com/final");
+		handler.HostName.Should().Be("example.com");
+		handler.IsShortenedURL.Should().BeTrue();
+	}
+
+	[Theory]
+	[InlineData("file:///c:/windows/win.ini")]
+	[InlineData(@"\\server\share\file.html")]
+	[InlineData("javascript:alert(1)")]
+	[InlineData("ftp://example.com/file")]
+	public async Task KeepsTheShortLinkWhenItRedirectsToANonWebUrl(string location)
+	{
+		using var server = new RedirectServer(_ => location);
+		var requested = server.Url("/short");
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, RedirectSettings(RedirectServer.Host));
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(requested);
+		handler.IsShortenedURL.Should().BeFalse();
+	}
+
+	[Fact]
+	public async Task OnlyProbesKnownShortenersOnADotBoundary()
+	{
+		using var server = new RedirectServer(_ => "https://example.com/");
+		var requested = server.Url("/short");
+		// "127.0.0.1" ends with "7.0.0.1", but is not that host or a subdomain of it.
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, RedirectSettings("7.0.0.1"));
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(requested);
+		server.Requests.Should().Be(0);
+	}
+
+	[Fact]
+	public async Task StopsWhenARedirectLeadsBackToAVisitedUrl()
+	{
+		using var server = new RedirectServer(path => path == "/a" ? "/b" : "/a");
+		var handler = new UrlHandler(
+			NullLogger<UrlHandler>.Instance,
+			server.Url("/a"),
+			RedirectSettings(RedirectServer.Host)
+		);
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(server.Url("/b"));
+		server.Requests.Should().Be(2);
+	}
+
+	[Fact]
+	public async Task StopsAfterTenRedirectsInARow()
+	{
+		using var server = new RedirectServer(path => "/" + (int.Parse(path[1..]) + 1));
+		var handler = new UrlHandler(
+			NullLogger<UrlHandler>.Instance,
+			server.Url("/0"),
+			RedirectSettings(RedirectServer.Host)
+		);
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(server.Url("/10"));
+		server.Requests.Should().Be(11);
+	}
+
 	private static SerializableSettings NoNetworkSettings() =>
 		new()
 		{
@@ -144,6 +273,66 @@ public class UrlHandlerTests
 			ProbeRedirects = false,
 			ProbeFavicons = false,
 		};
+
+	private static SerializableSettings RedirectSettings(string shortener) =>
+		new()
+		{
+			ProbeRedirects = true,
+			RedirectsKnownOnly = true,
+			ProbeFavicons = false,
+			UrlShorteners = [shortener],
+		};
+
+	/// <summary>
+	/// A minimal HTTP server on the loopback address that answers each request with the redirect chosen for its path,
+	/// or with 200 OK when there is none.
+	/// </summary>
+	private sealed class RedirectServer : IDisposable
+	{
+		public const string Host = "127.0.0.1";
+
+		private readonly TcpListener listener = new(IPAddress.Loopback, 0);
+		private readonly Func<string, string?> location_for;
+		private int requests;
+
+		public RedirectServer(Func<string, string?> locationFor)
+		{
+			location_for = locationFor;
+			listener.Start();
+			_ = Serve();
+		}
+
+		public int Requests => Volatile.Read(ref requests);
+
+		public string Url(string path) => $"http://{Host}:{((IPEndPoint)listener.LocalEndpoint).Port}{path}";
+
+		private async Task Serve()
+		{
+			try
+			{
+				while (true)
+				{
+					using var client = await listener.AcceptTcpClientAsync();
+					var stream = client.GetStream();
+					using var reader = new StreamReader(stream, Encoding.ASCII, leaveOpen: true);
+					var requestLine = await reader.ReadLineAsync() ?? string.Empty;
+					while (!string.IsNullOrEmpty(await reader.ReadLineAsync())) { }
+					Interlocked.Increment(ref requests);
+
+					var location = location_for(requestLine.Split(' ')[1]);
+					var status = location == null ? "200 OK\r\n" : $"302 Found\r\nLocation: {location}\r\n";
+					var response = $"HTTP/1.1 {status}Content-Length: 0\r\nConnection: close\r\n\r\n";
+					await stream.WriteAsync(Encoding.ASCII.GetBytes(response));
+				}
+			}
+			catch (Exception e) when (e is ObjectDisposedException or SocketException)
+			{
+				// The server was stopped.
+			}
+		}
+
+		public void Dispose() => listener.Stop();
+	}
 }
 
 public class UrlSecurityPresentationTests
@@ -158,6 +347,8 @@ public class UrlSecurityPresentationTests
 		string expectedDomain
 	)
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl(url);
 
 		presentation.SchemeState.Should().Be(expectedSchemeState);
@@ -173,6 +364,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlBuildsCompactTooltip()
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl("https://www.github.com/mortenn/BrowserPicker");
 
 		presentation
@@ -199,6 +392,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlBuildsCompactIdnTooltip()
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl("https://xn--bcher-kva.example/");
 
 		presentation
@@ -218,6 +413,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlBuildsCompactFileTooltip()
 	{
+		UseEnglish();
+
 		const string url = "file:///c:/windows/win.ini";
 		var presentation = UrlSecurityPresentation.FromDisplayUrl(url);
 
@@ -236,6 +433,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlShowsUnicodeAndAsciiForIdn()
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl("https://xn--bcher-kva.example/");
 
 		presentation.SchemeState.Should().Be(UrlSecuritySchemeState.Secure);
@@ -252,6 +451,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlFallsBackForUnclassifiedHost()
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl("https://example.invalid-tld123/path");
 
 		presentation.Segments.Should().NotContain(segment => segment.Kind == UrlDisplaySegmentKind.RegistrableDomain);
@@ -267,6 +468,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlShowsDriveFileUrlsAsWindowsPathsWithEmphasizedDrive()
 	{
+		UseEnglish();
+
 		const string url = "file:///c:/windows/win.ini";
 		var presentation = UrlSecurityPresentation.FromDisplayUrl(url);
 
@@ -284,6 +487,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlShowsUncFileUrlsAsWindowsPaths()
 	{
+		UseEnglish();
+
 		const string url = "file://server/share/file.txt";
 		var presentation = UrlSecurityPresentation.FromDisplayUrl(url);
 
@@ -301,6 +506,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void FromDisplayUrlSegmentsNonFileUrlsWithoutAuthorityHost()
 	{
+		UseEnglish();
+
 		var presentation = UrlSecurityPresentation.FromDisplayUrl("mailto:user@example.com");
 
 		presentation.SchemeState.Should().Be(UrlSecuritySchemeState.Neutral);
@@ -326,6 +533,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryReportsSanHostMatch()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("example.com", "example.com", "*.example.org");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -348,6 +557,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryReportsWeakCipherStrength()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("example.com", "example.com");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -359,12 +570,15 @@ public class UrlSecurityPresentationTests
 			TlsCipherSuite.TLS_RSA_WITH_AES_128_CBC_SHA
 		);
 
+		summary.CipherStrength.Should().Be(TlsCipherStrength.Weak);
 		summary.ToDisplayText().Should().Contain("Cipher strength: Weak");
 	}
 
 	[Fact]
 	public void TlsCertificateSummaryReportsInsecureProtocol()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("example.com", "example.com");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -382,6 +596,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryDoesNotOvermatchWildcards()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("example.com", "*.example.org");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -399,6 +615,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryOnlyAcceptsHttpsTargets()
 	{
+		UseEnglish();
+
 		var accepted = TlsCertificateSummary.TryCreateTarget("http://example.com", out _, out var errorMessage);
 
 		accepted.Should().BeFalse();
@@ -408,6 +626,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryCanSkipCertificateRecords()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("example.com", "example.com");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -425,6 +645,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryReportsAlignedCaaRecords()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("Let's Encrypt", ["example.com"], includeEmbeddedSct: true);
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -435,6 +657,8 @@ public class UrlSecurityPresentationTests
 			caaRecords: ["0 issue \"letsencrypt.org\""]
 		);
 
+		summary.CertificateAuthorityAuthorization.Should().Be(CertificateAuthorityAuthorizationStatus.Aligned);
+		summary.TransparencyState.Should().Be(CertificateTransparencyState.LooksNormal);
 		summary.ToDisplayText().Should().Contain("CAA: Aligned");
 		summary.ToDisplayText().Should().NotContain("letsencrypt.org");
 		summary.ToDisplayText().Should().Contain("Certificate transparency: Looks normal");
@@ -446,6 +670,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryReportsUnalignedCaaRecords()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("Example CA", "example.com");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -456,6 +682,7 @@ public class UrlSecurityPresentationTests
 			caaRecords: ["0 issue \"letsencrypt.org\""]
 		);
 
+		summary.CertificateAuthorityAuthorization.Should().Be(CertificateAuthorityAuthorizationStatus.Unaligned);
 		summary.ToDisplayText().Should().Contain("CAA: Unaligned");
 		summary.ToDisplayText().Should().NotContain("letsencrypt.org");
 	}
@@ -463,6 +690,8 @@ public class UrlSecurityPresentationTests
 	[Fact]
 	public void TlsCertificateSummaryReportsNoCaaRecords()
 	{
+		UseEnglish();
+
 		using var certificate = CreateCertificate("Example CA", "example.com");
 
 		var summary = TlsCertificateSummary.FromCertificate(
@@ -474,6 +703,32 @@ public class UrlSecurityPresentationTests
 
 		summary.ToDisplayText().Should().Contain("CAA: None");
 	}
+
+	[Fact]
+	public void TlsCertificateSummaryFollowsTheDisplayLanguage()
+	{
+		CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-Hans");
+
+		using var certificate = CreateCertificate("example.com", "example.com");
+
+		var summary = TlsCertificateSummary.FromCertificate(
+			new Uri("https://example.com"),
+			certificate,
+			SslPolicyErrors.None,
+			[],
+			SslProtocols.Tls12,
+			TlsCipherSuite.TLS_RSA_WITH_AES_128_CBC_SHA,
+			certificateRecordsChecked: false
+		);
+
+		summary.CipherStrength.Should().Be(TlsCipherStrength.Weak);
+		summary.ValidationText.Should().Be("有效");
+		summary.CipherStrengthName.Should().Be("弱");
+		summary.CertificateTransparencyText.Should().Be("未检查");
+		summary.ToDisplayText().Should().Contain("密码强度：弱。");
+	}
+
+	private static void UseEnglish() => CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
 	private static X509Certificate2 CreateCertificate(string commonName, params string[] dnsNames) =>
 		CreateCertificate(commonName, dnsNames, includeEmbeddedSct: false);

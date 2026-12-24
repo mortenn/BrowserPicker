@@ -162,17 +162,26 @@
   <data name="Common_Enabled" xml:space="preserve">
     <value>已启用</value>
   </data>
+  <data name="Common_Error" xml:space="preserve">
+    <value>错误</value>
+  </data>
   <data name="Common_Feedback" xml:space="preserve">
     <value>反馈</value>
   </data>
   <data name="Common_Hidden" xml:space="preserve">
     <value>隐藏</value>
   </data>
+  <data name="Common_LabelValue" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
   <data name="Common_Ok" xml:space="preserve">
     <value>确定</value>
   </data>
   <data name="Common_Remove" xml:space="preserve">
     <value>移除</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>保存</value>
   </data>
   <data name="Common_Visible" xml:space="preserve">
     <value>可见</value>
@@ -188,6 +197,12 @@
   </data>
   <data name="Config_Appearance" xml:space="preserve">
     <value>外观</value>
+  </data>
+  <data name="Config_AskOnRuleTie" xml:space="preserve">
+    <value>规则匹配程度相同时显示选择器</value>
+  </data>
+  <data name="Config_AskOnRuleTieToolTip" xml:space="preserve">
+    <value>选中时，如果两条或更多规则对某个 URL 的匹配程度相同，但在浏览器、配置文件、隐私模式、操作或参数上有所不同，则显示选择器。未选中时，直接使用其中一条规则，不会询问。</value>
   </data>
   <data name="Config_AutoCloseOnFocusLost" xml:space="preserve">
     <value>失去焦点时自动关闭</value>
@@ -219,8 +234,20 @@
   <data name="Config_FallbackBrowser" xml:space="preserve">
     <value>备用浏览器：</value>
   </data>
+  <data name="Config_FallbackPrivateMode" xml:space="preserve">
+    <value>以隐私模式打开</value>
+  </data>
+  <data name="Config_FallbackPrivateModeToolTip" xml:space="preserve">
+    <value>选中时，不匹配任何规则的链接将在备用浏览器的隐私模式中打开。没有隐私模式参数的浏览器将正常打开。</value>
+  </data>
   <data name="Config_FontSize" xml:space="preserve">
     <value>字体大小：</value>
+  </data>
+  <data name="Config_ForcePicker" xml:space="preserve">
+    <value>按住以显示选择窗口：</value>
+  </data>
+  <data name="Config_ForcePickerToolTip" xml:space="preserve">
+    <value>打开链接时，若按住所选的键或所选的锁定键已开启，即使规则会自动打开该链接，也会显示选择窗口。</value>
   </data>
   <data name="Config_GroupProfiles" xml:space="preserve">
     <value>将配置文件归入所属浏览器</value>
@@ -342,11 +369,65 @@
   <data name="ConnectionCheck_BeforeYouStart" xml:space="preserve">
     <value>开始之前</value>
   </data>
+  <data name="ConnectionCheck_CaaAligned" xml:space="preserve">
+    <value>一致</value>
+  </data>
+  <data name="ConnectionCheck_CaaNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="ConnectionCheck_CaaUnaligned" xml:space="preserve">
+    <value>不一致</value>
+  </data>
   <data name="ConnectionCheck_CancelCheck" xml:space="preserve">
     <value>取消检查</value>
   </data>
+  <data name="ConnectionCheck_CertificateExpiring" xml:space="preserve">
+    <value>即将过期</value>
+  </data>
+  <data name="ConnectionCheck_CertificateNotYetValid" xml:space="preserve">
+    <value>尚未生效</value>
+  </data>
+  <data name="ConnectionCheck_ChainOk" xml:space="preserve">
+    <value>正常</value>
+  </data>
   <data name="ConnectionCheck_Check" xml:space="preserve">
     <value>检查连接</value>
+  </data>
+  <data name="ConnectionCheck_CipherInsecure" xml:space="preserve">
+    <value>不安全</value>
+  </data>
+  <data name="ConnectionCheck_CipherInsecureDetail" xml:space="preserve">
+    <value>不安全。此连接使用了过时的 TLS 协议。</value>
+  </data>
+  <data name="ConnectionCheck_CipherNotPostQuantum" xml:space="preserve">
+    <value>非后量子</value>
+  </data>
+  <data name="ConnectionCheck_CipherNotPostQuantumDetail" xml:space="preserve">
+    <value>非后量子。未报告明显的弱密码，但这不是现代后量子 TLS 的迹象。</value>
+  </data>
+  <data name="ConnectionCheck_CipherPostQuantum" xml:space="preserve">
+    <value>强</value>
+  </data>
+  <data name="ConnectionCheck_CipherPostQuantumDetail" xml:space="preserve">
+    <value>强。采用现代加密，并带有后量子密钥交换的迹象。</value>
+  </data>
+  <data name="ConnectionCheck_CipherStrongClassical" xml:space="preserve">
+    <value>强（经典）</value>
+  </data>
+  <data name="ConnectionCheck_CipherStrongClassicalDetail" xml:space="preserve">
+    <value>强（经典，非后量子）。采用现代 TLS 加密；未报告后量子密钥交换。</value>
+  </data>
+  <data name="ConnectionCheck_CipherUnknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="ConnectionCheck_CipherUnknownDetail" xml:space="preserve">
+    <value>未知。Browser Picker 无法读取协商的密码套件。</value>
+  </data>
+  <data name="ConnectionCheck_CipherWeak" xml:space="preserve">
+    <value>弱</value>
+  </data>
+  <data name="ConnectionCheck_CipherWeakDetail" xml:space="preserve">
+    <value>弱。协商的密码使用了较旧的加密算法。</value>
   </data>
   <data name="ConnectionCheck_Confirm" xml:space="preserve">
     <value>检查 TLS 证书只会连接目标主机 ({0})。网站和网络代理可能会看到此连接。</value>
@@ -354,8 +435,77 @@
   <data name="ConnectionCheck_ConfirmWithRecords" xml:space="preserve">
     <value>检查 TLS 证书会连接目标主机 ({0})，并可能通过 DNS 查询 CAA 记录。网站、DNS 解析器和网络代理可能会看到此活动。</value>
   </data>
+  <data name="ConnectionCheck_HostMatchNo" xml:space="preserve">
+    <value>否 ({0})</value>
+  </data>
+  <data name="ConnectionCheck_HostMatchYes" xml:space="preserve">
+    <value>是 ({0})</value>
+  </data>
+  <data name="ConnectionCheck_LabelCaa" xml:space="preserve">
+    <value>CAA</value>
+  </data>
+  <data name="ConnectionCheck_LabelCaaAndTransparency" xml:space="preserve">
+    <value>CAA / 证书透明度</value>
+  </data>
+  <data name="ConnectionCheck_LabelCertificateTransparency" xml:space="preserve">
+    <value>证书透明度</value>
+  </data>
+  <data name="ConnectionCheck_LabelChain" xml:space="preserve">
+    <value>证书链</value>
+  </data>
+  <data name="ConnectionCheck_LabelCipherStrength" xml:space="preserve">
+    <value>密码强度</value>
+  </data>
+  <data name="ConnectionCheck_LabelCipherSuite" xml:space="preserve">
+    <value>密码套件</value>
+  </data>
+  <data name="ConnectionCheck_LabelCommonName" xml:space="preserve">
+    <value>公用名</value>
+  </data>
+  <data name="ConnectionCheck_LabelExpires" xml:space="preserve">
+    <value>过期时间</value>
+  </data>
+  <data name="ConnectionCheck_LabelHostMatch" xml:space="preserve">
+    <value>主机匹配</value>
+  </data>
+  <data name="ConnectionCheck_LabelIssuer" xml:space="preserve">
+    <value>颁发者</value>
+  </data>
+  <data name="ConnectionCheck_LabelProtocol" xml:space="preserve">
+    <value>协议</value>
+  </data>
+  <data name="ConnectionCheck_LabelSanDnsNames" xml:space="preserve">
+    <value>SAN DNS 名称</value>
+  </data>
+  <data name="ConnectionCheck_LabelSubject" xml:space="preserve">
+    <value>使用者</value>
+  </data>
+  <data name="ConnectionCheck_LabelTarget" xml:space="preserve">
+    <value>目标</value>
+  </data>
+  <data name="ConnectionCheck_LabelValidation" xml:space="preserve">
+    <value>验证</value>
+  </data>
+  <data name="ConnectionCheck_LabelValidFrom" xml:space="preserve">
+    <value>生效时间</value>
+  </data>
+  <data name="ConnectionCheck_NamesAndMore" xml:space="preserve">
+    <value>{0}，以及另外 {1} 个</value>
+  </data>
   <data name="ConnectionCheck_NetworkDisabled" xml:space="preserve">
     <value>网络检查已在设置中禁用。</value>
+  </data>
+  <data name="ConnectionCheck_NoCertificate" xml:space="preserve">
+    <value>TLS 握手已完成，但没有收到证书。</value>
+  </data>
+  <data name="ConnectionCheck_NotChecked" xml:space="preserve">
+    <value>未检查</value>
+  </data>
+  <data name="ConnectionCheck_RecordsNoCaa" xml:space="preserve">
+    <value>无 CAA</value>
+  </data>
+  <data name="ConnectionCheck_RecordsReview" xml:space="preserve">
+    <value>需复查</value>
   </data>
   <data name="ConnectionCheck_ReportCanceled" xml:space="preserve">
     <value>连接检查已取消或超时。</value>
@@ -363,8 +513,32 @@
   <data name="ConnectionCheck_ReportFailed" xml:space="preserve">
     <value>连接检查失败：{0}</value>
   </data>
+  <data name="ConnectionCheck_ReportHeading" xml:space="preserve">
+    <value>{0} 的连接检查</value>
+  </data>
+  <data name="ConnectionCheck_ReportPrivacy" xml:space="preserve">
+    <value>隐私：此检查只连接了目标主机 ({0}:{1})。网站和网络代理可能会看到此连接。</value>
+  </data>
+  <data name="ConnectionCheck_ReportPrivacyWithRecords" xml:space="preserve">
+    <value>隐私：此检查连接了目标主机 ({0}:{1})，并可能通过 DNS 查询了 CAA 记录。网站、DNS 解析器和网络代理可能会看到此活动。</value>
+  </data>
   <data name="ConnectionCheck_ReviewNote" xml:space="preserve">
     <value>请先阅读隐私说明，准备好后再开始检查。</value>
+  </data>
+  <data name="ConnectionCheck_RowConnection" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="ConnectionCheck_SectionCertificate" xml:space="preserve">
+    <value>证书</value>
+  </data>
+  <data name="ConnectionCheck_SectionEncryption" xml:space="preserve">
+    <value>加密</value>
+  </data>
+  <data name="ConnectionCheck_SectionOverview" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="ConnectionCheck_SectionTransparency" xml:space="preserve">
+    <value>透明度</value>
   </data>
   <data name="ConnectionCheck_StatusCanceled" xml:space="preserve">
     <value>连接检查已取消</value>
@@ -375,11 +549,29 @@
   <data name="ConnectionCheck_StatusFailed" xml:space="preserve">
     <value>连接检查失败</value>
   </data>
+  <data name="ConnectionCheck_StatusLookingUp" xml:space="preserve">
+    <value>正在查询域名信息...</value>
+  </data>
+  <data name="ConnectionCheck_StatusReady" xml:space="preserve">
+    <value>就绪</value>
+  </data>
   <data name="ConnectionCheck_StatusRunning" xml:space="preserve">
     <value>正在检查连接...</value>
   </data>
   <data name="ConnectionCheck_StatusUnavailable" xml:space="preserve">
     <value>无法检查此连接</value>
+  </data>
+  <data name="ConnectionCheck_TargetNoHost" xml:space="preserve">
+    <value>此 URL 不包含可检查的主机名。</value>
+  </data>
+  <data name="ConnectionCheck_TargetNotAbsolute" xml:space="preserve">
+    <value>这不是绝对 URL，因此没有可检查的 TLS 主机。</value>
+  </data>
+  <data name="ConnectionCheck_TargetNotHttps" xml:space="preserve">
+    <value>TLS 证书检查仅适用于 HTTPS URL。此 URL 使用的是 {0}。</value>
+  </data>
+  <data name="ConnectionCheck_TargetNoUrl" xml:space="preserve">
+    <value>没有可检查的 URL。</value>
   </data>
   <data name="ConnectionCheck_ToolTipDefault" xml:space="preserve">
     <value>检查 TLS 证书。这会连接目标主机，网站或代理可能会看到此操作。</value>
@@ -396,6 +588,24 @@
   <data name="ConnectionCheck_ToolTipWarnings" xml:space="preserve">
     <value>连接检查发现警告</value>
   </data>
+  <data name="ConnectionCheck_TransparencyInconclusive" xml:space="preserve">
+    <value>无法确定。证书带有透明度扩展，但 Browser Picker 无法读取其时间戳。</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyNormalMany" xml:space="preserve">
+    <value>看起来正常。证书包含 {0} 个透明度时间戳，最新的为 {1}。</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyNormalOne" xml:space="preserve">
+    <value>看起来正常。证书包含 1 个透明度时间戳，时间为 {0}。</value>
+  </data>
+  <data name="ConnectionCheck_TransparencyNoSct" xml:space="preserve">
+    <value>未找到嵌入的 SCT 扩展</value>
+  </data>
+  <data name="ConnectionCheck_Valid" xml:space="preserve">
+    <value>有效</value>
+  </data>
+  <data name="ConnectionCheck_ValidationProblems" xml:space="preserve">
+    <value>发现问题 ({0})</value>
+  </data>
   <data name="Crash_Details" xml:space="preserve">
     <value>异常详情：</value>
   </data>
@@ -408,6 +618,18 @@
   <data name="Crash_Title" xml:space="preserve">
     <value>发生了未处理的异常</value>
   </data>
+  <data name="Defaults_Action" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="Defaults_ActionToolTip" xml:space="preserve">
+    <value>规则对匹配链接的处理方式：在规则的浏览器中打开、显示选择器，或忽略该链接。</value>
+  </data>
+  <data name="Defaults_Arguments" xml:space="preserve">
+    <value>参数</value>
+  </data>
+  <data name="Defaults_ArgumentsToolTip" xml:space="preserve">
+    <value>可选。此规则额外的命令行参数，添加在 URL 之前。例如 --new-window，或使用 --app= 在应用窗口中打开基于 Chromium 的浏览器。</value>
+  </data>
   <data name="Defaults_Browser" xml:space="preserve">
     <value>浏览器</value>
   </data>
@@ -417,8 +639,23 @@
   <data name="Defaults_MatchBy" xml:space="preserve">
     <value>匹配方式</value>
   </data>
+  <data name="Defaults_NoProfile" xml:space="preserve">
+    <value>（无）</value>
+  </data>
   <data name="Defaults_Pattern" xml:space="preserve">
     <value>模式</value>
+  </data>
+  <data name="Defaults_PatternPlaceholder" xml:space="preserve">
+    <value>模式，例如 example.com</value>
+  </data>
+  <data name="Defaults_PrivateMode" xml:space="preserve">
+    <value>隐私</value>
+  </data>
+  <data name="Defaults_PrivateModeToolTip" xml:space="preserve">
+    <value>选中时，与此规则匹配的链接将在浏览器的隐私模式中打开。没有隐私模式参数的浏览器将正常打开。</value>
+  </data>
+  <data name="Defaults_PrivateModeUnavailableToolTip" xml:space="preserve">
+    <value>此浏览器没有隐私模式参数，因此无法在隐私模式中打开链接。请在浏览器设置的“隐私模式参数”中添加。</value>
   </data>
   <data name="Defaults_Profile" xml:space="preserve">
     <value>配置文件</value>
@@ -606,6 +843,27 @@
   <data name="FileFilter_Json" xml:space="preserve">
     <value>JSON 文件 (*.json)|*.json|所有文件|*.*</value>
   </data>
+  <data name="ForcePickerKeys_Alt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="ForcePickerKeys_AltShift" xml:space="preserve">
+    <value>Alt+Shift</value>
+  </data>
+  <data name="ForcePickerKeys_CapsLock" xml:space="preserve">
+    <value>Caps Lock 已开启</value>
+  </data>
+  <data name="ForcePickerKeys_CtrlAlt" xml:space="preserve">
+    <value>Ctrl+Alt</value>
+  </data>
+  <data name="ForcePickerKeys_CtrlShift" xml:space="preserve">
+    <value>Ctrl+Shift</value>
+  </data>
+  <data name="ForcePickerKeys_NumLock" xml:space="preserve">
+    <value>Num Lock 已开启</value>
+  </data>
+  <data name="ForcePickerKeys_ScrollLock" xml:space="preserve">
+    <value>Scroll Lock 已开启</value>
+  </data>
   <data name="Loading_ScanningUrl" xml:space="preserve">
     <value>正在扫描 URL...</value>
   </data>
@@ -626,6 +884,210 @@
   </data>
   <data name="LogLevel_WarningAndAbove" xml:space="preserve">
     <value>Warning 及以上</value>
+  </data>
+  <data name="Lookup_AgeDays" xml:space="preserve">
+    <value>{0} 天</value>
+  </data>
+  <data name="Lookup_AgeMonths" xml:space="preserve">
+    <value>{0} 个月</value>
+  </data>
+  <data name="Lookup_AgeOneDay" xml:space="preserve">
+    <value>1 天</value>
+  </data>
+  <data name="Lookup_AgeYears" xml:space="preserve">
+    <value>{0} 年</value>
+  </data>
+  <data name="Lookup_CertificateHistoryDisclosure" xml:space="preserve">
+    <value>证书历史查询会把主机名 "{0}" 发送到 crt.sh（由 Sectigo 运营的公开证书透明度搜索服务）。</value>
+  </data>
+  <data name="Lookup_CtFirstCertificateAgo" xml:space="preserve">
+    <value>首个证书签发于 {0}前</value>
+  </data>
+  <data name="Lookup_CtHttpStatus" xml:space="preserve">
+    <value>crt.sh 返回了 {0}。该服务经常繁忙；请稍后再试。</value>
+  </data>
+  <data name="Lookup_CtIssuersMore" xml:space="preserve">
+    <value>{0} 等，另有 {1} 个</value>
+  </data>
+  <data name="Lookup_CtNoCertificates" xml:space="preserve">
+    <value>未找到证书</value>
+  </data>
+  <data name="Lookup_CtNoCertificatesDetail" xml:space="preserve">
+    <value>没有已记录的证书包含此主机名。仅由通配符证书（例如 *.example.com）覆盖的站点不会以自己的名称列出。</value>
+  </data>
+  <data name="Lookup_CtRateLimited" xml:space="preserve">
+    <value>crt.sh 正在限制请求。请稍后再试。</value>
+  </data>
+  <data name="Lookup_CtTimeout" xml:space="preserve">
+    <value>crt.sh 未及时响应。该服务经常繁忙；请稍后再试。</value>
+  </data>
+  <data name="Lookup_CtTitle" xml:space="preserve">
+    <value>证书历史</value>
+  </data>
+  <data name="Lookup_CtUnexpectedAnswer" xml:space="preserve">
+    <value>crt.sh 返回了意外的应答。</value>
+  </data>
+  <data name="Lookup_CtUnreachable" xml:space="preserve">
+    <value>无法连接到 crt.sh，或其应答过大。</value>
+  </data>
+  <data name="Lookup_DateWithAge" xml:space="preserve">
+    <value>{0}（{1}前）</value>
+  </data>
+  <data name="Lookup_NoHost" xml:space="preserve">
+    <value>此地址没有可查询的主机名。</value>
+  </data>
+  <data name="Lookup_NotAvailable" xml:space="preserve">
+    <value>不可用</value>
+  </data>
+  <data name="Lookup_RdapBootstrapFailed" xml:space="preserve">
+    <value>无法加载 IANA 的 RDAP 列表。</value>
+  </data>
+  <data name="Lookup_RdapDisclosure" xml:space="preserve">
+    <value>域名注册查询会把域名 "{0}" 发送给其注册局的 RDAP 服务（通过 data.iana.org 上的 IANA 列表找到）。该服务可能会看到这次查询。</value>
+  </data>
+  <data name="Lookup_RdapHttpStatus" xml:space="preserve">
+    <value>RDAP 服务返回了 {0}。</value>
+  </data>
+  <data name="Lookup_RdapNoDomain" xml:space="preserve">
+    <value>此地址没有可查询的注册域名。</value>
+  </data>
+  <data name="Lookup_RdapNoRegistrationDate" xml:space="preserve">
+    <value>没有注册日期</value>
+  </data>
+  <data name="Lookup_RdapNoService" xml:space="preserve">
+    <value>没有为 .{0} 列出 RDAP 服务。</value>
+  </data>
+  <data name="Lookup_RdapNotFound" xml:space="preserve">
+    <value>注册局没有此域名的记录。</value>
+  </data>
+  <data name="Lookup_RdapRateLimited" xml:space="preserve">
+    <value>RDAP 服务正在限制请求。请稍后再试。</value>
+  </data>
+  <data name="Lookup_RdapRegisteredAgo" xml:space="preserve">
+    <value>注册于 {0}前</value>
+  </data>
+  <data name="Lookup_RdapTimeout" xml:space="preserve">
+    <value>RDAP 服务未及时响应。</value>
+  </data>
+  <data name="Lookup_RdapTitle" xml:space="preserve">
+    <value>域名注册</value>
+  </data>
+  <data name="Lookup_RdapUnexpectedAnswer" xml:space="preserve">
+    <value>RDAP 服务返回了意外的应答。</value>
+  </data>
+  <data name="Lookup_RdapUnreachable" xml:space="preserve">
+    <value>无法连接到 RDAP 服务。</value>
+  </data>
+  <data name="Lookup_RowCertificates" xml:space="preserve">
+    <value>证书数</value>
+  </data>
+  <data name="Lookup_RowDomain" xml:space="preserve">
+    <value>域名</value>
+  </data>
+  <data name="Lookup_RowExpires" xml:space="preserve">
+    <value>到期</value>
+  </data>
+  <data name="Lookup_RowFirstIssued" xml:space="preserve">
+    <value>首次签发</value>
+  </data>
+  <data name="Lookup_RowFirstSeen" xml:space="preserve">
+    <value>首次发现</value>
+  </data>
+  <data name="Lookup_RowHost" xml:space="preserve">
+    <value>主机</value>
+  </data>
+  <data name="Lookup_RowIssuers" xml:space="preserve">
+    <value>签发者</value>
+  </data>
+  <data name="Lookup_RowLastChanged" xml:space="preserve">
+    <value>最后更改</value>
+  </data>
+  <data name="Lookup_RowLatestAdded" xml:space="preserve">
+    <value>最近添加</value>
+  </data>
+  <data name="Lookup_RowLatestIssued" xml:space="preserve">
+    <value>最近签发</value>
+  </data>
+  <data name="Lookup_RowMalwareUrls" xml:space="preserve">
+    <value>恶意软件 URL</value>
+  </data>
+  <data name="Lookup_RowOnlineNow" xml:space="preserve">
+    <value>当前在线</value>
+  </data>
+  <data name="Lookup_RowReference" xml:space="preserve">
+    <value>参考</value>
+  </data>
+  <data name="Lookup_RowRegistered" xml:space="preserve">
+    <value>注册时间</value>
+  </data>
+  <data name="Lookup_RowRegistrar" xml:space="preserve">
+    <value>注册商</value>
+  </data>
+  <data name="Lookup_RowResult" xml:space="preserve">
+    <value>结果</value>
+  </data>
+  <data name="Lookup_RowSource" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="Lookup_RowStatus" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Lookup_RowTags" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Lookup_UrlhausDisclosure" xml:space="preserve">
+    <value>URLhaus 查询会把主机名 "{0}" 和你的 abuse.ch Auth-Key 发送到 URLhaus (abuse.ch)。</value>
+  </data>
+  <data name="Lookup_UrlhausHttpStatus" xml:space="preserve">
+    <value>URLhaus 返回了 {0}。</value>
+  </data>
+  <data name="Lookup_UrlhausInvalidHost" xml:space="preserve">
+    <value>URLhaus 不接受此主机名。</value>
+  </data>
+  <data name="Lookup_UrlhausKeyRejected" xml:space="preserve">
+    <value>URLhaus 不接受已保存的 Auth-Key。</value>
+  </data>
+  <data name="Lookup_UrlhausListed" xml:space="preserve">
+    <value>已列出：此主机曾出现恶意软件</value>
+  </data>
+  <data name="Lookup_UrlhausListedOnline" xml:space="preserve">
+    <value>已列出：当前正在分发恶意软件</value>
+  </data>
+  <data name="Lookup_UrlhausNoKey" xml:space="preserve">
+    <value>请在“设置 &gt; 安全”中保存你的 abuse.ch Auth-Key 以使用 URLhaus。</value>
+  </data>
+  <data name="Lookup_UrlhausNotListed" xml:space="preserve">
+    <value>未列出</value>
+  </data>
+  <data name="Lookup_UrlhausNotListedDetail" xml:space="preserve">
+    <value>URLhaus 没有此主机的恶意软件 URL。这并不表示该站点是安全的：URLhaus 只跟踪恶意软件下载，不跟踪网络钓鱼。</value>
+  </data>
+  <data name="Lookup_UrlhausRateLimited" xml:space="preserve">
+    <value>URLhaus 正在限制请求。请稍后再试。</value>
+  </data>
+  <data name="Lookup_UrlhausTimeout" xml:space="preserve">
+    <value>URLhaus 未及时响应。</value>
+  </data>
+  <data name="Lookup_UrlhausUnexpectedAnswer" xml:space="preserve">
+    <value>URLhaus 返回了意外的应答。</value>
+  </data>
+  <data name="Lookup_UrlhausUnreachable" xml:space="preserve">
+    <value>无法连接到 URLhaus。</value>
+  </data>
+  <data name="MatchType_Contains" xml:space="preserve">
+    <value>包含</value>
+  </data>
+  <data name="MatchType_Folder" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="MatchType_Hostname" xml:space="preserve">
+    <value>主机名</value>
+  </data>
+  <data name="MatchType_Prefix" xml:space="preserve">
+    <value>前缀</value>
+  </data>
+  <data name="MatchType_Regex" xml:space="preserve">
+    <value>正则表达式</value>
   </data>
   <data name="Picker_AlwaysAsk" xml:space="preserve">
     <value>总是询问</value>
@@ -659,6 +1121,45 @@
   </data>
   <data name="Picker_ShowProfiles" xml:space="preserve">
     <value>显示配置文件</value>
+  </data>
+  <data name="Picker_UrlLabelHighlightedDomain" xml:space="preserve">
+    <value>突出显示的域名</value>
+  </data>
+  <data name="Picker_UrlLabelHost" xml:space="preserve">
+    <value>主机</value>
+  </data>
+  <data name="Picker_UrlLabelIdnAscii" xml:space="preserve">
+    <value>IDN ASCII</value>
+  </data>
+  <data name="Picker_UrlLabelNote" xml:space="preserve">
+    <value>注意</value>
+  </data>
+  <data name="Picker_UrlLabelPath" xml:space="preserve">
+    <value>路径</value>
+  </data>
+  <data name="Picker_UrlLabelScheme" xml:space="preserve">
+    <value>协议方案</value>
+  </data>
+  <data name="Picker_UrlLabelUrl" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="Picker_UrlNoNetworkRequest" xml:space="preserve">
+    <value>未发出任何网络请求。</value>
+  </data>
+  <data name="Picker_UrlNotAbsolute" xml:space="preserve">
+    <value>此文本不是绝对 URL。</value>
+  </data>
+  <data name="Picker_UrlNothingToInspect" xml:space="preserve">
+    <value>没有可检查的 URL。</value>
+  </data>
+  <data name="Picker_UrlSchemeHttp" xml:space="preserve">
+    <value>HTTP（未加密）</value>
+  </data>
+  <data name="Picker_UrlSchemeHttps" xml:space="preserve">
+    <value>HTTPS（安全协议方案；未检查 TLS）</value>
+  </data>
+  <data name="Picker_UrlSchemeLocal" xml:space="preserve">
+    <value>{0}（本地协议方案）</value>
   </data>
   <data name="Privacy_OpenInPrivacyMode" xml:space="preserve">
     <value>以隐私模式打开</value>
@@ -699,6 +1200,15 @@
   <data name="Registration_Unregister" xml:space="preserve">
     <value>为当前用户取消注册</value>
   </data>
+  <data name="RuleAction_DoNothing" xml:space="preserve">
+    <value>不执行任何操作</value>
+  </data>
+  <data name="RuleAction_Open" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="RuleAction_ShowPicker" xml:space="preserve">
+    <value>显示选择器</value>
+  </data>
   <data name="Security_ApplyProfile" xml:space="preserve">
     <value>应用预设</value>
   </data>
@@ -716,6 +1226,24 @@
   </data>
   <data name="Security_IncludeCertificateRecordsToolTip" xml:space="preserve">
     <value>仅在单击“检查连接”时使用。CAA 需要进行 DNS 查询；CT 会检查证书中嵌入的证书透明度证据。</value>
+  </data>
+  <data name="Security_LookupCrtSh" xml:space="preserve">
+    <value>查询证书历史 (crt.sh)</value>
+  </data>
+  <data name="Security_LookupCrtShToolTip" xml:space="preserve">
+    <value>仅在你点击“检查连接”时使用。会把主机名（例如 www.example.com）而不是完整 URL 发送到 crt.sh（由 Sectigo 运营的公开证书透明度搜索服务）。</value>
+  </data>
+  <data name="Security_LookupDomainRegistration" xml:space="preserve">
+    <value>查询域名注册信息 (RDAP)</value>
+  </data>
+  <data name="Security_LookupDomainRegistrationToolTip" xml:space="preserve">
+    <value>仅在你点击“检查连接”时使用。会把域名（例如 example.com）而不是完整 URL 发送给 IANA 列出的注册局 RDAP 服务。</value>
+  </data>
+  <data name="Security_LookupUrlhaus" xml:space="preserve">
+    <value>在 URLhaus (abuse.ch) 上查询主机</value>
+  </data>
+  <data name="Security_LookupUrlhausToolTip" xml:space="preserve">
+    <value>仅在你点击“检查连接”时使用。会把主机名（例如 www.example.com）和你自己的 abuse.ch Auth-Key 发送到 URLhaus，该服务跟踪传播恶意软件的网站。</value>
   </data>
   <data name="Security_ManualProbes" xml:space="preserve">
     <value>手动探测</value>
@@ -756,6 +1284,21 @@
   <data name="Security_SkipConfirmationToolTip" xml:space="preserve">
     <value>单击挂锁图标时立即开始连接检查。</value>
   </data>
+  <data name="Security_UrlhausAuthKey" xml:space="preserve">
+    <value>Auth-Key：</value>
+  </data>
+  <data name="Security_UrlhausAuthKeyToolTip" xml:space="preserve">
+    <value>粘贴你的 abuse.ch Auth-Key。它保存在 Windows 凭据管理器中，而不是设置文件中。</value>
+  </data>
+  <data name="Security_UrlhausKeyMissing" xml:space="preserve">
+    <value>尚未保存 Auth-Key。可以从 abuse.ch 身份验证门户免费获取。</value>
+  </data>
+  <data name="Security_UrlhausKeySaved" xml:space="preserve">
+    <value>Auth-Key 已保存在 Windows 凭据管理器中。</value>
+  </data>
+  <data name="SettingsFile_LoadError" xml:space="preserve">
+    <value>Browser Picker 无法加载设置文件。在修复该文件之前，你在这里所做的更改不会被保存。你保存该文件后，Browser Picker 会立即重新加载它。</value>
+  </data>
   <data name="Shorteners_Additional" xml:space="preserve">
     <value>其他短链接服务</value>
   </data>
@@ -777,14 +1320,32 @@
   <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
     <value>Browser Picker 启动时检测到：{0}</value>
   </data>
+  <data name="TestDefaults_DoNothing" xml:space="preserve">
+    <value>无（忽略该链接）</value>
+  </data>
   <data name="TestDefaults_Matched" xml:space="preserve">
     <value>匹配的默认浏览器：</value>
+  </data>
+  <data name="TestDefaults_PrivateMode" xml:space="preserve">
+    <value>{0}（隐私模式）</value>
   </data>
   <data name="TestDefaults_SourceApp" xml:space="preserve">
     <value>来源应用：</value>
   </data>
+  <data name="TestDefaults_UnknownSourceApp" xml:space="preserve">
+    <value>（未知）</value>
+  </data>
   <data name="TestDefaults_Url" xml:space="preserve">
     <value>URL：</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>跟随系统</value>
   </data>
   <data name="UrlEditor_Heading" xml:space="preserve">
     <value>编辑目标 URL</value>
