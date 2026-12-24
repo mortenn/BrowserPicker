@@ -892,13 +892,14 @@ public sealed class ConfigurationViewModel : ModelBase
 				UpdateCheckStatus = Strings.Security_UpdateCheckNothingNewer;
 			}
 		}
-		catch (OperationCanceledException)
+		catch (Exception) when (cancellationToken.IsCancellationRequested)
 		{
 			// The settings window closed, or the option was turned off.
 		}
 		catch (Exception exception)
 		{
 			logger.LogUpdateCheckFailed(exception.GetType().Name);
+			UpdateCheckStatus = Strings.Security_UpdateCheckFailed;
 		}
 	}
 
