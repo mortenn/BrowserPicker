@@ -479,18 +479,6 @@ public sealed class ApplicationViewModel : ModelBase
 				last_match_description += " (private mode)";
 			}
 		}
-		else if (
-			Configuration.Settings.UseFallbackDefault
-			&& !string.IsNullOrWhiteSpace(Configuration.Settings.DefaultBrowser)
-		)
-		{
-			matchedKey = Configuration.Settings.DefaultBrowser;
-			matchedPrivate = Configuration.Settings.DefaultBrowserPrivateMode;
-			matchedSource = "fallback";
-			last_match_description = matchedPrivate
-				? "fallback default browser (private mode)"
-				: "fallback default browser";
-		}
 
 		Logger.LogAutomationMatchedKey(matchedKey, matchedSource ?? "none");
 		var source = matchedSource switch
