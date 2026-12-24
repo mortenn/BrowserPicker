@@ -4,10 +4,8 @@ using System.Text;
 
 namespace BrowserPicker.Common;
 
-/// <summary>
-/// Finds host labels that mix writing systems, such as Latin letters with Cyrillic look-alikes.
-/// </summary>
-internal static class HostLabelScripts
+// Finds host labels that mix writing systems, such as Latin letters with Cyrillic look-alikes.
+public sealed partial record UrlSecurityPresentation
 {
 	private enum Script
 	{
@@ -160,7 +158,7 @@ internal static class HostLabelScripts
 	/// True when the label combines scripts that are not normally written together.
 	/// </summary>
 	/// <param name="label">One label of a host name, in Unicode rather than punycode.</param>
-	internal static bool IsMixed(string label)
+	private static bool MixesScripts(string label)
 	{
 		var scripts = new HashSet<Script>();
 		foreach (var rune in label.EnumerateRunes())

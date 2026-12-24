@@ -33,7 +33,7 @@ public sealed record UrlDisplaySegment(string Text, UrlDisplaySegmentKind Kind);
 
 public sealed record UrlToolTipLine(string Label, string Value);
 
-public sealed record UrlSecurityPresentation(
+public sealed partial record UrlSecurityPresentation(
 	IReadOnlyList<UrlDisplaySegment> Segments,
 	string SchemeLabel,
 	UrlSecuritySchemeState SchemeState,
@@ -276,7 +276,7 @@ public sealed record UrlSecurityPresentation(
 			yield return string.Format(Strings.Picker_UrlNotePort, uri.Port, uri.Scheme.ToUpperInvariant());
 		}
 
-		foreach (var label in unicodeHost.Split('.').Where(HostLabelScripts.IsMixed))
+		foreach (var label in unicodeHost.Split('.').Where(MixesScripts))
 		{
 			yield return string.Format(Strings.Picker_UrlNoteMixedScripts, label);
 		}
