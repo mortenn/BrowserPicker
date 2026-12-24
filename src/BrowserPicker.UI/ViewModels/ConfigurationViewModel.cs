@@ -1401,9 +1401,21 @@ public sealed class ConfigurationViewModel : ModelBase
 	}
 
 	/// <summary>
-	/// The source app detected when Browser Picker started, for display in the tester.
+	/// The source app detected when Browser Picker started and what identified it, for display in the tester.
 	/// </summary>
-	public string DetectedSourceApp => ParentViewModel.SourceApp ?? Strings.TestDefaults_UnknownSourceApp;
+	public string DetectedSourceApp =>
+		ParentViewModel.SourceAppSignal switch
+		{
+			SourceAppSignal.ForegroundWindow => string.Format(
+				Strings.TestDefaults_DetectedFromForeground,
+				ParentViewModel.SourceApp
+			),
+			SourceAppSignal.ParentProcess => string.Format(
+				Strings.TestDefaults_DetectedFromParent,
+				ParentViewModel.SourceApp
+			),
+			_ => Strings.TestDefaults_UnknownSourceApp,
+		};
 
 	/// <summary>
 	/// The browser name that would be selected for <see cref="TestDefaultsURL"/> based on configured defaults only.

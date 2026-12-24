@@ -33,7 +33,12 @@ public partial class App
 	public static IBrowserPickerConfiguration? Settings { get; set; }
 
 	/// <summary>
-	/// Process name of the app that owned the foreground window when Browser Picker started, or null when unknown.
+	/// What identified <see cref="SourceApp"/>.
+	/// </summary>
+	public static SourceAppSignal SourceAppSignal { get; set; }
+
+	/// <summary>
+	/// Process name of the app that opened the link, detected when Browser Picker started, or null when unknown.
 	/// </summary>
 	public static string? SourceApp { get; set; }
 

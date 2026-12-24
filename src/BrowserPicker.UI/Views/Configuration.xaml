@@ -1075,7 +1075,8 @@
 							Grid.Column="1"
 							Margin="8,2,0,4"
 							Opacity="0.75"
-							Text="{Binding DetectedSourceApp, StringFormat={x:Static res:Strings.TestDefaults_DetectedSourceApp}}" />
+							Text="{Binding DetectedSourceApp, StringFormat={x:Static res:Strings.TestDefaults_DetectedSourceApp}}"
+							TextWrapping="Wrap" />
 
 						<TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static res:Strings.TestDefaults_Matched}" />
 						<TextBlock
