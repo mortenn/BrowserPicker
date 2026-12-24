@@ -684,16 +684,30 @@
 							<CheckBox Content="{x:Static res:Strings.Security_LookupDomainRegistration}" IsChecked="{Binding Settings.LookupDomainRegistration}" ToolTip="{x:Static res:Strings.Security_LookupDomainRegistrationToolTip}" />
 							<CheckBox Content="{x:Static res:Strings.Security_LookupCrtSh}" IsChecked="{Binding Settings.LookupCrtSh}" ToolTip="{x:Static res:Strings.Security_LookupCrtShToolTip}" />
 							<CheckBox Content="{x:Static res:Strings.Security_LookupUrlhaus}" IsChecked="{Binding Settings.LookupUrlhaus}" ToolTip="{x:Static res:Strings.Security_LookupUrlhausToolTip}" />
-							<StackPanel Margin="20,0,0,8">
+							<StackPanel Margin="20,0,0,8" DataContext="{Binding UrlhausKey}">
 								<StackPanel Orientation="Horizontal">
 									<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Security_UrlhausAuthKey}" />
-									<TextBox Width="220" Text="{Binding UrlhausKeyInput, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.Security_UrlhausAuthKeyToolTip}" />
-									<Button Margin="4,0,0,0" Command="{Binding SaveUrlhausKey}" Content="{x:Static res:Strings.Common_Save}" />
-									<Button Margin="4,0,0,0" Command="{Binding RemoveUrlhausKey}" Content="{x:Static res:Strings.Common_Remove}" />
+									<TextBox Width="220" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.Security_UrlhausAuthKeyToolTip}" />
+									<Button Margin="4,0,0,0" Command="{Binding Save}" Content="{x:Static res:Strings.Common_Save}" />
+									<Button Margin="4,0,0,0" Command="{Binding Remove}" Content="{x:Static res:Strings.Common_Remove}" />
 								</StackPanel>
 								<TextBlock Margin="0,4,0,0" TextWrapping="Wrap">
-									<Run Text="{Binding UrlhausKeyStatus, Mode=OneWay}" />
+									<Run Text="{Binding Status, Mode=OneWay}" />
 									<Hyperlink NavigateUri="https://auth.abuse.ch/" RequestNavigate="OnRequestNavigate">auth.abuse.ch</Hyperlink>
+								</TextBlock>
+							</StackPanel>
+							<CheckBox Content="{x:Static res:Strings.Security_LookupVirusTotal}" IsChecked="{Binding Settings.LookupVirusTotal}" ToolTip="{x:Static res:Strings.Security_LookupVirusTotalToolTip}" />
+							<StackPanel Margin="20,0,0,8" DataContext="{Binding VirusTotalKey}">
+								<TextBlock Margin="0,0,0,4" Text="{x:Static res:Strings.Security_VirusTotalTerms}" TextWrapping="Wrap" />
+								<StackPanel Orientation="Horizontal">
+									<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Security_VirusTotalKey}" />
+									<TextBox Width="220" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.Security_VirusTotalKeyToolTip}" />
+									<Button Margin="4,0,0,0" Command="{Binding Save}" Content="{x:Static res:Strings.Common_Save}" />
+									<Button Margin="4,0,0,0" Command="{Binding Remove}" Content="{x:Static res:Strings.Common_Remove}" />
+								</StackPanel>
+								<TextBlock Margin="0,4,0,0" TextWrapping="Wrap">
+									<Run Text="{Binding Status, Mode=OneWay}" />
+									<Hyperlink NavigateUri="https://www.virustotal.com/" RequestNavigate="OnRequestNavigate">virustotal.com</Hyperlink>
 								</TextBlock>
 							</StackPanel>
 							<CheckBox Content="{x:Static res:Strings.Security_HideConnectionCheck}" IsChecked="{Binding Settings.HideManualConnectionCheck}" ToolTip="{x:Static res:Strings.Security_HideConnectionCheckToolTip}" />

@@ -869,6 +869,7 @@ public sealed class FeedbackViewModel : ModelBase
 		public bool LookupDomainRegistration { get; set; }
 		public bool LookupCrtSh { get; set; }
 		public bool LookupUrlhaus { get; set; }
+		public bool LookupVirusTotal { get; set; }
 		public string[] UrlShorteners { get; set; } = [.. UrlHandler.DefaultUrlShorteners, "example.com"];
 		public List<BrowserModel> BrowserList { get; } =
 		[

@@ -6,21 +6,36 @@ using System.Text;
 namespace BrowserPicker.Windows;
 
 /// <summary>
-/// Keeps the user's abuse.ch Auth-Key in Windows Credential Manager, for the current user on this computer.
+/// Keeps the API key the user brought for a lookup service in Windows Credential Manager, for the current user
+/// on this computer.
 /// It is never written to settings.json, so exports, backups, copied settings and feedback reports don't contain it.
 /// </summary>
-public static class UrlhausAuthKey
+public sealed class StoredApiKey
 {
-	public const string TargetName = "BrowserPicker:URLhaus Auth-Key";
+	public static readonly StoredApiKey Urlhaus = new("BrowserPicker:URLhaus Auth-Key", "abuse.ch");
+	public static readonly StoredApiKey VirusTotal = new("BrowserPicker:VirusTotal API key", "VirusTotal");
 
 	private const uint CredTypeGeneric = 1;
 	private const uint CredPersistLocalMachine = 2;
 	private const int ErrorNotFound = 1168;
 
+	private readonly string user_name;
+
+	private StoredApiKey(string targetName, string userName)
+	{
+		TargetName = targetName;
+		user_name = userName;
+	}
+
+	/// <summary>
+	/// The name of the Credential Manager entry. Changing it loses the keys people have saved.
+	/// </summary>
+	public string TargetName { get; }
+
 	/// <summary>
 	/// The saved key, or null when none is saved or it can't be read.
 	/// </summary>
-	public static string? Read()
+	public string? Read()
 	{
 		if (!CredRead(TargetName, CredTypeGeneric, 0, out var pointer))
 		{
@@ -47,7 +62,7 @@ public static class UrlhausAuthKey
 	/// <summary>
 	/// Saves or replaces the key. Returns false when Windows refuses to store it.
 	/// </summary>
-	public static bool Save(string key)
+	public bool Save(string key)
 	{
 		key = key.Trim();
 		if (key.Length == 0)
@@ -67,7 +82,7 @@ public static class UrlhausAuthKey
 				CredentialBlobSize = (uint)bytes.Length,
 				CredentialBlob = blob,
 				Persist = CredPersistLocalMachine,
-				UserName = "abuse.ch",
+				UserName = user_name,
 			};
 			return CredWrite(ref credential, 0);
 		}
@@ -82,8 +97,7 @@ public static class UrlhausAuthKey
 	/// <summary>
 	/// Removes the key. Returns true when no key is left.
 	/// </summary>
-	public static bool Delete() =>
-		CredDelete(TargetName, CredTypeGeneric, 0) || Marshal.GetLastWin32Error() == ErrorNotFound;
+	public bool Delete() => CredDelete(TargetName, CredTypeGeneric, 0) || Marshal.GetLastWin32Error() == ErrorNotFound;
 
 	[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
 	private struct Credential
