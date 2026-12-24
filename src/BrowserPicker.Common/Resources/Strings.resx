@@ -1053,6 +1053,24 @@
   <data name="Picker_RememberFolderToolTip" xml:space="preserve">
     <value>Open files from this folder and its subfolders with the browser you pick now.</value>
   </data>
+  <data name="Picker_RememberOnlyFromApp" xml:space="preserve">
+    <value>Only from {0}</value>
+  </data>
+  <data name="Picker_RememberOnlyFromAppToolTip" xml:space="preserve">
+    <value>Only remember this for links opened from {0}. Links from other apps are not affected.</value>
+  </data>
+  <data name="Picker_RememberScope" xml:space="preserve">
+    <value>What to remember</value>
+  </data>
+  <data name="Picker_RememberScopeDomain" xml:space="preserve">
+    <value>Whole domain</value>
+  </data>
+  <data name="Picker_RememberScopeHost" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="Picker_RememberScopePath" xml:space="preserve">
+    <value>This path</value>
+  </data>
   <data name="Picker_ShowProfiles" xml:space="preserve">
     <value>Show profiles</value>
   </data>

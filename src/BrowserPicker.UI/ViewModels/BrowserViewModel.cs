@@ -652,12 +652,7 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 				}
 			}
 
-			parent_view_model.Configuration.UrlOpened(
-				parent_view_model.Url.HostName,
-				parent_view_model.Url.RegistrableDomain,
-				parent_view_model.Url.FolderPath,
-				Model.Id
-			);
+			parent_view_model.Configuration.UrlOpened(Model.Id);
 
 			var profileArgs = profile?.CommandArgs ?? string.Empty;
 			var privacyArgs = JoinArguments(privacy ? Model.PrivacyArgs : null, arguments);

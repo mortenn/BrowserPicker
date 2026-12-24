@@ -1053,6 +1053,24 @@
   <data name="Picker_RememberFolderToolTip" xml:space="preserve">
     <value>用你现在选择的浏览器打开此文件夹及其子文件夹中的文件。</value>
   </data>
+  <data name="Picker_RememberOnlyFromApp" xml:space="preserve">
+    <value>仅限来自 {0} 的链接</value>
+  </data>
+  <data name="Picker_RememberOnlyFromAppToolTip" xml:space="preserve">
+    <value>仅对从 {0} 打开的链接记住此选择，不影响来自其他应用的链接。</value>
+  </data>
+  <data name="Picker_RememberScope" xml:space="preserve">
+    <value>要记住的范围</value>
+  </data>
+  <data name="Picker_RememberScopeDomain" xml:space="preserve">
+    <value>整个域名</value>
+  </data>
+  <data name="Picker_RememberScopeHost" xml:space="preserve">
+    <value>主机</value>
+  </data>
+  <data name="Picker_RememberScopePath" xml:space="preserve">
+    <value>此路径</value>
+  </data>
   <data name="Picker_ShowProfiles" xml:space="preserve">
     <value>显示配置文件</value>
   </data>

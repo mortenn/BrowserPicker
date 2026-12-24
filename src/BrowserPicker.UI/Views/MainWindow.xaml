@@ -19,6 +19,7 @@
 	ContentRendered="MainWindow_ContentRendered"
 	KeyDown="MainWindow_OnKeyDown"
 	Loaded="MainWindow_Loaded"
+	PreviewKeyDown="MainWindow_OnPreviewKeyDown"
 	PreviewKeyUp="MainWindow_OnPreviewKeyUp"
 	ResizeMode="CanResize"
 	ShowInTaskbar="False"

@@ -27,7 +27,6 @@ public class UrlHandlerTests
 
 		handler.TargetURL.Should().Be("https://www.github.com/mortenn/BrowserPicker");
 		handler.HostName.Should().Be("www.github.com");
-		handler.CanRememberChoice.Should().BeTrue();
 	}
 
 	[Fact]
