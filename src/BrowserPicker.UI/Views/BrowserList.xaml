@@ -648,71 +648,93 @@
 				Grid.Row="1"
 				Grid.Column="0"
 				Grid.ColumnSpan="2"
-				Width="350"
+				Width="370"
 				Margin="0,4,0,0"
-				HorizontalAlignment="Left">
+				HorizontalAlignment="Left"
+				DataContext="{Binding Configuration.Remember}">
+				<StackPanel.Resources>
+					<BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
+				</StackPanel.Resources>
 				<StackPanel.Style>
 					<Style TargetType="StackPanel">
 						<Setter Property="Visibility" Value="Visible" />
 						<Style.Triggers>
-							<DataTrigger Binding="{Binding Url.CanRememberChoice}" Value="False">
+							<DataTrigger Binding="{Binding CanRemember}" Value="False">
 								<Setter Property="Visibility" Value="Collapsed" />
 							</DataTrigger>
 						</Style.Triggers>
 					</Style>
 				</StackPanel.Style>
-				<CheckBox IsChecked="{Binding Configuration.AutoAddDefault}">
-					<StackPanel Orientation="Horizontal">
-						<TextBlock Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" Text="{x:Static res:Strings.Picker_Remember}" />
-						<TextBlock Style="{StaticResource RememberValueTextBlockStyle}" Text="{Binding Url.HostName}" ToolTip="{Binding Url.HostName}" />
-					</StackPanel>
-				</CheckBox>
-				<StackPanel Margin="0,2,0,0">
-					<StackPanel.Style>
-						<Style TargetType="StackPanel">
+				<Grid>
+					<Grid.Style>
+						<Style TargetType="Grid">
 							<Setter Property="Visibility" Value="Visible" />
 							<Style.Triggers>
-								<DataTrigger Binding="{Binding Url.CanRememberRegistrableDomain}" Value="False">
+								<DataTrigger Binding="{Binding IsFolder}" Value="True">
 									<Setter Property="Visibility" Value="Collapsed" />
 								</DataTrigger>
 							</Style.Triggers>
 						</Style>
-					</StackPanel.Style>
-					<CheckBox IsChecked="{Binding Configuration.AutoAddRegistrableDefault}">
+					</Grid.Style>
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition Width="*" />
+					</Grid.ColumnDefinitions>
+					<CheckBox MinWidth="0" VerticalAlignment="Center" AutomationProperties.Name="{Binding Description, Mode=OneWay}" IsChecked="{Binding Enabled}">
 						<StackPanel Orientation="Horizontal">
 							<TextBlock Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" Text="{x:Static res:Strings.Picker_Remember}" />
-							<TextBlock Style="{StaticResource RememberValueTextBlockStyle}" Text="{Binding Url.RegistrableDomain, Mode=OneWay}" ToolTip="{Binding Url.RegistrableDomain}" />
+							<TextBlock Style="{StaticResource RememberValueTextBlockStyle}" Text="{Binding SelectedScope.Pattern, Mode=OneWay}" ToolTip="{Binding SelectedScope.Pattern}" Visibility="{Binding HasSingleScope, Converter={StaticResource VisibleWhenTrue}}" />
 						</StackPanel>
 					</CheckBox>
-				</StackPanel>
-			</StackPanel>
-			<!--  Local and network files have no host name, so their folder is offered instead of the panel above.  -->
-			<StackPanel
-				Grid.Row="1"
-				Grid.Column="0"
-				Grid.ColumnSpan="2"
-				Width="350"
-				Margin="0,4,0,0"
-				HorizontalAlignment="Left">
-				<StackPanel.Style>
-					<Style TargetType="StackPanel">
-						<Setter Property="Visibility" Value="Visible" />
-						<Style.Triggers>
-							<DataTrigger Binding="{Binding Url.CanRememberFolder}" Value="False">
-								<Setter Property="Visibility" Value="Collapsed" />
-							</DataTrigger>
-						</Style.Triggers>
-					</Style>
-				</StackPanel.Style>
-				<CheckBox IsChecked="{Binding Configuration.AutoAddFolderDefault}" ToolTip="{x:Static res:Strings.Picker_RememberFolderToolTip}">
+					<!--  Shown when there is something to choose from. Text search is off, so the picker's number keys don't change the selection.  -->
+					<ComboBox
+						Grid.Column="1"
+						VerticalAlignment="Center"
+						AutomationProperties.Name="{x:Static res:Strings.Picker_RememberScope}"
+						IsTextSearchEnabled="False"
+						ItemsSource="{Binding Scopes}"
+						SelectedItem="{Binding SelectedScope}"
+						ToolTip="{Binding SelectedScope.Pattern}"
+						Visibility="{Binding HasSeveralScopes, Converter={StaticResource VisibleWhenTrue}}">
+						<ComboBox.ItemTemplate>
+							<DataTemplate>
+								<StackPanel MaxWidth="600">
+									<TextBlock Text="{Binding Pattern, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+									<TextBlock FontSize="11" Opacity="0.65" Text="{Binding Label, Mode=OneWay}">
+										<TextBlock.Style>
+											<Style TargetType="TextBlock">
+												<Style.Triggers>
+													<!--  Only in the open list, not in the closed box.  -->
+													<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" Value="{x:Null}">
+														<Setter Property="Visibility" Value="Collapsed" />
+													</DataTrigger>
+												</Style.Triggers>
+											</Style>
+										</TextBlock.Style>
+									</TextBlock>
+								</StackPanel>
+							</DataTemplate>
+						</ComboBox.ItemTemplate>
+					</ComboBox>
+				</Grid>
+				<!--  Local and network files have no host name, so their folder is offered instead of the scopes above.  -->
+				<CheckBox AutomationProperties.Name="{Binding Description, Mode=OneWay}" IsChecked="{Binding Enabled}" ToolTip="{x:Static res:Strings.Picker_RememberFolderToolTip}" Visibility="{Binding IsFolder, Converter={StaticResource VisibleWhenTrue}}">
 					<Grid>
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="*" />
 						</Grid.ColumnDefinitions>
 						<TextBlock Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" Text="{x:Static res:Strings.Picker_RememberFolder}" />
-						<TextBlock Grid.Column="1" Style="{StaticResource RememberValueTextBlockStyle}" Text="{Binding Url.FolderPath, Mode=OneWay, Converter={StaticResource CompactPathConverter}, ConverterParameter=32}" ToolTip="{Binding Url.FolderPath}" />
+						<TextBlock Grid.Column="1" Style="{StaticResource RememberValueTextBlockStyle}" Text="{Binding SelectedScope.Pattern, Mode=OneWay, Converter={StaticResource CompactPathConverter}, ConverterParameter=32}" ToolTip="{Binding SelectedScope.Pattern}" />
 					</Grid>
+				</CheckBox>
+				<CheckBox
+					Margin="0,2,0,0"
+					AutomationProperties.Name="{Binding OnlyFromSourceAppLabel, Mode=OneWay}"
+					IsChecked="{Binding OnlyFromSourceApp}"
+					ToolTip="{Binding OnlyFromSourceAppToolTip, Mode=OneWay}"
+					Visibility="{Binding HasSourceApp, Converter={StaticResource VisibleWhenTrue}}">
+					<TextBlock Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" Text="{Binding OnlyFromSourceAppLabel, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
 				</CheckBox>
 			</StackPanel>
 		</Grid>

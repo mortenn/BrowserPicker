@@ -577,8 +577,6 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			{
 				OnPropertyChanged(nameof(DisplayURL));
 				OnPropertyChanged(nameof(SecurityPresentation));
-				OnPropertyChanged(nameof(RegistrableDomain));
-				OnPropertyChanged(nameof(CanRememberRegistrableDomain));
 			}
 		}
 	}
@@ -598,44 +596,8 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 	public string? HostName
 	{
 		get => host_name;
-		set
-		{
-			if (SetProperty(ref host_name, value))
-			{
-				OnPropertyChanged(nameof(CanRememberChoice));
-				OnPropertyChanged(nameof(CanRememberRegistrableDomain));
-				OnPropertyChanged(nameof(FolderPath));
-				OnPropertyChanged(nameof(CanRememberFolder));
-			}
-		}
+		set => SetProperty(ref host_name, value);
 	}
-
-	/// <summary>
-	/// True when the current URL has a host that can be stored as a hostname default.
-	/// </summary>
-	public bool CanRememberChoice => !string.IsNullOrWhiteSpace(HostName);
-
-	/// <summary>
-	/// Folder of the current URL when it is a local or network file (for example <c>C:\Reports\</c>); otherwise null.
-	/// </summary>
-	public string? FolderPath => FileFolder.Of(uri);
-
-	/// <summary>
-	/// True when the current URL is a file whose folder can be stored as a <see cref="MatchType.Folder"/> default.
-	/// </summary>
-	public bool CanRememberFolder => FolderPath != null;
-
-	/// <summary>
-	/// Registrable domain derived from the current display URL, if it can be classified locally.
-	/// </summary>
-	public string? RegistrableDomain => SecurityPresentation.RegistrableDomain;
-
-	/// <summary>
-	/// True when the registrable domain is a useful broader default than the full host.
-	/// </summary>
-	public bool CanRememberRegistrableDomain =>
-		!string.IsNullOrWhiteSpace(RegistrableDomain)
-		&& !string.Equals(RegistrableDomain, HostName, StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>
 	/// Favicon image bytes loaded from the target page, if available.
