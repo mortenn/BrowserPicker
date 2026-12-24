@@ -377,6 +377,33 @@ public sealed class RuleScheduleTests : IDisposable
 		settings.Defaults.Single().Schedules.Should().ContainKey("Lunch");
 	}
 
+	[Fact]
+	public void ImportingHandlesUnreadableAndRepeatedSchedulesLikeLoading()
+	{
+		var settings = Load("", "");
+
+		settings.TryImportSettingsJson(
+			"""
+			{
+			  "BrowserList": [{ "Name": "Firefox", "Id": "firefox", "Executable": "firefox.exe", "Profiles": [] }],
+			  "Defaults": [
+			    { "Type": "Hostname", "Pattern": "example.com", "Browser": "firefox", "Schedules": { "Lunch": false } }
+			  ],
+			  "Schedules": [
+			    { "Name": "Bad", "Days": ["Mon"] },
+			    { "Name": "Lunch", "Days": ["Friday"] },
+			    { "Name": "Lunch", "Days": ["Monday"] }
+			  ]
+			}
+			""",
+			"test"
+		);
+
+		settings.Schedules.Select(s => s.Id).Should().Equal("Lunch", "Lunch-2");
+		settings.Schedules[0].Days.Should().Equal(DayOfWeek.Friday);
+		settings.Defaults.Single().Schedules.Should().Equal(new Dictionary<string, bool> { ["Lunch"] = false });
+	}
+
 	private JsonAppSettings Load(string rule, string schedule)
 	{
 		Directory.CreateDirectory(directory);

@@ -364,7 +364,7 @@ public static partial class LoggingExtensions
 	[LoggerMessage(
 		EventId = 1121,
 		Level = LogLevel.Warning,
-		Message = "Skipped schedule {Number} in the settings, because it could not be read"
+		Message = "Skipped schedule {Number} in the settings, because it could not be read. It will be gone from the file the next time the settings are saved"
 	)]
 	public static partial void LogSettingsScheduleSkipped(this ILogger logger, Exception? exception, int number);
 
