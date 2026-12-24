@@ -318,6 +318,10 @@ public sealed class ConfigurationViewModel : ModelBase
 					item.Profile = null;
 				}
 				break;
+
+			case nameof(DefaultSetting.Enabled):
+				OnTestDefaultsStateChanged();
+				break;
 		}
 	}
 
@@ -1292,6 +1296,8 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		OnPropertyChanged(nameof(TestDefaultsResult));
 		OnPropertyChanged(nameof(TestActualResult));
+		OnPropertyChanged(nameof(TestDisabledRule));
+		OnPropertyChanged(nameof(HasTestDisabledRule));
 	}
 
 	private void UpdateDefaults()
@@ -1381,8 +1387,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		set
 		{
 			SetProperty(ref test_defaults_url, value);
-			OnPropertyChanged(nameof(TestDefaultsResult));
-			OnPropertyChanged(nameof(TestActualResult));
+			OnTestDefaultsStateChanged();
 		}
 	}
 
@@ -1456,6 +1461,37 @@ public sealed class ConfigurationViewModel : ModelBase
 				: browser.Model.Name;
 		}
 	}
+
+	/// <summary>
+	/// Describes the disabled rule that would also match <see cref="TestDefaultsURL"/>, or null when there is none.
+	/// </summary>
+	public string? TestDisabledRule
+	{
+		get
+		{
+			if (!Uri.TryCreate(test_defaults_url, UriKind.Absolute, out var url))
+			{
+				return null;
+			}
+			var rule = DefaultSetting.FindDisabledMatch(
+				Settings.Defaults,
+				url,
+				SourceApp.Normalize(test_defaults_source_app)
+			);
+			if (rule == null)
+			{
+				return null;
+			}
+			var type = MatchTypeOptions.ForRules.FirstOrDefault(option => option.Type == rule.Type)?.Label;
+			var parts = new[] { type ?? rule.Type.ToString(), rule.Pattern, rule.SourceApp };
+			return string.Join(" · ", parts.Where(part => !string.IsNullOrWhiteSpace(part)));
+		}
+	}
+
+	/// <summary>
+	/// True when <see cref="TestDisabledRule"/> has a rule to show.
+	/// </summary>
+	public bool HasTestDisabledRule => TestDisabledRule != null;
 
 	private void PrefillTestDefaultsUrl()
 	{

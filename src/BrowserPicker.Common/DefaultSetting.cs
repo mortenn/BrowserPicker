@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -25,6 +27,7 @@ public sealed class DefaultSetting(
 	private string? browser = initialBrowser;
 	private string? profile = initialProfile;
 	private string? source_app = Common.SourceApp.Normalize(initialSourceApp);
+	private bool enabled = true;
 	private bool private_mode;
 	private RuleAction action;
 	private string? arguments;
@@ -103,6 +106,15 @@ public sealed class DefaultSetting(
 			deleted = value;
 			OnPropertyChanged();
 		}
+	}
+
+	/// <summary>
+	/// False when the rule is turned off: it is kept in the settings but never matches a link.
+	/// </summary>
+	public bool Enabled
+	{
+		get => enabled;
+		set => SetProperty(ref enabled, value);
 	}
 
 	/// <summary>
@@ -244,8 +256,48 @@ public sealed class DefaultSetting(
 	/// or null when it is unknown. A rule with a <see cref="SourceApp"/> condition never matches an unknown source app.
 	/// The rule's own source app is normalised when it is set, so neither side is normalised again here.
 	/// </param>
-	/// <returns>Match length, or 0 if the rule does not match. A source app rule with an empty pattern returns 1.</returns>
-	public int MatchLength(Uri url, string? sourceApp = null)
+	/// <returns>
+	/// Match length, or 0 if the rule does not match or is not <see cref="Enabled"/>.
+	/// A source app rule with an empty pattern returns 1.
+	/// </returns>
+	public int MatchLength(Uri url, string? sourceApp = null) => Enabled ? MatchLengthIfEnabled(url, sourceApp) : 0;
+
+	/// <summary>
+	/// Sorts matching rules by which one a link follows: rules with a source app come first, because they are more
+	/// specific to the link, then the longest match. Use a stable sort, so that equal matches keep the order of the rules.
+	/// </summary>
+	public static IComparer<(DefaultSetting Rule, int MatchLength)> BestMatchFirst { get; } =
+		Comparer<(DefaultSetting Rule, int MatchLength)>.Create(CompareMatches);
+
+	private static int CompareMatches(
+		(DefaultSetting Rule, int MatchLength) x,
+		(DefaultSetting Rule, int MatchLength) y
+	)
+	{
+		var bySourceApp = y.Rule.HasSourceApp.CompareTo(x.Rule.HasSourceApp);
+		return bySourceApp != 0 ? bySourceApp : y.MatchLength.CompareTo(x.MatchLength);
+	}
+
+	/// <summary>
+	/// Finds the disabled rule that fits a link best, so the user can be told why it doesn't apply.
+	/// </summary>
+	/// <param name="rules">The configured rules.</param>
+	/// <param name="url">The URL to match.</param>
+	/// <param name="sourceApp">Normalised process name of the app that opened the link, or null when it is unknown.</param>
+	/// <returns>
+	/// The disabled rule that would come first if all disabled rules were enabled, by <see cref="BestMatchFirst"/>.
+	/// Null when no disabled rule matches.
+	/// </returns>
+	public static DefaultSetting? FindDisabledMatch(IEnumerable<DefaultSetting> rules, Uri url, string? sourceApp) =>
+		rules
+			.Where(rule => rule is { Enabled: false, Deleted: false })
+			.Select(rule => (Rule: rule, MatchLength: rule.MatchLengthIfEnabled(url, sourceApp)))
+			.Where(match => match.MatchLength > 0)
+			.Order(BestMatchFirst)
+			.Select(match => match.Rule)
+			.FirstOrDefault();
+
+	private int MatchLengthIfEnabled(Uri url, string? sourceApp)
 	{
 		if (!IsValid)
 		{

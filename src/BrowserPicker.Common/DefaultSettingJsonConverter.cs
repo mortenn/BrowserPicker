@@ -15,6 +15,7 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		string? browser = null;
 		string? profile = null;
 		string? sourceApp = null;
+		var enabled = true;
 		var privateMode = false;
 		var action = RuleAction.Open;
 		string? arguments = null;
@@ -55,6 +56,10 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 				case "SourceApp":
 					sourceApp = reader.GetString();
 					break;
+				case "Enabled":
+					enabled = reader.TokenType != JsonTokenType.False;
+					reader.Skip();
+					break;
 				case "PrivateMode":
 					privateMode = reader.TokenType == JsonTokenType.True;
 					reader.Skip();
@@ -81,6 +86,7 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 
 		return new DefaultSetting(type, pattern, browser, profile, sourceApp)
 		{
+			Enabled = enabled,
 			PrivateMode = privateMode,
 			Action = action,
 			Arguments = arguments,
@@ -101,6 +107,10 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		if (value.SourceApp != null)
 		{
 			writer.WriteString("SourceApp", value.SourceApp);
+		}
+		if (!value.Enabled)
+		{
+			writer.WriteBoolean("Enabled", false);
 		}
 		if (value.PrivateMode)
 		{
