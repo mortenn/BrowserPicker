@@ -567,6 +567,12 @@
   <data name="Defaults_Browser" xml:space="preserve">
     <value>Browser</value>
   </data>
+  <data name="Defaults_Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Defaults_EnabledToolTip" xml:space="preserve">
+    <value>Clear this to turn the rule off without deleting it. Links then go to the next matching rule, or to the picker.</value>
+  </data>
   <data name="Defaults_Heading" xml:space="preserve">
     <value>Set default browser per domain</value>
   </data>
@@ -1253,6 +1259,9 @@
   </data>
   <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
     <value>Detected when Browser Picker started: {0}</value>
+  </data>
+  <data name="TestDefaults_DisabledRule" xml:space="preserve">
+    <value>Disabled rule that matches:</value>
   </data>
   <data name="TestDefaults_DoNothing" xml:space="preserve">
     <value>Nothing (the link is ignored)</value>
