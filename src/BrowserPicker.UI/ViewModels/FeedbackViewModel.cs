@@ -905,6 +905,7 @@ public sealed class FeedbackViewModel : ModelBase
 			new(MatchType.Hostname, "github.com", Firefox.Instance.Name),
 			new(MatchType.Default, string.Empty, Firefox.Instance.Name),
 		];
+		public List<RuleSchedule> Schedules { get; } = [];
 		public List<Common.KeyBinding> KeyBindings { get; } = [];
 		public bool AutoSizeWindow { get; set; } = true;
 		public bool CenterOnPrimaryMonitor { get; set; }
@@ -933,6 +934,10 @@ public sealed class FeedbackViewModel : ModelBase
 		}
 
 		public void PersistBrowser(BrowserModel _) { }
+
+		public void AddSchedule(RuleSchedule schedule) { }
+
+		public void RemoveSchedule(RuleSchedule schedule) { }
 
 		public void FindBrowsers() { }
 

@@ -59,6 +59,19 @@ public interface IBrowserPickerConfiguration : IApplicationSettings, INotifyProp
 	);
 
 	/// <summary>
+	/// Add a schedule to the configuration. A number is added to its <see cref="RuleSchedule.Id"/> when another
+	/// schedule already uses it.
+	/// </summary>
+	/// <param name="schedule">The schedule to add.</param>
+	void AddSchedule(RuleSchedule schedule);
+
+	/// <summary>
+	/// Remove a schedule from the configuration and from the rules it controls.
+	/// </summary>
+	/// <param name="schedule">The schedule to remove.</param>
+	void RemoveSchedule(RuleSchedule schedule);
+
+	/// <summary>
 	/// Exports all the configuration to a json file
 	/// </summary>
 	/// <param name="fileName">The full path of a json file</param>

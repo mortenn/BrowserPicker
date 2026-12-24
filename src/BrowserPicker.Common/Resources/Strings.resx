@@ -243,6 +243,9 @@
   <data name="Config_TabDefaults" xml:space="preserve">
     <value>Defaults</value>
   </data>
+  <data name="Config_TabSchedules" xml:space="preserve">
+    <value>Schedules</value>
+  </data>
   <data name="Config_TabSecurity" xml:space="preserve">
     <value>Security</value>
   </data>
@@ -566,6 +569,12 @@
   </data>
   <data name="Defaults_Browser" xml:space="preserve">
     <value>Browser</value>
+  </data>
+  <data name="Defaults_Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Defaults_EnabledToolTip" xml:space="preserve">
+    <value>Clear this to turn the rule off without deleting it. Links then go to the next matching rule, or to the picker.</value>
   </data>
   <data name="Defaults_Heading" xml:space="preserve">
     <value>Set default browser per domain</value>
@@ -1143,6 +1152,54 @@
   <data name="RuleAction_ShowPicker" xml:space="preserve">
     <value>Show picker</value>
   </data>
+  <data name="Schedules_Custom" xml:space="preserve">
+    <value>New schedule</value>
+  </data>
+  <data name="Schedules_During" xml:space="preserve">
+    <value>During</value>
+  </data>
+  <data name="Schedules_DuringToolTip" xml:space="preserve">
+    <value>Whether the rule is on during the scheduled time. If two active schedules disagree about a rule, it is off.</value>
+  </data>
+  <data name="Schedules_Empty" xml:space="preserve">
+    <value>Add a schedule to turn rules on or off at certain times, for example only during office hours.</value>
+  </data>
+  <data name="Schedules_From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Schedules_Heading" xml:space="preserve">
+    <value>Turn rules on or off at certain times</value>
+  </data>
+  <data name="Schedules_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Schedules_NextDay" xml:space="preserve">
+    <value>the next day</value>
+  </data>
+  <data name="Schedules_Night" xml:space="preserve">
+    <value>Night</value>
+  </data>
+  <data name="Schedules_OfficeHours" xml:space="preserve">
+    <value>Office hours</value>
+  </data>
+  <data name="Schedules_Otherwise" xml:space="preserve">
+    <value>Otherwise</value>
+  </data>
+  <data name="Schedules_OtherwiseToolTip" xml:space="preserve">
+    <value>Whether the rule is on outside its schedules. This is the rule's Enabled box on the Defaults tab.</value>
+  </data>
+  <data name="Schedules_Rule" xml:space="preserve">
+    <value>Rule</value>
+  </data>
+  <data name="Schedules_TimeToolTip" xml:space="preserve">
+    <value>Local time, such as 09:00 or 9:00 PM. The end time itself is not included. Use the same start and end time for a full day.</value>
+  </data>
+  <data name="Schedules_To" xml:space="preserve">
+    <value>to</value>
+  </data>
+  <data name="Schedules_Weekend" xml:space="preserve">
+    <value>Weekend</value>
+  </data>
   <data name="Security_ApplyProfile" xml:space="preserve">
     <value>Apply profile</value>
   </data>
@@ -1254,6 +1311,9 @@
   <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
     <value>Detected when Browser Picker started: {0}</value>
   </data>
+  <data name="TestDefaults_DisabledRule" xml:space="preserve">
+    <value>Disabled rule that matches:</value>
+  </data>
   <data name="TestDefaults_DoNothing" xml:space="preserve">
     <value>Nothing (the link is ignored)</value>
   </data>
@@ -1263,8 +1323,17 @@
   <data name="TestDefaults_PrivateMode" xml:space="preserve">
     <value>{0} (private mode)</value>
   </data>
+  <data name="TestDefaults_ScheduledRule" xml:space="preserve">
+    <value>Rule that matches:</value>
+  </data>
   <data name="TestDefaults_SourceApp" xml:space="preserve">
     <value>Source app:</value>
+  </data>
+  <data name="TestDefaults_TurnedOffBySchedule" xml:space="preserve">
+    <value>{0} (turned off by the schedule “{1}”)</value>
+  </data>
+  <data name="TestDefaults_TurnedOnBySchedule" xml:space="preserve">
+    <value>{0} (turned on by the schedule “{1}”)</value>
   </data>
   <data name="TestDefaults_UnknownSourceApp" xml:space="preserve">
     <value>(unknown)</value>

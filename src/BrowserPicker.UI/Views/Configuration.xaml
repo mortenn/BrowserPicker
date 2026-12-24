@@ -103,10 +103,40 @@
 				<Setter Property="BorderThickness" Value="0" />
 				<Setter Property="CaretBrush" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
 			</Style>
+			<Style x:Key="DefaultsGridCellStyle" BasedOn="{StaticResource {x:Type DataGridCell}}" TargetType="DataGridCell">
+				<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
+				<Setter Property="Background" Value="Transparent" />
+				<Setter Property="BorderBrush" Value="Transparent" />
+				<Style.Triggers>
+					<Trigger Property="IsSelected" Value="True">
+						<Setter Property="Background" Value="{DynamicResource {x:Static ui:App.ContentBackgroundSemiTransparentBrushKey}}" />
+						<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
+						<Setter Property="BorderBrush" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
+					</Trigger>
+					<!--  The Enabled column can be scrolled out of view, so a disabled rule is dimmed as well.  -->
+					<DataTrigger Binding="{Binding Enabled}" Value="False">
+						<Setter Property="Opacity" Value="0.5" />
+					</DataTrigger>
+				</Style.Triggers>
+			</Style>
+			<!--  For cells that still work on a disabled rule, so they don't look unavailable.  -->
+			<Style x:Key="DefaultsGridUndimmedCellStyle" BasedOn="{StaticResource DefaultsGridCellStyle}" TargetType="DataGridCell">
+				<Style.Triggers>
+					<DataTrigger Binding="{Binding Enabled}" Value="False">
+						<Setter Property="Opacity" Value="1" />
+					</DataTrigger>
+				</Style.Triggers>
+			</Style>
+			<Style x:Key="ScheduledRulesCellStyle" BasedOn="{StaticResource {x:Type DataGridCell}}" TargetType="DataGridCell">
+				<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
+				<Setter Property="Background" Value="Transparent" />
+				<Setter Property="BorderBrush" Value="Transparent" />
+			</Style>
 			<converters:ComboBoxBrowserItemFlagConverter x:Key="ComboBoxBrowserItemFlagConverter" />
 			<converters:SecurityProfileSelectionConverter x:Key="SecurityProfileSelectionConverter" />
 			<converters:DefaultSettingProfileChoicesConverter x:Key="DefaultSettingProfileChoicesConverter" />
 			<converters:DefaultSettingPrivateModeConverter x:Key="DefaultSettingPrivateModeConverter" />
+			<BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 			<Style x:Key="VisibleBrowserComboItemStyle" BasedOn="{StaticResource {x:Type ComboBoxItem}}" TargetType="ComboBoxItem">
 				<Style.Triggers>
 					<DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource ComboBoxBrowserItemFlagConverter}, ConverterParameter=Disabled}" Value="True">
@@ -185,6 +215,13 @@
 						</TextBlock.Style>
 					</TextBlock>
 				</Grid>
+			</DataTemplate>
+			<!--  A rule on the Schedules tab. Two rules can share a pattern, so the browser tells them apart.  -->
+			<DataTemplate x:Key="ScheduledRule" DataType="viewModels:ScheduledRuleViewModel">
+				<StackPanel Margin="5,0" VerticalAlignment="Center">
+					<TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
+					<ContentPresenter Content="{Binding Browser}" ContentTemplate="{StaticResource BrowserIconAndNameCombo}" />
+				</StackPanel>
 			</DataTemplate>
 		</ResourceDictionary>
 	</UserControl.Resources>
@@ -722,6 +759,7 @@
 						CanUserDeleteRows="False"
 						CanUserReorderColumns="False"
 						CanUserResizeColumns="False"
+						CellStyle="{StaticResource DefaultsGridCellStyle}"
 						ItemsSource="{Binding Defaults}"
 						RowHeight="36"
 						ScrollViewer.CanContentScroll="False"
@@ -740,20 +778,6 @@
 								</Style.Triggers>
 							</Style>
 						</DataGrid.RowStyle>
-						<DataGrid.CellStyle>
-							<Style BasedOn="{StaticResource {x:Type DataGridCell}}" TargetType="DataGridCell">
-								<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
-								<Setter Property="Background" Value="Transparent" />
-								<Setter Property="BorderBrush" Value="Transparent" />
-								<Style.Triggers>
-									<Trigger Property="IsSelected" Value="True">
-										<Setter Property="Background" Value="{DynamicResource {x:Static ui:App.ContentBackgroundSemiTransparentBrushKey}}" />
-										<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
-										<Setter Property="BorderBrush" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
-									</Trigger>
-								</Style.Triggers>
-							</Style>
-						</DataGrid.CellStyle>
 						<DataGrid.Columns>
 							<DataGridTemplateColumn x:Name="MatchByColumn" Width="120" Header="{x:Static res:Strings.Defaults_MatchBy}">
 								<DataGridTemplateColumn.CellTemplate>
@@ -820,7 +844,7 @@
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
 							</DataGridTemplateColumn>
-							<DataGridTemplateColumn x:Name="DeleteColumn" Width="42">
+							<DataGridTemplateColumn x:Name="DeleteColumn" Width="42" CellStyle="{StaticResource DefaultsGridUndimmedCellStyle}">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate DataType="common:DefaultSetting">
 										<Button
@@ -834,6 +858,13 @@
 											Content="×"
 											FontSize="14"
 											FontWeight="SemiBold" />
+									</DataTemplate>
+								</DataGridTemplateColumn.CellTemplate>
+							</DataGridTemplateColumn>
+							<DataGridTemplateColumn Width="80" CellStyle="{StaticResource DefaultsGridUndimmedCellStyle}" Header="{x:Static res:Strings.Defaults_Enabled}">
+								<DataGridTemplateColumn.CellTemplate>
+									<DataTemplate DataType="common:DefaultSetting">
+										<CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.Defaults_EnabledToolTip}" />
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
 							</DataGridTemplateColumn>
@@ -1033,10 +1064,198 @@
 				</Grid>
 			</TabItem>
 
+			<TabItem Header="{x:Static res:Strings.Config_TabSchedules}" Tag="rules.html#schedules">
+				<Grid DataContext="{Binding Schedules}">
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="*" />
+					</Grid.RowDefinitions>
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="195" />
+						<ColumnDefinition Width="*" />
+					</Grid.ColumnDefinitions>
+					<TextBlock Grid.ColumnSpan="2" Margin="5" Text="{x:Static res:Strings.Schedules_Heading}" />
+					<Grid Grid.Row="1" Margin="4,0,0,0">
+						<Grid.RowDefinitions>
+							<RowDefinition Height="*" />
+							<RowDefinition Height="Auto" />
+						</Grid.RowDefinitions>
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<ListBox Grid.ColumnSpan="2" DisplayMemberPath="Name" ItemsSource="{Binding Schedules}" SelectedItem="{Binding SelectedSchedule}" />
+						<ComboBox
+							Grid.Row="1"
+							MinHeight="28"
+							Margin="0,8,0,0"
+							VerticalContentAlignment="Center"
+							DisplayMemberPath="Label"
+							ItemsSource="{x:Static viewModels:SchedulesViewModel.Presets}"
+							SelectedItem="{Binding SelectedPreset}" />
+						<Button
+							Grid.Row="1"
+							Grid.Column="1"
+							MinHeight="28"
+							Margin="4,8,0,0"
+							Padding="12,0"
+							VerticalAlignment="Stretch"
+							Command="{Binding AddSchedule}"
+							Content="{x:Static res:Strings.Common_Add}" />
+					</Grid>
+					<TextBlock
+						Grid.Row="1"
+						Grid.Column="1"
+						Margin="16,4,8,0"
+						Text="{x:Static res:Strings.Schedules_Empty}"
+						TextWrapping="Wrap">
+						<TextBlock.Style>
+							<Style TargetType="TextBlock">
+								<Setter Property="Visibility" Value="Collapsed" />
+								<Style.Triggers>
+									<DataTrigger Binding="{Binding HasSelectedSchedule}" Value="False">
+										<Setter Property="Visibility" Value="Visible" />
+									</DataTrigger>
+								</Style.Triggers>
+							</Style>
+						</TextBlock.Style>
+					</TextBlock>
+					<Grid Grid.Row="1" Grid.Column="1" Margin="12,0,4,0" Visibility="{Binding HasSelectedSchedule, Converter={StaticResource BooleanToVisibilityConverter}}">
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="*" />
+							<RowDefinition Height="Auto" />
+						</Grid.RowDefinitions>
+						<Grid>
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="Auto" />
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Schedules_Name}" />
+							<TextBox Grid.Column="1" Margin="8,0,0,0" Text="{Binding SelectedSchedule.Name, UpdateSourceTrigger=LostFocus}" />
+							<Button
+								Grid.Column="2"
+								Margin="4,0,0,0"
+								Padding="12,0"
+								VerticalAlignment="Stretch"
+								Command="{Binding RemoveSchedule}"
+								Content="{x:Static res:Strings.Common_Remove}" />
+						</Grid>
+						<ItemsControl Grid.Row="1" Margin="0,4,0,0" Focusable="False" ItemsSource="{Binding Days}">
+							<ItemsControl.ItemsPanel>
+								<ItemsPanelTemplate>
+									<WrapPanel />
+								</ItemsPanelTemplate>
+							</ItemsControl.ItemsPanel>
+							<ItemsControl.ItemTemplate>
+								<DataTemplate DataType="viewModels:ScheduleDayViewModel">
+									<ToggleButton
+										MinWidth="0"
+										Margin="0,0,4,0"
+										Padding="7,4"
+										Content="{Binding Label}"
+										IsChecked="{Binding IsSelected}" />
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+						<StackPanel Grid.Row="2" Margin="0,4,0,8" Orientation="Horizontal" ToolTip="{x:Static res:Strings.Schedules_TimeToolTip}">
+							<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Schedules_From}" />
+							<TextBox Width="90" Margin="8,0" Text="{Binding SelectedSchedule.From, StringFormat=HH:mm, UpdateSourceTrigger=LostFocus}" />
+							<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Schedules_To}" />
+							<TextBox Width="90" Margin="8,0" Text="{Binding SelectedSchedule.To, StringFormat=HH:mm, UpdateSourceTrigger=LostFocus}" />
+							<TextBlock VerticalAlignment="Center" Text="{x:Static res:Strings.Schedules_NextDay}" Visibility="{Binding SelectedSchedule.EndsNextDay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+						</StackPanel>
+						<DataGrid
+							Grid.Row="3"
+							AutoGenerateColumns="False"
+							Background="{DynamicResource {x:Static ui:App.ContentBackgroundBrushKey}}"
+							BorderBrush="{x:Null}"
+							CanUserAddRows="False"
+							CanUserDeleteRows="False"
+							CanUserReorderColumns="False"
+							CanUserResizeColumns="False"
+							CanUserSortColumns="False"
+							CellStyle="{StaticResource ScheduledRulesCellStyle}"
+							HeadersVisibility="Column"
+							ItemsSource="{Binding Rules}"
+							RowHeight="48"
+							ScrollViewer.CanContentScroll="False"
+							ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+							ScrollViewer.VerticalScrollBarVisibility="Auto">
+							<DataGrid.Columns>
+								<DataGridTemplateColumn Width="*" CellTemplate="{StaticResource ScheduledRule}" Header="{x:Static res:Strings.Schedules_Rule}" />
+								<DataGridTemplateColumn Width="70">
+									<DataGridTemplateColumn.Header>
+										<TextBlock Text="{x:Static res:Strings.Schedules_During}" ToolTip="{x:Static res:Strings.Schedules_DuringToolTip}" />
+									</DataGridTemplateColumn.Header>
+									<DataGridTemplateColumn.CellTemplate>
+										<DataTemplate DataType="viewModels:ScheduledRuleViewModel">
+											<CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding EnabledDuringSchedule, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.Schedules_DuringToolTip}" />
+										</DataTemplate>
+									</DataGridTemplateColumn.CellTemplate>
+								</DataGridTemplateColumn>
+								<DataGridTemplateColumn Width="90">
+									<DataGridTemplateColumn.Header>
+										<TextBlock Text="{x:Static res:Strings.Schedules_Otherwise}" ToolTip="{x:Static res:Strings.Schedules_OtherwiseToolTip}" />
+									</DataGridTemplateColumn.Header>
+									<DataGridTemplateColumn.CellTemplate>
+										<DataTemplate DataType="viewModels:ScheduledRuleViewModel">
+											<CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding Rule.Enabled, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.Schedules_OtherwiseToolTip}" />
+										</DataTemplate>
+									</DataGridTemplateColumn.CellTemplate>
+								</DataGridTemplateColumn>
+								<DataGridTemplateColumn Width="42">
+									<DataGridTemplateColumn.CellTemplate>
+										<DataTemplate DataType="viewModels:ScheduledRuleViewModel">
+											<Button
+												Width="22"
+												Height="22"
+												Margin="0"
+												Padding="0"
+												HorizontalAlignment="Center"
+												VerticalAlignment="Center"
+												Command="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}, Path=DataContext.RemoveRule}"
+												CommandParameter="{Binding}"
+												Content="×"
+												FontSize="14"
+												FontWeight="SemiBold" />
+										</DataTemplate>
+									</DataGridTemplateColumn.CellTemplate>
+								</DataGridTemplateColumn>
+							</DataGrid.Columns>
+						</DataGrid>
+						<Grid Grid.Row="4" Margin="0,8,0,0">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<ComboBox
+								MinHeight="28"
+								VerticalContentAlignment="Center"
+								ItemTemplate="{StaticResource ScheduledRule}"
+								ItemsSource="{Binding AvailableRules}"
+								SelectedItem="{Binding SelectedAvailableRule}" />
+							<Button
+								Grid.Column="1"
+								MinHeight="28"
+								Margin="4,0,0,0"
+								Padding="12,0"
+								VerticalAlignment="Stretch"
+								Command="{Binding AddRule}"
+								Content="{x:Static res:Strings.Common_Add}" />
+						</Grid>
+					</Grid>
+				</Grid>
+			</TabItem>
+
 			<TabItem Header="{x:Static res:Strings.Config_TabTestDefaults}" Tag="rules.html#test-your-rules">
 				<ScrollViewer Padding="4" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
 					<Grid>
 						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
@@ -1092,6 +1311,17 @@
 							Margin="8,0,0,0"
 							Foreground="LightGreen"
 							Text="{Binding TestActualResult}" />
+
+						<StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2">
+							<TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding HasTestScheduledRule, Converter={StaticResource BooleanToVisibilityConverter}}">
+								<Run Text="{x:Static res:Strings.TestDefaults_ScheduledRule}" />
+								<Run Text="{Binding TestScheduledRule, Mode=OneWay}" />
+							</TextBlock>
+							<TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding HasTestDisabledRule, Converter={StaticResource BooleanToVisibilityConverter}}">
+								<Run Text="{x:Static res:Strings.TestDefaults_DisabledRule}" />
+								<Run Text="{Binding TestDisabledRule, Mode=OneWay}" />
+							</TextBlock>
+						</StackPanel>
 					</Grid>
 				</ScrollViewer>
 			</TabItem>

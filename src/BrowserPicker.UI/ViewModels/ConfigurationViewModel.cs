@@ -50,6 +50,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		{
 			ParentViewModel.Choices.Add(choice);
 		}
+		Schedules = new SchedulesViewModel(Settings, ParentViewModel.Choices);
 		test_defaults_url = ParentViewModel.Url.UnderlyingTargetURL ?? ParentViewModel.Url.TargetURL;
 		test_defaults_source_app = ParentViewModel.SourceApp;
 	}
@@ -60,12 +61,26 @@ public sealed class ConfigurationViewModel : ModelBase
 		{
 			Defaults =
 			[
-				new DefaultSetting(MatchType.Hostname, "github.com", Firefox.Instance.Name),
+				new DefaultSetting(MatchType.Hostname, "github.com", Firefox.Instance.Name)
+				{
+					Schedules = new Dictionary<string, bool> { ["office-hours"] = false },
+				},
 				new DefaultSetting(MatchType.Prefix, "https://gitlab.com", Edge.Instance.Name),
 				new DefaultSetting(MatchType.Regex, @"runsafe\.no\/[0-9a-f]+$", InternetExplorer.Instance.Name),
 				new DefaultSetting(MatchType.Hostname, "gitlab.com", OperaStable.Instance.Name),
 				new DefaultSetting(MatchType.Hostname, "microsoft.com", MicrosoftEdge.Instance.Name, "Profile 1"),
 				new DefaultSetting(MatchType.Default, "", Firefox.Instance.Name),
+			],
+			Schedules =
+			[
+				new RuleSchedule
+				{
+					Id = "office-hours",
+					Name = "Office hours",
+					Days = [DayOfWeek.Monday, DayOfWeek.Tuesday],
+					From = new TimeOnly(9, 0),
+					To = new TimeOnly(17, 0),
+				},
 			],
 			BrowserList = [.. WellKnownBrowsers.List.Select(CreateDesignTimeBrowser)],
 			DefaultBrowser = Firefox.Instance.Name,
@@ -176,6 +191,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		public List<BrowserModel> BrowserList { get; init; } = [];
 
 		public List<DefaultSetting> Defaults { get; init; } = [];
+		public List<RuleSchedule> Schedules { get; init; } = [];
 		public List<Common.KeyBinding> KeyBindings { get; } = [];
 
 		public bool UseFallbackDefault { get; set; } = true;
@@ -204,6 +220,10 @@ public sealed class ConfigurationViewModel : ModelBase
 			string? sourceApp = null,
 			bool privateMode = false
 		) { }
+
+		public void AddSchedule(RuleSchedule schedule) { }
+
+		public void RemoveSchedule(RuleSchedule schedule) { }
 
 		public void FindBrowsers() { }
 
@@ -235,6 +255,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		test_defaults_source_app = parentViewModel.SourceApp;
 		Defaults.CollectionChanged += Defaults_CollectionChanged;
 		Settings = settings;
+		Schedules = new SchedulesViewModel(settings, parentViewModel.Choices);
 		ParentViewModel.Choices.CollectionChanged += Choices_CollectionChanged;
 		foreach (var choice in ParentViewModel.Choices)
 		{
@@ -318,6 +339,10 @@ public sealed class ConfigurationViewModel : ModelBase
 					item.Profile = null;
 				}
 				break;
+
+			case nameof(DefaultSetting.Enabled):
+				OnTestDefaultsStateChanged();
+				break;
 		}
 	}
 
@@ -330,6 +355,11 @@ public sealed class ConfigurationViewModel : ModelBase
 	/// Gets the parent application ViewModel associated with this configuration.
 	/// </summary>
 	public ApplicationViewModel ParentViewModel { get; init; }
+
+	/// <summary>
+	/// Gets the view model of the Schedules tab.
+	/// </summary>
+	public SchedulesViewModel Schedules { get; }
 
 	/// <summary>
 	/// Gets the default URL shorteners recognized by the application.
@@ -378,9 +408,15 @@ public sealed class ConfigurationViewModel : ModelBase
 				return;
 			}
 
+			if (value == SchedulesTabIndex)
+			{
+				Schedules.UpdateRules();
+			}
 			if (value == TestDefaultsTabIndex)
 			{
 				PrefillTestDefaultsUrl();
+				// Schedules may have changed, and time has passed.
+				OnTestDefaultsStateChanged();
 			}
 		}
 	}
@@ -1290,8 +1326,13 @@ public sealed class ConfigurationViewModel : ModelBase
 
 	private void OnTestDefaultsStateChanged()
 	{
+		test_defaults_time = DateTime.Now;
 		OnPropertyChanged(nameof(TestDefaultsResult));
 		OnPropertyChanged(nameof(TestActualResult));
+		OnPropertyChanged(nameof(TestDisabledRule));
+		OnPropertyChanged(nameof(HasTestDisabledRule));
+		OnPropertyChanged(nameof(TestScheduledRule));
+		OnPropertyChanged(nameof(HasTestScheduledRule));
 	}
 
 	private void UpdateDefaults()
@@ -1337,8 +1378,9 @@ public sealed class ConfigurationViewModel : ModelBase
 	private MatchType new_match_type = MatchType.Hostname;
 	private const int WelcomeTabIndex = 0;
 	private const int BrowsersTabIndex = 1;
-	private const int TestDefaultsTabIndex = 5;
-	private const int FeedbackTabIndex = 7;
+	private const int SchedulesTabIndex = 5;
+	private const int TestDefaultsTabIndex = 6;
+	private const int FeedbackTabIndex = 8;
 	private string new_fragment = string.Empty;
 	private string new_fragment_browser = string.Empty;
 	private string? new_fragment_profile;
@@ -1371,6 +1413,7 @@ public sealed class ConfigurationViewModel : ModelBase
 
 	private string? test_defaults_url;
 	private string? test_defaults_source_app;
+	private DateTime test_defaults_time = DateTime.Now;
 
 	/// <summary>
 	/// URL used to test which default rule would apply; used by the configuration UI.
@@ -1381,8 +1424,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		set
 		{
 			SetProperty(ref test_defaults_url, value);
-			OnPropertyChanged(nameof(TestDefaultsResult));
-			OnPropertyChanged(nameof(TestActualResult));
+			OnTestDefaultsStateChanged();
 		}
 	}
 
@@ -1414,7 +1456,8 @@ public sealed class ConfigurationViewModel : ModelBase
 		{
 			var (idOrName, _, privateMode, action) = ParentViewModel.GetMatchedBrowserKeyForUrl(
 				test_defaults_url,
-				SourceApp.Normalize(test_defaults_source_app)
+				SourceApp.Normalize(test_defaults_source_app),
+				test_defaults_time
 			);
 			if (action == RuleAction.DoNothing)
 			{
@@ -1441,7 +1484,8 @@ public sealed class ConfigurationViewModel : ModelBase
 		{
 			var (browser, _, privateMode, reason, _) = ParentViewModel.GetBrowserToLaunch(
 				test_defaults_url,
-				test_defaults_source_app
+				test_defaults_source_app,
+				test_defaults_time
 			);
 			if (reason == AutomaticLaunchReason.DoNothing)
 			{
@@ -1456,6 +1500,71 @@ public sealed class ConfigurationViewModel : ModelBase
 				: browser.Model.Name;
 		}
 	}
+
+	/// <summary>
+	/// Describes the disabled rule that would also match <see cref="TestDefaultsURL"/>, and the schedule that turned
+	/// it off, if any. Null when there is no such rule.
+	/// </summary>
+	public string? TestDisabledRule
+	{
+		get
+		{
+			if (!Uri.TryCreate(test_defaults_url, UriKind.Absolute, out var url))
+			{
+				return null;
+			}
+			var schedules = RuleSchedule.ActiveAt(Settings.Schedules, test_defaults_time);
+			var rule = DefaultSetting.FindDisabledMatch(
+				Settings.Defaults,
+				url,
+				SourceApp.Normalize(test_defaults_source_app),
+				schedules
+			);
+			if (rule == null)
+			{
+				return null;
+			}
+			var description = MatchTypeOptions.Describe(rule);
+			return rule.GetDecidingSchedule(schedules) is { } schedule
+				? string.Format(Strings.TestDefaults_TurnedOffBySchedule, description, schedule.Name)
+				: description;
+		}
+	}
+
+	/// <summary>
+	/// True when <see cref="TestDisabledRule"/> has a rule to show.
+	/// </summary>
+	public bool HasTestDisabledRule => TestDisabledRule != null;
+
+	/// <summary>
+	/// Describes the rule that matches <see cref="TestDefaultsURL"/> only because a schedule turned it on, and that
+	/// schedule. Null when the matching rule doesn't depend on a schedule.
+	/// </summary>
+	public string? TestScheduledRule
+	{
+		get
+		{
+			if (!Uri.TryCreate(test_defaults_url, UriKind.Absolute, out var url))
+			{
+				return null;
+			}
+			var schedules = RuleSchedule.ActiveAt(Settings.Schedules, test_defaults_time);
+			var rule = DefaultSetting.FindEnabledMatch(
+				Settings.Defaults,
+				url,
+				SourceApp.Normalize(test_defaults_source_app),
+				schedules
+			);
+			return rule is { Enabled: false } && rule.GetDecidingSchedule(schedules) is { } schedule
+				? string.Format(Strings.TestDefaults_TurnedOnBySchedule, MatchTypeOptions.Describe(rule), schedule.Name)
+				: null;
+		}
+	}
+
+	/// <summary>
+	/// True when <see cref="TestScheduledRule"/> has a rule to show.
+	/// </summary>
+	public bool HasTestScheduledRule => TestScheduledRule != null;
 
 	private void PrefillTestDefaultsUrl()
 	{

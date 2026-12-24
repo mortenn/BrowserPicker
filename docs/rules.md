@@ -11,7 +11,7 @@ Rules send matching URLs straight to a browser, without showing the picker. Mana
 
 Each rule has a match type, a pattern, a browser and, optionally, a source app and a profile or container of that browser. When several rules match a URL, the one with the longest match wins, but a rule with a source app beats a rule without one (see [Source app](#source-app)). If two or more rules have the same match length but differ in browser, profile, private mode, [action](#action) or [arguments](#arguments), one of them is used without asking, unless **Show the picker when rules tie** is on in [Behaviour](behaviour.md). Only rules that could win count: when a rule with a source app matches, rules without one can't tie with it.
 
-The grid shows each rule's match type, pattern, browser and profile, with its delete button, across the width of the window. Scroll the grid sideways to reach the [action](#action), source app, [private mode](#private-mode) and [arguments](#arguments).
+The grid shows each rule's match type, pattern, browser and profile, with its delete button, across the width of the window. Scroll the grid sideways to [turn a rule off](#turn-a-rule-off) and to reach the [action](#action), source app, [private mode](#private-mode) and [arguments](#arguments).
 
 Rules are checked against the real target: wrapped links (Outlook Safe Links, Teams, Facebook) are unwrapped first, and short links are expanded first when [short link expansion](security.md#automatic-probes) is on and finishes within the **URL resolution timeout**. So a rule for `github.com` also applies to a Safe Links link that leads to GitHub.
 
@@ -43,6 +43,57 @@ The **Source app** column limits a rule to links opened from one app. Enter the 
 - Leave the source app empty for a rule that applies whichever app opened the link.
 
 Windows doesn't tell Browser Picker which app opened a link, so it uses the app whose window was in front when Browser Picker started. That is the app you clicked the link in. When it can't tell, for example for a link opened by a script in the background, the source app is unknown and rules with a source app don't match. Find an app's process name in the **Test defaults** section, which shows the app detected for the current link, or on the **Details** tab of Task Manager.
+
+## Turn a rule off
+
+Clear **Enabled** on a rule to stop using it without deleting it, for example while you try out other rules. The rule stays in the list, dimmed, and keeps all its options. Links it would have matched go to the next matching rule, the fallback browser or the picker, and it doesn't count as a tie. Tick **Enabled** to use the rule again. To turn a rule on or off at certain times, use a [schedule](#schedules).
+
+New rules are enabled. In the [settings file](settings-and-logs.md), a disabled rule has `"Enabled": false`; enabled rules have no `Enabled` entry.
+
+## Schedules
+
+The **Schedules** tab turns rules on or off at certain times, for example to open work links in your work browser only during office hours.
+
+![The Schedules tab with an office hours schedule](config_schedules.png)
+
+1. Pick a starting point next to **Add**, such as **Office hours**, **Weekend** or **Night**, and select **Add**.
+2. Change the name, the days and the times to suit you. Changes are saved straight away.
+3. Pick a rule at the bottom, and select **Add** next to it. A rule can be in several schedules.
+4. Set what the rule does: **During** is whether it's on during the scheduled time, and **Otherwise** is whether it's on the rest of the time. **Otherwise** is the same setting as [**Enabled**](#turn-a-rule-off) on the Defaults tab.
+
+A schedule works like this:
+
+- Times are in the computer's local time. The start time is included and the end time isn't, so 09:00 to 17:00 ends just before 17:00.
+- When the end time isn't later than the start time, the schedule ends the next day. The days are the ones it starts on: 22:00 to 06:00 on Friday runs from Friday evening to Saturday morning.
+- The same start and end time means 24 hours, so 00:00 to 00:00 is the whole day.
+- A schedule with no days is never active.
+- When several schedules are active and disagree about a rule, the rule is off.
+- When daylight saving time starts or ends, only the time on the clock counts. A time that is skipped doesn't happen, and an hour that is repeated counts both times.
+
+The time is checked when you open a link. Removing a schedule keeps its rules, which then follow their **Enabled** box only. The fallback browser can't be scheduled.
+
+In the [settings file](settings-and-logs.md), schedules are listed under `Schedules`, and each rule says what it does during them, by the `Id` of the schedule: `true` for on and `false` for off. Files without schedules have neither entry. A schedule that can't be read, for example because a day is misspelled, is skipped with a warning in the log, and is gone from the file the next time the settings are saved.
+
+```json
+"Schedules": [
+  {
+    "Id": "office-hours",
+    "Name": "Office hours",
+    "Days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    "From": "09:00:00",
+    "To": "17:00:00"
+  }
+],
+"Defaults": [
+  {
+    "Type": "Hostname",
+    "Pattern": "example.com",
+    "Browser": "work-browser",
+    "Enabled": false,
+    "Schedules": { "office-hours": true }
+  }
+]
+```
 
 ## Pick the browser
 
@@ -77,7 +128,7 @@ The arguments are added after the browser's own arguments, the profile's and, fo
 
 ## Test your rules
 
-The **Test defaults** section shows which rule matches a URL and which browser would open it, with "(private mode)" after the browser when it opens in private mode. Paste a URL to try it.
+The **Test defaults** section shows which rule matches a URL and which browser would open it, with "(private mode)" after the browser when it opens in private mode. Paste a URL to try it. [Disabled rules](#turn-a-rule-off) are skipped. If one of them matches the URL, it's shown below the result, so you can see why it wasn't used. When a [schedule](#schedules) turned a rule on or off, the schedule is named too. The test uses the current time.
 
 The **Source app** box starts with the app detected when Browser Picker started, shown below it. Type another process name to test rules for that app, or clear it to test with an unknown source app.
 

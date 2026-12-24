@@ -89,6 +89,9 @@ public static partial class LoggingExtensions
 	[LoggerMessage(EventId = 1019, Level = LogLevel.Debug, Message = "No browser defaults configured")]
 	public static partial void LogAutomationNoDefaultsConfigured(this ILogger logger);
 
+	[LoggerMessage(EventId = 1120, Level = LogLevel.Debug, Message = "Active schedules: {Schedules}")]
+	public static partial void LogAutomationActiveSchedules(this ILogger logger, string schedules);
+
 	[LoggerMessage(EventId = 1020, Level = LogLevel.Information, Message = "{Count} configured defaults match the URL")]
 	public static partial void LogAutomationMatchesFound(this ILogger logger, int count);
 
@@ -357,6 +360,13 @@ public static partial class LoggingExtensions
 		Message = "Failed to parse settings from {Path}; keeping in-memory defaults without persisting: {Error}"
 	)]
 	public static partial void LogSettingsParseFailed(this ILogger logger, string path, string error);
+
+	[LoggerMessage(
+		EventId = 1121,
+		Level = LogLevel.Warning,
+		Message = "Skipped schedule {Number} in the settings, because it could not be read. It will be gone from the file the next time the settings are saved"
+	)]
+	public static partial void LogSettingsScheduleSkipped(this ILogger logger, Exception? exception, int number);
 
 	[LoggerMessage(EventId = 1068, Level = LogLevel.Warning, Message = "Timed out waiting to save settings to {Path}")]
 	public static partial void LogSettingsSaveLockTimeout(this ILogger logger, string path);
