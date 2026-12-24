@@ -1051,7 +1051,7 @@
     <value>VirusTotal 没有此主机的引擎报告。这并不表示该站点是安全的。</value>
   </data>
   <data name="Lookup_VirusTotalQuotaReached" xml:space="preserve">
-    <value>你的 VirusTotal API 密钥已达到请求上限。公共 API 每分钟允许 4 次请求，每天允许 500 次。请稍后再试。</value>
+    <value>你的 VirusTotal API 密钥已达到请求上限。你的 VirusTotal 账户中会显示具体限额。请稍后再试。</value>
   </data>
   <data name="Lookup_VirusTotalTimeout" xml:space="preserve">
     <value>VirusTotal 未及时响应。</value>
@@ -1303,7 +1303,7 @@
     <value>粘贴你的 VirusTotal API 密钥。它保存在 Windows 凭据管理器中，而不是设置文件中。</value>
   </data>
   <data name="Security_VirusTotalTerms" xml:space="preserve">
-    <value>需要你自己的 VirusTotal Community API 密钥。免费的公共 API 限制为每分钟 4 次、每天 500 次请求。VirusTotal 不允许将其用于商业产品或服务，也不允许用于不贡献新文件的业务流程。高级版密钥有单独的条款和限制。</value>
+    <value>需要你自己的 VirusTotal Community API 密钥。免费密钥通常限制为每分钟 4 次、每天 500 次请求，但有些账户的限额要低得多。你的 VirusTotal 账户中会显示具体限额。VirusTotal 不允许将免费密钥用于商业产品或服务，也不允许用于不贡献新文件的业务流程。高级版密钥有单独的条款和限制。</value>
   </data>
   <data name="SettingsFile_LoadError" xml:space="preserve">
     <value>Browser Picker 无法加载设置文件。在修复该文件之前，你在这里所做的更改不会被保存。你保存该文件后，Browser Picker 会立即重新加载它。</value>

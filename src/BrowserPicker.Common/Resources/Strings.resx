@@ -1051,7 +1051,7 @@
     <value>VirusTotal has no engine reports for this host. That doesn't mean the site is safe.</value>
   </data>
   <data name="Lookup_VirusTotalQuotaReached" xml:space="preserve">
-    <value>The request limit of your VirusTotal API key is reached. The public API allows 4 requests a minute and 500 a day. Try again later.</value>
+    <value>The request limit of your VirusTotal API key is reached. Your VirusTotal account shows its limits. Try again later.</value>
   </data>
   <data name="Lookup_VirusTotalTimeout" xml:space="preserve">
     <value>VirusTotal did not answer in time.</value>
@@ -1303,7 +1303,7 @@
     <value>Paste your VirusTotal API key. It is stored in Windows Credential Manager, not in the settings file.</value>
   </data>
   <data name="Security_VirusTotalTerms" xml:space="preserve">
-    <value>Needs your own VirusTotal Community API key. The free public API is limited to 4 requests a minute and 500 a day. VirusTotal doesn't allow it in commercial products or services, or in business workflows that don't contribute new files. Premium keys have separate terms and limits.</value>
+    <value>Needs your own VirusTotal Community API key. Free keys are normally limited to 4 requests a minute and 500 a day, but some accounts get far fewer. Your VirusTotal account shows yours. VirusTotal doesn't allow free keys in commercial products or services, or in business workflows that don't contribute new files. Premium keys have separate terms and limits.</value>
   </data>
   <data name="SettingsFile_LoadError" xml:space="preserve">
     <value>Browser Picker could not load its settings file. Changes you make here are not saved until the file is fixed. Browser Picker loads the file again as soon as you save it.</value>
