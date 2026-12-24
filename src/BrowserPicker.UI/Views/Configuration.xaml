@@ -970,7 +970,7 @@
 								MinHeight="28"
 								Padding="6,4"
 								VerticalContentAlignment="Center"
-								Text="{Binding NewDefaultPattern}" />
+								Text="{Binding NewDefaultPattern, UpdateSourceTrigger=PropertyChanged}" />
 							<TextBlock
 								Margin="9,0,6,0"
 								VerticalAlignment="Center"

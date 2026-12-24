@@ -388,6 +388,8 @@ public sealed class ApplicationViewModel : ModelBase
 		public static RuleDecision None => new(null, null, false, AutomaticLaunchReason.None);
 	}
 
+	private readonly HashSet<(string? Pattern, string Problem)> logged_regex_problems = [];
+
 	private RuleDecision MatchBrowserKeyForUrl(string? targetUrl, string? sourceApp)
 	{
 		last_match_description = "no rule";
@@ -418,7 +420,8 @@ public sealed class ApplicationViewModel : ModelBase
 
 		foreach (var rule in Configuration.Settings.Defaults)
 		{
-			if (rule.TakeRegexProblem() is { } problem)
+			// Rules are checked several times for one link, so log each problem once.
+			if (rule.RegexProblem is { } problem && logged_regex_problems.Add((rule.Pattern, problem)))
 			{
 				Logger.LogRegexRuleSkipped(rule.Pattern, problem);
 			}

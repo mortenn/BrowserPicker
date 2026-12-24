@@ -244,10 +244,10 @@ public sealed class DefaultSetting(
 	public static string? GetRegexError(string pattern) => new RuleRegex(pattern).Error;
 
 	/// <summary>
-	/// Returns why the rule's regular expression was skipped while matching, because it is invalid or too slow.
-	/// Each problem is returned once, so that it is logged once.
+	/// Why the regular expression was skipped while matching: it is invalid, or too slow for a URL. Null when it wasn't.
 	/// </summary>
-	public string? TakeRegexProblem() => regex?.TakeProblem();
+	[JsonIgnore]
+	public string? RegexProblem => regex?.Problem;
 
 	private RuleRegex GetRegex(string value) => regex ??= new RuleRegex(value);
 
@@ -344,11 +344,10 @@ public sealed class DefaultSetting(
 	/// </summary>
 	private sealed class RuleRegex
 	{
-		internal static readonly TimeSpan MatchTimeout = TimeSpan.FromMilliseconds(100);
+		private static readonly TimeSpan MatchTimeout = TimeSpan.FromMilliseconds(100);
 
 		private readonly Regex? regex;
 		private string? timed_out_url;
-		private string? unreported_problem;
 
 		internal RuleRegex(string pattern)
 		{
@@ -359,7 +358,7 @@ public sealed class DefaultSetting(
 			catch (ArgumentException e)
 			{
 				Error = e.Message;
-				unreported_problem = e.Message;
+				Problem = e.Message;
 			}
 		}
 
@@ -367,6 +366,11 @@ public sealed class DefaultSetting(
 		/// Why the pattern is invalid, or null when it is valid.
 		/// </summary>
 		internal string? Error { get; }
+
+		/// <summary>
+		/// Why the pattern was skipped: the <see cref="Error"/>, or that it was too slow for a URL. Null when it wasn't.
+		/// </summary>
+		internal string? Problem { get; private set; }
 
 		/// <summary>
 		/// Returns the length of the first match in the URL; 0 when there is none, the pattern is invalid or matching
@@ -386,24 +390,10 @@ public sealed class DefaultSetting(
 			}
 			catch (RegexMatchTimeoutException)
 			{
-				if (timed_out_url == null)
-				{
-					unreported_problem = $"matching took longer than {MatchTimeout.TotalMilliseconds} ms";
-				}
+				Problem = $"matching took longer than {MatchTimeout.TotalMilliseconds} ms";
 				timed_out_url = url;
 				return 0;
 			}
-		}
-
-		/// <summary>
-		/// Returns why the pattern was skipped the first time it is called after a problem, then null, so that it is
-		/// logged once.
-		/// </summary>
-		internal string? TakeProblem()
-		{
-			var problem = unreported_problem;
-			unreported_problem = null;
-			return problem;
 		}
 	}
 }

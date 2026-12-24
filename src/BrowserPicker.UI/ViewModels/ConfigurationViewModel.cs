@@ -491,10 +491,11 @@ public sealed class ConfigurationViewModel : ModelBase
 					// Always fire in this case
 					OnPropertyChanged();
 				}
+				OnNewDefaultRegexChanged();
 				return;
 			}
 			SetProperty(ref new_match_type, value);
-			OnPropertyChanged(nameof(RegexRuleError));
+			OnNewDefaultRegexChanged();
 		}
 	}
 
@@ -508,7 +509,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		{
 			if (SetProperty(ref new_fragment, value))
 			{
-				OnPropertyChanged(nameof(RegexRuleError));
+				OnNewDefaultRegexChanged();
 			}
 		}
 	}
@@ -521,8 +522,8 @@ public sealed class ConfigurationViewModel : ModelBase
 	{
 		get
 		{
-			var error =
-				NewDefaultRegexError ?? Defaults.Select(rule => rule.PatternError).FirstOrDefault(e => e != null);
+			var error = NewDefaultRegexError;
+			error ??= Defaults.Select(rule => rule.PatternError).FirstOrDefault(e => e != null);
 			return error == null ? null : string.Format(Strings.Defaults_InvalidRegex, error);
 		}
 	}
@@ -531,6 +532,12 @@ public sealed class ConfigurationViewModel : ModelBase
 		NewDefaultMatchType == MatchType.Regex && !string.IsNullOrWhiteSpace(NewDefaultPattern)
 			? DefaultSetting.GetRegexError(NewDefaultPattern.Trim())
 			: null;
+
+	private void OnNewDefaultRegexChanged()
+	{
+		OnPropertyChanged(nameof(RegexRuleError));
+		add_default?.RaiseCanExecuteChanged();
+	}
 
 	/// <summary>
 	/// Gets or sets the browser id or display name for the new default rule being added.
@@ -611,7 +618,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	/// <summary>
 	/// Command to add a new default rule using <see cref="NewDefaultMatchType"/>, <see cref="NewDefaultPattern"/>, and <see cref="NewDefaultBrowser"/>.
 	/// </summary>
-	public ICommand AddDefault => add_default ??= new DelegateCommand(AddDefaultSetting);
+	public ICommand AddDefault => add_default ??= new DelegateCommand(AddDefaultSetting, CanAddDefaultSetting);
 
 	/// <summary>
 	/// Command to scan the system for browsers and refresh the list.
@@ -1082,16 +1089,15 @@ public sealed class ConfigurationViewModel : ModelBase
 	}
 
 	/// <summary>
+	/// False while the new rule has an invalid regular expression; <see cref="RegexRuleError"/> tells the user why.
+	/// </summary>
+	private bool CanAddDefaultSetting() => NewDefaultRegexError == null;
+
+	/// <summary>
 	/// Adds a new default setting based on the currently defined properties.
 	/// </summary>
 	private void AddDefaultSetting()
 	{
-		// RegexRuleError tells the user why nothing was added.
-		if (NewDefaultRegexError != null)
-		{
-			return;
-		}
-
 		if (
 			!AddNewDefault(
 				NewDefaultMatchType,

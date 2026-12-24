@@ -26,11 +26,11 @@ public class RegexRuleTests
 
 		rule.MatchLength(new Uri(url)).Should().Be(expected);
 		rule.PatternError.Should().BeNull();
-		rule.TakeRegexProblem().Should().BeNull();
+		rule.RegexProblem.Should().BeNull();
 	}
 
 	[Fact]
-	public void InvalidPatternDoesNotMatchAndIsReportedOnce()
+	public void InvalidPatternDoesNotMatchAndIsReported()
 	{
 		var rule = Rule("(unclosed");
 
@@ -38,12 +38,11 @@ public class RegexRuleTests
 		rule.MatchLength(SlowUrl).Should().Be(0);
 
 		rule.PatternError.Should().Contain("(unclosed");
-		rule.TakeRegexProblem().Should().Be(rule.PatternError);
-		rule.TakeRegexProblem().Should().BeNull();
+		rule.RegexProblem.Should().Be(rule.PatternError);
 	}
 
 	[Fact]
-	public void SlowPatternDelaysALinkOnceAndIsReportedOnce()
+	public void SlowPatternDelaysALinkOnceAndIsReported()
 	{
 		var rule = Rule(SlowPattern);
 
@@ -59,8 +58,7 @@ public class RegexRuleTests
 		watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(2), "the same link isn't tried again");
 
 		rule.PatternError.Should().BeNull("the pattern itself is valid");
-		rule.TakeRegexProblem().Should().Contain("100 ms");
-		rule.TakeRegexProblem().Should().BeNull();
+		rule.RegexProblem.Should().Contain("100 ms");
 	}
 
 	[Fact]
@@ -83,6 +81,7 @@ public class RegexRuleTests
 
 		rule.PatternError.Should().BeNull();
 		rule.MatchLength(SlowUrl).Should().Be("example".Length);
+		rule.RegexProblem.Should().BeNull();
 		monitor.Should().RaisePropertyChangeFor(r => r.PatternError);
 	}
 
