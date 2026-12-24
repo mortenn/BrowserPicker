@@ -202,6 +202,9 @@ public static partial class LoggingExtensions
 	)]
 	public static partial void LogAutomationRuleShowPicker(this ILogger logger, string rule);
 
+	[LoggerMessage(EventId = 1100, Level = LogLevel.Warning, Message = "Skipped the Regex rule '{Pattern}': {Reason}")]
+	public static partial void LogRegexRuleSkipped(this ILogger logger, string? pattern, string reason);
+
 	[LoggerMessage(
 		EventId = 1040,
 		Level = LogLevel.Information,

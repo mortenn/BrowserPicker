@@ -416,6 +416,15 @@ public sealed class ApplicationViewModel : ModelBase
 			.ThenByDescending(match => match.MatchLength)
 			.ToList();
 
+		foreach (var rule in Configuration.Settings.Defaults)
+		{
+			// Rules are checked several times for one link, so log each problem once.
+			if (rule.RegexProblem is { } problem && logged_regex_problems.Add((rule.Pattern, problem)))
+			{
+				Logger.LogRegexRuleSkipped(rule.Pattern, problem);
+			}
+		}
+
 		Logger.LogAutomationMatchesFound(auto.Count);
 		foreach (var match in auto)
 		{
@@ -1010,6 +1019,7 @@ public sealed class ApplicationViewModel : ModelBase
 
 	private bool configuration_mode;
 	private string last_match_description = "not evaluated";
+	private readonly HashSet<(string? Pattern, string Problem)> logged_regex_problems = [];
 	private bool alt_pressed;
 	private readonly bool force_choice;
 	private bool pinned;

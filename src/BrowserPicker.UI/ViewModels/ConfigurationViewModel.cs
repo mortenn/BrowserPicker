@@ -270,6 +270,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	/// <param name="e">The event data related to the collection changes.</param>
 	private void Defaults_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
 	{
+		OnPropertyChanged(nameof(RegexRuleError));
 		if (e.NewItems?.Count > 0)
 		{
 			foreach (var item in e.NewItems.OfType<DefaultSetting>())
@@ -305,6 +306,10 @@ public sealed class ConfigurationViewModel : ModelBase
 
 		switch (e.PropertyName)
 		{
+			case nameof(DefaultSetting.PatternError):
+				OnPropertyChanged(nameof(RegexRuleError));
+				break;
+
 			case nameof(DefaultSetting.Deleted) when item.Deleted:
 				Defaults.Remove(item);
 				break;
@@ -486,9 +491,11 @@ public sealed class ConfigurationViewModel : ModelBase
 					// Always fire in this case
 					OnPropertyChanged();
 				}
+				OnNewDefaultRegexChanged();
 				return;
 			}
 			SetProperty(ref new_match_type, value);
+			OnNewDefaultRegexChanged();
 		}
 	}
 
@@ -498,7 +505,38 @@ public sealed class ConfigurationViewModel : ModelBase
 	public string NewDefaultPattern
 	{
 		get => new_fragment;
-		set => SetProperty(ref new_fragment, value);
+		set
+		{
+			if (SetProperty(ref new_fragment, value))
+			{
+				OnNewDefaultRegexChanged();
+			}
+		}
+	}
+
+	/// <summary>
+	/// Describes the invalid regular expression of the rule being added, or else of the first configured rule that
+	/// has one. Null when there is none.
+	/// </summary>
+	public string? RegexRuleError
+	{
+		get
+		{
+			var error = NewDefaultRegexError;
+			error ??= Defaults.Select(rule => rule.PatternError).FirstOrDefault(e => e != null);
+			return error == null ? null : string.Format(Strings.Defaults_InvalidRegex, error);
+		}
+	}
+
+	private string? NewDefaultRegexError =>
+		NewDefaultMatchType == MatchType.Regex && !string.IsNullOrWhiteSpace(NewDefaultPattern)
+			? DefaultSetting.GetRegexError(NewDefaultPattern.Trim())
+			: null;
+
+	private void OnNewDefaultRegexChanged()
+	{
+		OnPropertyChanged(nameof(RegexRuleError));
+		add_default?.RaiseCanExecuteChanged();
 	}
 
 	/// <summary>
@@ -580,7 +618,7 @@ public sealed class ConfigurationViewModel : ModelBase
 	/// <summary>
 	/// Command to add a new default rule using <see cref="NewDefaultMatchType"/>, <see cref="NewDefaultPattern"/>, and <see cref="NewDefaultBrowser"/>.
 	/// </summary>
-	public ICommand AddDefault => add_default ??= new DelegateCommand(AddDefaultSetting);
+	public ICommand AddDefault => add_default ??= new DelegateCommand(AddDefaultSetting, CanAddDefaultSetting);
 
 	/// <summary>
 	/// Command to scan the system for browsers and refresh the list.
@@ -1049,6 +1087,11 @@ public sealed class ConfigurationViewModel : ModelBase
 		OnPropertyChanged(nameof(TestDefaultsResult));
 		return true;
 	}
+
+	/// <summary>
+	/// False while the new rule has an invalid regular expression; <see cref="RegexRuleError"/> tells the user why.
+	/// </summary>
+	private bool CanAddDefaultSetting() => NewDefaultRegexError == null;
 
 	/// <summary>
 	/// Adds a new default setting based on the currently defined properties.

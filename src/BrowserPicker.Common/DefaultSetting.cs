@@ -29,6 +29,7 @@ public sealed class DefaultSetting(
 	private RuleAction action;
 	private string? arguments;
 	private bool deleted;
+	private RuleRegex? regex;
 
 	/// <summary>
 	/// Parses a registry or encoded rule string into a <see cref="DefaultSetting"/>.
@@ -76,6 +77,7 @@ public sealed class DefaultSetting(
 			type = value;
 			OnPropertyChanged();
 			OnPropertyChanged(nameof(SettingKey));
+			OnPropertyChanged(nameof(PatternError));
 		}
 	}
 
@@ -120,7 +122,9 @@ public sealed class DefaultSetting(
 			// Trigger deletion of old registry key
 			OnPropertyChanging(nameof(SettingKey));
 			pattern = value;
+			regex = null;
 			OnPropertyChanged();
+			OnPropertyChanged(nameof(PatternError));
 			OnPropertyChanged(nameof(IsValid));
 			OnPropertyChanged(nameof(SettingKey));
 		}
@@ -225,6 +229,29 @@ public sealed class DefaultSetting(
 		!string.IsNullOrWhiteSpace(pattern) || pattern == string.Empty && Type == MatchType.Default || HasSourceApp;
 
 	/// <summary>
+	/// Why the pattern of a <see cref="MatchType.Regex"/> rule is invalid, or null when nothing is wrong with it.
+	/// A rule with an invalid pattern never matches.
+	/// </summary>
+	[JsonIgnore]
+	public string? PatternError =>
+		Type == MatchType.Regex && !string.IsNullOrWhiteSpace(pattern) ? GetRegex(pattern).Error : null;
+
+	/// <summary>
+	/// Checks a pattern for a new <see cref="MatchType.Regex"/> rule.
+	/// </summary>
+	/// <param name="pattern">The pattern to check.</param>
+	/// <returns>Why the pattern is invalid, or null when it is valid.</returns>
+	public static string? GetRegexError(string pattern) => new RuleRegex(pattern).Error;
+
+	/// <summary>
+	/// Why the regular expression was skipped while matching: it is invalid, or too slow for a URL. Null when it wasn't.
+	/// </summary>
+	[JsonIgnore]
+	public string? RegexProblem => regex?.Problem;
+
+	private RuleRegex GetRegex(string value) => regex ??= new RuleRegex(value);
+
+	/// <summary>
 	/// Command that marks this rule as deleted.
 	/// </summary>
 	[JsonIgnore]
@@ -269,7 +296,7 @@ public sealed class DefaultSetting(
 				? pattern.Length
 				: 0,
 			MatchType.Prefix when pattern is not null => url.OriginalString.StartsWith(pattern) ? pattern.Length : 0,
-			MatchType.Regex when pattern is not null => Regex.Match(url.OriginalString, pattern).Length,
+			MatchType.Regex when pattern is not null => GetRegex(pattern).MatchLength(url.OriginalString),
 			MatchType.Contains when pattern is not null => url.OriginalString.Contains(pattern) ? pattern.Length : 0,
 			MatchType.Folder when pattern is not null => FileFolder.MatchLength(url, pattern),
 			_ => 0,
@@ -310,4 +337,63 @@ public sealed class DefaultSetting(
 	/// Raised before a property value changes.
 	/// </summary>
 	public event PropertyChangingEventHandler? PropertyChanging;
+
+	/// <summary>
+	/// The regular expression of a <see cref="MatchType.Regex"/> rule. The pattern is parsed once, and neither an invalid
+	/// nor a slow one can stop links from opening: both count as no match.
+	/// </summary>
+	private sealed class RuleRegex
+	{
+		private static readonly TimeSpan MatchTimeout = TimeSpan.FromMilliseconds(100);
+
+		private readonly Regex? regex;
+		private string? timed_out_url;
+
+		internal RuleRegex(string pattern)
+		{
+			try
+			{
+				regex = new Regex(pattern, RegexOptions.None, MatchTimeout);
+			}
+			catch (ArgumentException e)
+			{
+				Error = e.Message;
+				Problem = e.Message;
+			}
+		}
+
+		/// <summary>
+		/// Why the pattern is invalid, or null when it is valid.
+		/// </summary>
+		internal string? Error { get; }
+
+		/// <summary>
+		/// Why the pattern was skipped: the <see cref="Error"/>, or that it was too slow for a URL. Null when it wasn't.
+		/// </summary>
+		internal string? Problem { get; private set; }
+
+		/// <summary>
+		/// Returns the length of the first match in the URL; 0 when there is none, the pattern is invalid or matching
+		/// takes longer than <see cref="MatchTimeout"/>.
+		/// </summary>
+		internal int MatchLength(string url)
+		{
+			// Rules are checked several times for one link, and it should only wait for a slow pattern once.
+			if (regex == null || url == timed_out_url)
+			{
+				return 0;
+			}
+
+			try
+			{
+				return regex.Match(url).Length;
+			}
+			catch (RegexMatchTimeoutException)
+			{
+				Problem = $"matching took longer than {MatchTimeout.TotalMilliseconds} ms";
+				timed_out_url = url;
+				return 0;
+			}
+		}
+	}
 }
