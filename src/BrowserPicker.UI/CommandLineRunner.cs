@@ -28,11 +28,10 @@ internal static partial class CommandLineRunner
 	/// </summary>
 	public static int Run(string[] args, IBrowserPickerConfiguration settings)
 	{
-		using var output = OpenConsole();
-		// The shell may already have printed its next prompt, because Browser Picker is a windowed app.
+		AttachToParentConsole();
+		var output = Console.Out;
+		// The shell may already have printed its next prompt.
 		output.WriteLine();
-		Console.SetOut(output);
-		Console.SetError(output);
 		ConsoleApp.Log = output.WriteLine;
 		ConsoleApp.LogError = output.WriteLine;
 		ConsoleApp.ServiceProvider = new Services(settings, output);
@@ -44,20 +43,39 @@ internal static partial class CommandLineRunner
 	}
 
 	/// <summary>
-	/// Browser Picker is a windowed app, so it has no console of its own. Output goes to the console of the
-	/// shell that started it, or to the file or pipe it was redirected to.
+	/// Browser Picker is a windowed app, so it has no console of its own. This sends its output to the console of the
+	/// shell that started it, or to the file or pipe it was redirected to. <see cref="Console"/> then uses the code
+	/// page of that console, so it must not be used earlier.
 	/// </summary>
-	private static StreamWriter OpenConsole()
+	private static void AttachToParentConsole()
 	{
+		// When the shell is cmd, attaching replaces a redirected output with the console, so put it back.
+		var output = GetStdHandle(StandardOutput);
+		var isUsable = GetFileType(output) != FileTypeUnknown;
 		AttachConsole(AttachParentProcess);
-		return new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
+		if (isUsable)
+		{
+			SetStdHandle(StandardOutput, output);
+		}
 	}
 
 	private const int AttachParentProcess = -1;
+	private const int StandardOutput = -11;
+	private const int FileTypeUnknown = 0;
 
 	[LibraryImport("kernel32.dll")]
 	[return: MarshalAs(UnmanagedType.Bool)]
 	private static partial bool AttachConsole(int processId);
+
+	[LibraryImport("kernel32.dll")]
+	private static partial nint GetStdHandle(int standardHandle);
+
+	[LibraryImport("kernel32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static partial bool SetStdHandle(int standardHandle, nint handle);
+
+	[LibraryImport("kernel32.dll")]
+	private static partial int GetFileType(nint handle);
 
 	private sealed class Services(IBrowserPickerConfiguration settings, TextWriter output) : IServiceProvider
 	{
@@ -79,7 +97,7 @@ internal sealed class CommandLineCommands(IBrowserPickerConfiguration settings, 
 	[Command("list")]
 	public int List()
 	{
-		var viewModel = new ApplicationViewModel(["/choose"], settings);
+		var viewModel = CreateViewModel();
 		output.Write(
 			CommandLineOutput.FormatList(
 				settings.BrowserList,
@@ -98,39 +116,38 @@ internal sealed class CommandLineCommands(IBrowserPickerConfiguration settings, 
 	[Command("test")]
 	public int Test([Argument] string url, string? source = null)
 	{
-		var viewModel = new ApplicationViewModel(["/choose"], settings);
+		var viewModel = CreateViewModel();
 		var sourceApp = SourceApp.Normalize(source);
-		var (matchedKey, matchedProfileId) = viewModel.GetMatchedBrowserKeyForUrl(url, sourceApp);
-		var (browser, profile, reason) = viewModel.GetBrowserToLaunch(url, sourceApp);
+		var (matchedKey, matchedProfileId, matchedPrivate, action) = viewModel.GetMatchedBrowserKeyForUrl(
+			url,
+			sourceApp
+		);
+		var (browser, profile, privateMode, reason, _) = viewModel.GetBrowserToLaunch(url, sourceApp);
 
 		output.WriteLine(Label(Strings.CommandLine_Url) + url);
 		output.WriteLine(Label(Strings.CommandLine_SourceApp) + (sourceApp ?? Strings.CommandLine_Unknown));
-
-		var matched = matchedKey == null ? null : CommandLineOutput.FindBrowser(settings.BrowserList, matchedKey);
-		var matchedProfile =
-			matched == null || matchedProfileId == null
-				? null
-				: CommandLineOutput.FindProfile(matched, matchedProfileId);
 		output.WriteLine(
 			Label(Strings.CommandLine_RuleMatch)
-				+ (
-					matchedKey == null ? Strings.CommandLine_None
-					: matched == null ? matchedKey
-					: CommandLineOutput.Describe(matched, matchedProfile)
-				)
+				+ action switch
+				{
+					RuleAction.DoNothing => Strings.RuleAction_DoNothing,
+					RuleAction.ShowPicker => Strings.RuleAction_ShowPicker,
+					_ when matchedKey == null => Strings.CommandLine_None,
+					_ => DescribeMatch(matchedKey, matchedProfileId, matchedPrivate),
+				}
 		);
-
 		output.WriteLine(
 			Label(Strings.CommandLine_WouldOpen)
-				+ (
-					browser == null
-						? Strings.CommandLine_ThePicker
-						: string.Format(
-							Strings.CommandLine_WouldOpenBecause,
-							CommandLineOutput.Describe(browser.Model, profile),
-							Reason(reason)
-						)
-				)
+				+ reason switch
+				{
+					AutomaticLaunchReason.DoNothing => Strings.TestDefaults_DoNothing,
+					_ when browser == null => Strings.CommandLine_ThePicker,
+					_ => string.Format(
+						Strings.CommandLine_WouldOpenBecause,
+						Describe(browser.Model, profile, privateMode),
+						Reason(reason)
+					),
+				}
 		);
 		return 0;
 	}
@@ -166,6 +183,26 @@ internal sealed class CommandLineCommands(IBrowserPickerConfiguration settings, 
 		settings.DefaultBrowser = found.Id;
 		output.WriteLine(DescribeFallback());
 		return 0;
+	}
+
+	/// <summary>The app's own decision code. Without a link, it only reads the settings and opens nothing.</summary>
+	private ApplicationViewModel CreateViewModel() => new(["/choose"], settings);
+
+	private string DescribeMatch(string browserKey, string? profileId, bool privateMode)
+	{
+		var browser = CommandLineOutput.FindBrowser(settings.BrowserList, browserKey);
+		if (browser == null)
+		{
+			return browserKey;
+		}
+		var profile = profileId == null ? null : CommandLineOutput.FindProfile(browser, profileId);
+		return Describe(browser, profile, privateMode);
+	}
+
+	private static string Describe(BrowserModel browser, BrowserProfile? profile, bool privateMode)
+	{
+		var description = CommandLineOutput.Describe(browser, profile);
+		return privateMode ? string.Format(Strings.TestDefaults_PrivateMode, description) : description;
 	}
 
 	private string DescribeFallback()
