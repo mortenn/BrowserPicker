@@ -3,11 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -19,7 +15,6 @@ using BrowserPicker.UI.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using MatchType = BrowserPicker.Common.MatchType;
 #if DEBUG
 using JetBrains.Annotations;
 #endif
@@ -205,7 +200,7 @@ public sealed class ApplicationViewModel : ModelBase
 
 		// A browser with no handler for email links hands the link back to Windows, which starts
 		// Browser Picker again. Show the picker the second time instead of opening the link again.
-		if (IsMailtoLoop(Url.TargetURL))
+		if (!Url.TryRecordMailtoLaunch(DateTimeOffset.UtcNow))
 		{
 			Logger.LogMailtoLoopDetected(start.Model.Name);
 			return true;
@@ -327,56 +322,6 @@ public sealed class ApplicationViewModel : ModelBase
 				+ "Turn on \"Always ask when no default is matching URL\" in Behaviour to be asked instead.",
 			_ => "unknown reason.",
 		};
-
-	/// <summary>
-	/// True when the same <c>mailto:</c> link was opened without the picker in the last few seconds.
-	/// Otherwise records this launch and returns false.
-	/// </summary>
-	/// <remarks>
-	/// Each link starts a new process, so the last launch is kept in a small file next to the settings:
-	/// the time and a hash of the link, never the link itself. If the file can't be read or written,
-	/// the link opens as it would without this check.
-	/// </remarks>
-	private static bool IsMailtoLoop(string? url)
-	{
-		if (url == null || !url.TrimStart().StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
-		{
-			return false;
-		}
-
-		var file = Path.Combine(
-			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-			nameof(BrowserPicker),
-			"mailto-last-launch.txt"
-		);
-		var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url.Trim())));
-		var now = DateTimeOffset.UtcNow.UtcTicks;
-		try
-		{
-			var cameBack =
-				File.Exists(file)
-				&& File.ReadAllText(file).Trim().Split(' ') switch
-				{
-					[var ticks, var lastHash]
-						when lastHash == hash
-							&& long.TryParse(ticks, NumberStyles.Integer, CultureInfo.InvariantCulture, out var last)
-							&& now - last is >= 0 and < 5 * TimeSpan.TicksPerSecond => true,
-					_ => false,
-				};
-			if (cameBack)
-			{
-				return true;
-			}
-
-			Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-			File.WriteAllText(file, now.ToString(CultureInfo.InvariantCulture) + " " + hash, Encoding.ASCII);
-		}
-		catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-		{
-			// Without a record the link opens as it would without this check.
-		}
-		return false;
-	}
 
 	/// <summary>
 	/// Matches the given URL against configured rules to determine the preferred browser and profile for the URL.

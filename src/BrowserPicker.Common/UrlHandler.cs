@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -475,6 +477,12 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			return null;
 		}
 
+		// Other schemes (e.g. file, mailto) are not supported by HttpClient.
+		if (shortenerUri.Scheme != Uri.UriSchemeHttp && shortenerUri.Scheme != Uri.UriSchemeHttps)
+		{
+			return null;
+		}
+
 		if (redirects_known_only && !url_shorteners.Any(s => IsSameOrSubdomain(shortenerUri.Host, s)))
 		{
 			return null;
@@ -532,6 +540,55 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			followed = null;
 		}
 		return followed != null;
+	}
+
+	/// <summary>
+	/// Records that a <c>mailto:</c> link is about to be opened without the picker. Always true for other links.
+	/// </summary>
+	/// <remarks>
+	/// Each link starts a new process, so the last launch is kept in a file: the time and a hash of the link, never the
+	/// link itself. If the file can't be read or written, the link opens as it would without this check.
+	/// </remarks>
+	/// <param name="now">The time of this launch.</param>
+	/// <param name="file">The file that keeps the last launch; null for the one in the local application data folder.</param>
+	/// <returns>
+	/// False, without recording anything, when the same link was recorded in the last few seconds: the browser it was
+	/// opened in handed it back.
+	/// </returns>
+	public bool TryRecordMailtoLaunch(DateTimeOffset now, string? file = null)
+	{
+		if (TargetURL?.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase) != true)
+		{
+			return true;
+		}
+
+		file ??= Path.Combine(
+			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+			nameof(BrowserPicker),
+			"mailto-last-launch.txt"
+		);
+		var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(TargetURL)));
+		try
+		{
+			if (
+				File.Exists(file)
+				&& File.ReadAllText(file).Split(' ') is [var ticks, var lastHash]
+				&& lastHash == hash
+				&& long.TryParse(ticks, NumberStyles.None, CultureInfo.InvariantCulture, out var last)
+				&& now.UtcTicks - last is >= 0 and < 5 * TimeSpan.TicksPerSecond
+			)
+			{
+				return false;
+			}
+
+			Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+			File.WriteAllText(file, string.Create(CultureInfo.InvariantCulture, $"{now.UtcTicks} {hash}"));
+		}
+		catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+		{
+			// Without a record the link opens as it would without this check.
+		}
+		return true;
 	}
 
 	/// <summary>
