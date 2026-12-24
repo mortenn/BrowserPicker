@@ -263,22 +263,37 @@ public sealed class DefaultSetting(
 	public int MatchLength(Uri url, string? sourceApp = null) => Enabled ? MatchLengthIfEnabled(url, sourceApp) : 0;
 
 	/// <summary>
+	/// Sorts matching rules by which one a link follows: rules with a source app come first, because they are more
+	/// specific to the link, then the longest match. Use a stable sort, so that equal matches keep the order of the rules.
+	/// </summary>
+	public static IComparer<(DefaultSetting Rule, int MatchLength)> BestMatchFirst { get; } =
+		Comparer<(DefaultSetting Rule, int MatchLength)>.Create(CompareMatches);
+
+	private static int CompareMatches(
+		(DefaultSetting Rule, int MatchLength) x,
+		(DefaultSetting Rule, int MatchLength) y
+	)
+	{
+		var bySourceApp = y.Rule.HasSourceApp.CompareTo(x.Rule.HasSourceApp);
+		return bySourceApp != 0 ? bySourceApp : y.MatchLength.CompareTo(x.MatchLength);
+	}
+
+	/// <summary>
 	/// Finds the disabled rule that fits a link best, so the user can be told why it doesn't apply.
 	/// </summary>
 	/// <param name="rules">The configured rules.</param>
 	/// <param name="url">The URL to match.</param>
 	/// <param name="sourceApp">Normalised process name of the app that opened the link, or null when it is unknown.</param>
 	/// <returns>
-	/// The disabled rule that would come first if all disabled rules were enabled: rules with a source app before
-	/// rules without one, then the longest match. Null when no disabled rule matches.
+	/// The disabled rule that would come first if all disabled rules were enabled, by <see cref="BestMatchFirst"/>.
+	/// Null when no disabled rule matches.
 	/// </returns>
 	public static DefaultSetting? FindDisabledMatch(IEnumerable<DefaultSetting> rules, Uri url, string? sourceApp) =>
 		rules
 			.Where(rule => rule is { Enabled: false, Deleted: false })
 			.Select(rule => (Rule: rule, MatchLength: rule.MatchLengthIfEnabled(url, sourceApp)))
 			.Where(match => match.MatchLength > 0)
-			.OrderByDescending(match => match.Rule.HasSourceApp)
-			.ThenByDescending(match => match.MatchLength)
+			.Order(BestMatchFirst)
 			.Select(match => match.Rule)
 			.FirstOrDefault();
 

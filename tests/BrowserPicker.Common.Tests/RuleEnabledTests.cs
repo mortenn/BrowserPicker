@@ -156,4 +156,21 @@ public sealed class RuleEnabledTests : IDisposable
 		DefaultSetting.FindDisabledMatch(rules, Url, "ms-teams").Should().BeSameAs(forTeams);
 		DefaultSetting.FindDisabledMatch(rules, Url, "outlook").Should().BeSameAs(rules[0]);
 	}
+
+	[Fact]
+	public void BestMatchFirstPrefersTheSourceAppThenTheLongestMatchThenTheOrderOfTheRules()
+	{
+		var forTeams = Rule("", enabled: true, sourceApp: "ms-teams");
+		var longest = Rule("www.example.com", enabled: true);
+		var first = Rule("example.com", enabled: true);
+		var second = Rule("example.com", enabled: true, MatchType.Contains);
+		DefaultSetting[] rules = [first, second, longest, forTeams];
+
+		var ordered = rules
+			.Select(rule => (Rule: rule, MatchLength: rule.MatchLength(Url, "ms-teams")))
+			.Order(DefaultSetting.BestMatchFirst)
+			.Select(match => match.Rule);
+
+		ordered.Should().Equal(forTeams, longest, first, second);
+	}
 }
