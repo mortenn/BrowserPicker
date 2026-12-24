@@ -317,6 +317,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		await using var stream = await page.ReadAsStreamAsync(cancellationToken);
 		var buffer = new byte[MaxPageBytes];
 		var length = 0;
+		var searched = 0;
 		while (length < buffer.Length)
 		{
 			var chunk = buffer.AsMemory(length, PageChunkBytes);
@@ -324,7 +325,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			length += read;
 
 			// Always decode as UTF-8: servers may declare a charset .NET does not support (e.g. UTF-8-SIG from Discord CDN).
-			var html = Encoding.UTF8.GetString(buffer, 0, length);
+			var html = Encoding.UTF8.GetString(buffer, searched, length - searched);
 			var iconUri = FindDeclaredIcon(html, pageUri);
 			if (
 				iconUri != null
@@ -334,6 +335,9 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			{
 				return iconUri;
 			}
+
+			// Everything up to the last complete tag has been searched. Only a tag that is still open can go on in the next chunk.
+			searched += buffer.AsSpan(searched, length - searched).LastIndexOf((byte)'>') + 1;
 		}
 		return null;
 	}
