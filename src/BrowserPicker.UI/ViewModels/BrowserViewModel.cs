@@ -671,6 +671,7 @@ public sealed class BrowserViewModel : ViewModelBase<BrowserModel>
 			var process = new ProcessStartInfo(Model.Command, args) { UseShellExecute = false };
 			Logger.LogBrowserLaunching(Model.Name, profile?.Name ?? "(none)", Model.Command, args);
 			_ = Process.Start(process);
+			App.StartupTimings?.Mark(StartupMilestone.BrowserStarted);
 		}
 		catch (ArgumentException e) when (e.ParamName == "url")
 		{

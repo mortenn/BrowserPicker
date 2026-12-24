@@ -140,6 +140,27 @@ public sealed class ApplicationViewModel : ModelBase
 	/// <returns><see langword="true"/> when the main window should be shown; otherwise <see langword="false"/>.</returns>
 	public bool Initialize()
 	{
+		if (!HandleLink())
+		{
+			return false;
+		}
+		if (ConfigurationMode)
+		{
+			App.StartupTimings?.Stop();
+		}
+		else
+		{
+			App.StartupTimings?.Mark(StartupMilestone.DecidedToShowPicker);
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// Opens or ignores the link if the settings say so.
+	/// </summary>
+	/// <returns><see langword="true"/> when a window should be shown instead.</returns>
+	private bool HandleLink()
+	{
 		// Profile discovery runs as a background task that completes before the picker is shown.
 		// Rebuild the picker entries here so profiles discovered after construction appear, notably in
 		// flat display mode where the entry list is a flattened snapshot rather than a live binding.
@@ -188,6 +209,7 @@ public sealed class ApplicationViewModel : ModelBase
 #endif
 		if (reason == AutomaticLaunchReason.DoNothing)
 		{
+			App.StartupTimings?.Mark(StartupMilestone.DecidedToIgnoreLink);
 			// No window and no browser: the link is ignored. A launch ends the app in BrowserViewModel; here
 			// nothing else does, so shut down now or the process keeps running without a window.
 			OnShutdown?.Invoke(this, EventArgs.Empty);
@@ -199,6 +221,8 @@ public sealed class ApplicationViewModel : ModelBase
 		}
 
 		// Logged at Information so the Feedback log shows why no picker appeared (see #321).
+		// The milestone comes first, so its time does not include writing that line.
+		App.StartupTimings?.Mark(StartupMilestone.DecidedToLaunchBrowser);
 		Logger.LogOpeningWithoutPicker(start.Model.Name, Describe(reason));
 		start.LaunchWithProfile(privateMode, profile, arguments);
 		return false;
