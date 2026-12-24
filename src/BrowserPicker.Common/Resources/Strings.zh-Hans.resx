@@ -1251,6 +1251,12 @@
   <data name="TestDefaults_Actual" xml:space="preserve">
     <value>实际选择的浏览器：</value>
   </data>
+  <data name="TestDefaults_DetectedFromForeground" xml:space="preserve">
+    <value>{0}（其窗口位于最前面）</value>
+  </data>
+  <data name="TestDefaults_DetectedFromParent" xml:space="preserve">
+    <value>{0}（由它启动了 Browser Picker）</value>
+  </data>
   <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
     <value>Browser Picker 启动时检测到：{0}</value>
   </data>

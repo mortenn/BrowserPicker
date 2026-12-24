@@ -114,6 +114,7 @@ public sealed class ApplicationViewModel : ModelBase
 		// TODO Refactor to use IoC
 		Url = new UrlHandler(App.Services.GetRequiredService<ILogger<UrlHandler>>(), url, settings);
 		SourceApp = App.SourceApp;
+		SourceAppSignal = App.SourceAppSignal;
 		ConfigurationMode = url == null;
 		Choices = [];
 		Configuration = new ConfigurationViewModel(settings, this) { ParentViewModel = this };
@@ -172,6 +173,7 @@ public sealed class ApplicationViewModel : ModelBase
 		Logger.LogUrlDecision(
 			Url.TargetURL,
 			Common.SourceApp.Display(SourceApp),
+			SourceAppSignal,
 			Url.UnderlyingTargetURL ?? Url.TargetURL,
 			last_match_description,
 			start?.Model.Name
@@ -1003,10 +1005,15 @@ public sealed class ApplicationViewModel : ModelBase
 	}
 
 	/// <summary>
-	/// Process name of the app that owned the foreground window when Browser Picker started, or null when unknown.
+	/// Process name of the app that opened the link, detected when Browser Picker started, or null when unknown.
 	/// Rules with a source app condition are matched against it.
 	/// </summary>
 	public string? SourceApp { get; }
+
+	/// <summary>
+	/// What identified <see cref="SourceApp"/>.
+	/// </summary>
+	public SourceAppSignal SourceAppSignal { get; }
 
 	private bool configuration_mode;
 	private string last_match_description = "not evaluated";
