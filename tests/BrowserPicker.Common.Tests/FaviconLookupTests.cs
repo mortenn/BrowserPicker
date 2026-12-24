@@ -256,14 +256,14 @@ public sealed class FaviconLookupTests : IDisposable
 			endless_path = endless;
 			truncated_path = truncated;
 			listener.Start();
-			_ = Serve();
+			Serve();
 		}
 
 		public string[] Requests => [.. requests];
 
 		public string Url(string path) => $"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}{path}";
 
-		private async Task Serve()
+		private async void Serve()
 		{
 			try
 			{
@@ -280,9 +280,9 @@ public sealed class FaviconLookupTests : IDisposable
 					}
 				}
 			}
-			catch (Exception e) when (e is ObjectDisposedException or SocketException)
+			catch (Exception)
 			{
-				// The server was stopped.
+				// The server was stopped. After any other error, the test that waits for an answer fails.
 			}
 		}
 
