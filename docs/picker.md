@@ -21,6 +21,11 @@ The top of the window shows the URL that will open.
 
 - **Wrapped links** from Outlook Safe Links, Teams Safe Links and Facebook are unwrapped on your computer, without a network request, so you see the real target. To open the original Safe Links URL instead, see [Wrapped links](security.md#wrapped-links).
 - **Short links** from known URL shorteners can be expanded to show where they lead. This sends a request to the shortener. See [Security and network lookups](security.md) to change or turn this off.
+- **Link hints** in the tooltip point out shapes that can disguise where a link leads. They are worked out on your computer, never block a link, and don't appear for ordinary links:
+  - text before an `@`, as in `https://bank.example@other.example/`, which opens `other.example`. That text is greyed out in the address bar;
+  - an IP address instead of a domain name;
+  - a port that isn't the default for the scheme, such as `8443` for HTTPS;
+  - a part of the host name that mixes letters from different alphabets, such as Latin and Cyrillic. Mixes that are normal in Japanese, Chinese and Korean aren't pointed out.
 - The **clipboard** button copies the URL without opening it.
 - The **pencil** button lets you edit the URL before you open it.
 - The **padlock** button runs a manual [connection check](security.md#manual-connection-check).

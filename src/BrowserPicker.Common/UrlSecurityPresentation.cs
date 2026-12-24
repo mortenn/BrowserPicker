@@ -18,6 +18,7 @@ public enum UrlDisplaySegmentKind
 {
 	Other,
 	Scheme,
+	UserInfo,
 	Host,
 	RegistrableDomain,
 	NonAsciiHost,
@@ -112,7 +113,7 @@ public sealed record UrlSecurityPresentation(
 			out var asciiHost
 		);
 		var schemeToolTip = BuildSchemeToolTip(uri, schemeState);
-		var toolTipLines = BuildToolTipLines(schemeToolTip, registrableDomain, unicodeHost, asciiHost);
+		var toolTipLines = BuildToolTipLines(uri, schemeToolTip, registrableDomain, unicodeHost, asciiHost);
 
 		return new(
 			segments,
@@ -213,6 +214,7 @@ public sealed record UrlSecurityPresentation(
 	}
 
 	private static IReadOnlyList<UrlToolTipLine> BuildToolTipLines(
+		Uri uri,
 		string schemeToolTip,
 		string? registrableDomain,
 		string? unicodeHost,
@@ -240,8 +242,44 @@ public sealed record UrlSecurityPresentation(
 			lines.Add(new UrlToolTipLine(Strings.Picker_UrlLabelIdnAscii, asciiHost));
 		}
 
+		if (!string.IsNullOrWhiteSpace(unicodeHost))
+		{
+			lines.AddRange(
+				BuildDeceptiveShapeNotes(uri, unicodeHost)
+					.Select(note => new UrlToolTipLine(Strings.Picker_UrlLabelNote, note))
+			);
+		}
+
 		lines.Add(new UrlToolTipLine(Strings.Picker_UrlLabelNote, Strings.Picker_UrlNoNetworkRequest));
 		return lines;
+	}
+
+	/// <summary>
+	/// Describes link shapes that are often used to disguise where a link leads. Ordinary links give no notes.
+	/// </summary>
+	private static IEnumerable<string> BuildDeceptiveShapeNotes(Uri uri, string unicodeHost)
+	{
+		if (uri.UserInfo.Length > 0)
+		{
+			yield return string.Format(Strings.Picker_UrlNoteUserInfo, unicodeHost);
+		}
+
+		if (IPAddress.TryParse(unicodeHost, out var address))
+		{
+			// The parsed address also reveals disguised forms, such as 3221225985 for 192.0.2.1.
+			yield return string.Format(Strings.Picker_UrlNoteIpAddress, address);
+		}
+
+		// Uri only knows the default port of well-known schemes, and reports every port of other schemes as unusual.
+		if (!uri.IsDefaultPort && UriParser.IsKnownScheme(uri.Scheme))
+		{
+			yield return string.Format(Strings.Picker_UrlNotePort, uri.Port, uri.Scheme.ToUpperInvariant());
+		}
+
+		foreach (var label in unicodeHost.Split('.').Where(HostLabelScripts.IsMixed))
+		{
+			yield return string.Format(Strings.Picker_UrlNoteMixedScripts, label);
+		}
 	}
 
 	private static string BuildToolTip(IReadOnlyList<UrlToolTipLine> lines)
@@ -270,7 +308,9 @@ public sealed record UrlSecurityPresentation(
 		}
 
 		var segments = new List<UrlDisplaySegment>();
-		AddIfNotEmpty(segments, displayUrl[..hostStart], UrlDisplaySegmentKind.Scheme);
+		var authorityStart = displayUrl.IndexOf("//", StringComparison.Ordinal) + 2;
+		AddIfNotEmpty(segments, displayUrl[..authorityStart], UrlDisplaySegmentKind.Scheme);
+		AddIfNotEmpty(segments, displayUrl[authorityStart..hostStart], UrlDisplaySegmentKind.UserInfo);
 
 		var hostText = displayUrl.Substring(hostStart, hostLength);
 		asciiHost = GetAsciiHost(uri, hostText);

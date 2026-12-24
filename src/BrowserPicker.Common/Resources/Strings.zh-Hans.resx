@@ -1083,6 +1083,18 @@
   <data name="Picker_UrlNotAbsolute" xml:space="preserve">
     <value>此文本不是绝对 URL。</value>
   </data>
+  <data name="Picker_UrlNoteIpAddress" xml:space="preserve">
+    <value>主机是 IP 地址（{0}），而不是域名。</value>
+  </data>
+  <data name="Picker_UrlNoteMixedScripts" xml:space="preserve">
+    <value>“{0}”混用了不同文字体系的字母，可能是在模仿其他名称。</value>
+  </data>
+  <data name="Picker_UrlNotePort" xml:space="preserve">
+    <value>端口 {0} 不是 {1} 的默认端口。</value>
+  </data>
+  <data name="Picker_UrlNoteUserInfo" xml:space="preserve">
+    <value>此链接打开的是 {0}。@ 前面的文本不是主机。</value>
+  </data>
   <data name="Picker_UrlNothingToInspect" xml:space="preserve">
     <value>没有可检查的 URL。</value>
   </data>
