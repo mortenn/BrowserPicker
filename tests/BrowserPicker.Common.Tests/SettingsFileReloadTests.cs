@@ -14,6 +14,18 @@ public sealed class SettingsFileReloadTests : IDisposable
 	private const string Schema =
 		"https://raw.githubusercontent.com/mortenn/BrowserPicker/main/schemas/browserpicker-settings.schema.json";
 
+	private const string FallbackOnlyJson = $$"""
+		{
+		  "$schema": "{{Schema}}",
+		  "BrowserList": [
+		    { "Name": "Firefox", "Id": "firefox", "Executable": "firefox.exe", "Profiles": [] }
+		  ],
+		  "Defaults": [
+		    { "Type": "Default", "Pattern": "", "Browser": "firefox" }
+		  ]
+		}
+		""";
+
 	private readonly string directory = Path.Combine(
 		Path.GetTempPath(),
 		"BrowserPickerTests",
@@ -55,6 +67,57 @@ public sealed class SettingsFileReloadTests : IDisposable
 			""";
 
 	private JsonAppSettings CreateSettings() => new(NullLogger<JsonAppSettings>.Instance, path, null);
+
+	/// <summary>
+	/// Saving halfway through loading wrote the browsers before the rules were read, and nothing saved the fallback
+	/// browser again when it was the only rule.
+	/// </summary>
+	[Fact]
+	public void StartingTwiceKeepsAFallbackBrowserThatIsTheOnlyRule()
+	{
+		File.WriteAllText(path, FallbackOnlyJson);
+
+		CreateSettings().DefaultBrowser.Should().Be("firefox");
+		var settings = CreateSettings();
+
+		settings.DefaultBrowser.Should().Be("firefox");
+		settings.UseFallbackDefault.Should().BeTrue();
+	}
+
+	[Fact]
+	public void StartingDoesNotWriteTheFile()
+	{
+		var original = SettingsJson(alwaysPrompt: false);
+		File.WriteAllText(path, original);
+
+		CreateSettings();
+
+		File.ReadAllText(path).Should().Be(original, "loading must not rewrite the user's file or drop its comments");
+	}
+
+	[Fact]
+	public void ChangesAfterStartingAreSavedWithTheFallbackBrowser()
+	{
+		File.WriteAllText(path, FallbackOnlyJson);
+
+		CreateSettings().AlwaysPrompt = true;
+
+		var settings = CreateSettings();
+		settings.AlwaysPrompt.Should().BeTrue();
+		settings.DefaultBrowser.Should().Be("firefox");
+	}
+
+	[Fact]
+	public void ImportedSettingsAreSaved()
+	{
+		File.WriteAllText(path, SettingsJson(alwaysPrompt: false));
+
+		CreateSettings().TryImportSettingsJson(FallbackOnlyJson, "test");
+
+		var settings = CreateSettings();
+		settings.DefaultBrowser.Should().Be("firefox");
+		settings.Defaults.Should().ContainSingle();
+	}
 
 	[Fact]
 	public void ReloadAppliesAHandEditWithoutWritingTheFile()
