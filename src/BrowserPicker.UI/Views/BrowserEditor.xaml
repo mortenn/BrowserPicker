@@ -234,7 +234,7 @@
 				<TextBlock
 					Margin="5,0"
 					VerticalAlignment="Center"
-					Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
+					Foreground="{DynamicResource TextFillColorSecondaryBrush}"
 					IsHitTestVisible="False"
 					Text="{x:Static res:Strings.Editor_HotkeyAutomatic}">
 					<TextBlock.Style>
@@ -265,7 +265,7 @@
 				<CheckBox Margin="0,2" IsChecked="{Binding Model.ContainersEnabled}">
 					<TextBlock Text="{x:Static res:Strings.Editor_EnableContainers}" TextWrapping="Wrap" />
 				</CheckBox>
-				<TextBlock Margin="20,4,0,0" FontSize="11" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextWrapping="Wrap">
+				<TextBlock Margin="20,4,0,0" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap">
 					<Run Text="{x:Static res:Strings.Editor_ContainersRequiresPrefix}" />
 					<Hyperlink Command="{Binding OpenExtensionLink}">Open URL in Container</Hyperlink>
 					<Run Text="{x:Static res:Strings.Editor_ContainersRequiresSuffix}" />
@@ -300,7 +300,7 @@
 										Margin="8,0,0,0"
 										VerticalAlignment="Center"
 										FontSize="11"
-										Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}">
+										Foreground="{DynamicResource TextFillColorSecondaryBrush}">
 										<TextBlock.Style>
 											<Style TargetType="TextBlock">
 												<Setter Property="Text" Value="{Binding CommandArgs}" />

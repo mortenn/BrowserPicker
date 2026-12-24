@@ -16,6 +16,13 @@
 					<SolidColorBrush x:Key="{x:Static app:App.UrlBarBackgroundBrushKey}" Color="White" />
 					<SolidColorBrush x:Key="{x:Static app:App.UrlBarForegroundBrushKey}" Color="#1A1A1A" />
 					<SolidColorBrush x:Key="{x:Static app:App.UrlBarBorderBrushKey}" Color="#B0B0B0" />
+					<SolidColorBrush x:Key="{x:Static app:App.SubtleOverlayBrushKey}" Color="#22FFFFFF" />
+					<SolidColorBrush x:Key="{x:Static app:App.SuccessBrushKey}" Color="LightGreen" />
+					<SolidColorBrush x:Key="{x:Static app:App.SuccessIconBrushKey}" Color="#4CAF50" />
+					<SolidColorBrush x:Key="{x:Static app:App.WarningBrushKey}" Color="#FFC107" />
+					<SolidColorBrush x:Key="{x:Static app:App.ErrorBrushKey}" Color="#FF6B4A" />
+					<SolidColorBrush x:Key="{x:Static app:App.CriticalBrushKey}" Color="#A78BFA" />
+					<SolidColorBrush x:Key="{x:Static app:App.EditLinkBrushKey}" Color="CadetBlue" />
 				</ResourceDictionary>
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>

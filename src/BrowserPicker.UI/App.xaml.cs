@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
 using BrowserPicker.Common;
@@ -51,6 +52,19 @@ public partial class App
 
 	/// <summary>Highlight color for injected values in application log messages; needs contrast on both themes.</summary>
 	public const string LogValueHighlightBrushKey = "LogValueHighlightBrush";
+
+	/// <summary>Translucent tint for hovered rows and the edge of borderless windows.</summary>
+	public const string SubtleOverlayBrushKey = "SubtleOverlayBrush";
+
+	/// <summary>State colors for text; readable on the content background of both themes.</summary>
+	public const string SuccessBrushKey = "SuccessBrush";
+	public const string WarningBrushKey = "WarningBrush";
+	public const string ErrorBrushKey = "ErrorBrush";
+	public const string CriticalBrushKey = "CriticalBrush";
+
+	/// <summary>Green for icons; stronger than <see cref="SuccessBrushKey"/> in the dark theme.</summary>
+	public const string SuccessIconBrushKey = "SuccessIconBrush";
+	public const string EditLinkBrushKey = "EditLinkBrush";
 
 	private class InvalidUTF8Patch : EncodingProvider
 	{
@@ -131,12 +145,24 @@ public partial class App
 				),
 			}
 		);
+
+		// Fluent gives links no focus visual of its own, and the one WPF falls back to is black in both themes.
+		var linkStyle = new Style(typeof(Hyperlink), (Style)app.FindResource(typeof(Hyperlink)));
+		linkStyle.Setters.Add(
+			new Setter(
+				FrameworkContentElement.FocusVisualStyleProperty,
+				new DynamicResourceExtension("DefaultControlFocusVisualStyle")
+			)
+		);
+		app.Resources[typeof(Hyperlink)] = linkStyle;
+
 		if (Settings == null)
 			return;
 		// Content theme brushes before the window loads so DynamicResource resolves.
 		app.AddContentThemeDictionary(Settings.ThemeMode);
 		ApplyThemeMode(Settings.ThemeMode);
 		Settings.PropertyChanged += app.Settings_PropertyChanged;
+		SystemEvents.UserPreferenceChanged += app.SystemEvents_UserPreferenceChanged;
 	}
 
 	/// <summary>Add content theme brushes to app resources.</summary>
@@ -164,6 +190,14 @@ public partial class App
 		var mode = s.ThemeMode;
 		// Apply on UI thread so theme and DynamicResource updates take effect immediately.
 		Dispatcher.BeginInvoke(() => ApplyThemeMode(mode), DispatcherPriority.Loaded);
+	}
+
+	/// <summary>Windows switched between light and dark: Fluent follows by itself, the content brushes don't.</summary>
+	private void SystemEvents_UserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+	{
+		if (e.Category != UserPreferenceCategory.General || Settings?.ThemeMode != Common.ThemeMode.System)
+			return;
+		Dispatcher.BeginInvoke(() => ApplyThemeMode(Common.ThemeMode.System), DispatcherPriority.Loaded);
 	}
 
 	/// <summary>Apply user's theme choice. Fluent theme is designed to follow ThemeMode — no custom brush overrides.</summary>
@@ -235,7 +269,14 @@ public partial class App
 			d[UrlBarForegroundBrushKey] = new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1A));
 			d[UrlBarBorderBrushKey] = new SolidColorBrush(Color.FromRgb(0xC8, 0xC8, 0xC8));
 			// Darker amber so injected log values stay readable on the light gray panel.
-			d[LogValueHighlightBrushKey] = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
+			d[LogValueHighlightBrushKey] = new SolidColorBrush(Color.FromRgb(0xA5, 0x4B, 0x08));
+			d[SubtleOverlayBrushKey] = new SolidColorBrush(Color.FromArgb(0x22, 0x00, 0x00, 0x00));
+			d[SuccessBrushKey] = new SolidColorBrush(Color.FromRgb(0x16, 0x65, 0x34));
+			d[SuccessIconBrushKey] = new SolidColorBrush(Color.FromRgb(0x16, 0x65, 0x34));
+			d[WarningBrushKey] = new SolidColorBrush(Color.FromRgb(0x85, 0x57, 0x00));
+			d[ErrorBrushKey] = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
+			d[CriticalBrushKey] = new SolidColorBrush(Color.FromRgb(0x7C, 0x3A, 0xED));
+			d[EditLinkBrushKey] = new SolidColorBrush(Color.FromRgb(0x2F, 0x66, 0x68));
 		}
 		else
 		{
@@ -249,23 +290,15 @@ public partial class App
 			d[UrlBarBorderBrushKey] = new SolidColorBrush(Color.FromRgb(0xB0, 0xB0, 0xB0));
 			// Soft gold reads well on the dark gray panel.
 			d[LogValueHighlightBrushKey] = new SolidColorBrush(Color.FromRgb(0xF5, 0xD0, 0x7A));
+			d[SubtleOverlayBrushKey] = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
+			d[SuccessBrushKey] = new SolidColorBrush(Colors.LightGreen);
+			d[SuccessIconBrushKey] = new SolidColorBrush(Color.FromRgb(0x4C, 0xAF, 0x50));
+			d[WarningBrushKey] = new SolidColorBrush(Color.FromRgb(0xFF, 0xC1, 0x07));
+			d[ErrorBrushKey] = new SolidColorBrush(Color.FromRgb(0xFF, 0x6B, 0x4A));
+			d[CriticalBrushKey] = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA));
+			d[EditLinkBrushKey] = new SolidColorBrush(Colors.CadetBlue);
 		}
 		return d;
-	}
-
-	/// <summary>Returns current content theme brushes (for code-behind so Configuration always gets correct colors at runtime).</summary>
-	internal static void GetContentThemeBrushes(out SolidColorBrush background, out SolidColorBrush foreground)
-	{
-		var useLight = (Settings?.ThemeMode ?? Common.ThemeMode.System) switch
-		{
-			Common.ThemeMode.Light => true,
-			Common.ThemeMode.Dark => false,
-			_ => IsSystemUsingLightTheme(),
-		};
-		background = useLight
-			? new SolidColorBrush(Color.FromRgb(0xEB, 0xEB, 0xEB))
-			: new SolidColorBrush(Color.FromRgb(0x2D, 0x2D, 0x2D));
-		foreground = useLight ? new SolidColorBrush(Colors.Black) : new SolidColorBrush(Colors.White);
 	}
 
 	/// <summary>Invalidate visual tree so DynamicResource re-resolves for content theme brushes.</summary>
