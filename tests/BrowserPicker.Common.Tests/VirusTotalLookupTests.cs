@@ -261,7 +261,7 @@ public class VirusTotalLookupTests
 		Directory.CreateDirectory(directory);
 		try
 		{
-			File.WriteAllText(path, "{}");
+			File.WriteAllText(path, """{ "BrowserList": [], "Defaults": [] }""");
 			var settings = new JsonAppSettings(NullLogger<JsonAppSettings>.Instance, path, migrateFrom: null);
 			Assert.False(settings.LookupVirusTotal);
 
