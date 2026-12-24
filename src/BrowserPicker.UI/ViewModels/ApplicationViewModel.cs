@@ -388,8 +388,6 @@ public sealed class ApplicationViewModel : ModelBase
 		public static RuleDecision None => new(null, null, false, AutomaticLaunchReason.None);
 	}
 
-	private readonly HashSet<(string? Pattern, string Problem)> logged_regex_problems = [];
-
 	private RuleDecision MatchBrowserKeyForUrl(string? targetUrl, string? sourceApp)
 	{
 		last_match_description = "no rule";
@@ -1021,6 +1019,7 @@ public sealed class ApplicationViewModel : ModelBase
 
 	private bool configuration_mode;
 	private string last_match_description = "not evaluated";
+	private readonly HashSet<(string? Pattern, string Problem)> logged_regex_problems = [];
 	private bool alt_pressed;
 	private readonly bool force_choice;
 	private bool pinned;
