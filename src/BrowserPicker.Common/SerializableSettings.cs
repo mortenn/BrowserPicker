@@ -31,6 +31,7 @@ public sealed class SerializableSettings : IApplicationSettings
 		DisableTransparency = applicationSettings.DisableTransparency;
 		WindowOpacity = applicationSettings.WindowOpacity;
 		DisableNetworkAccess = applicationSettings.DisableNetworkAccess;
+		CheckForUpdates = applicationSettings.CheckForUpdates;
 		ProbeRedirects = applicationSettings.ProbeRedirects;
 		RedirectsKnownOnly = applicationSettings.RedirectsKnownOnly;
 		ProbeFavicons = applicationSettings.ProbeFavicons;
@@ -106,6 +107,9 @@ public sealed class SerializableSettings : IApplicationSettings
 
 	/// <inheritdoc />
 	public bool DisableNetworkAccess { get; set; }
+
+	/// <inheritdoc />
+	public bool CheckForUpdates { get; set; }
 
 	/// <inheritdoc />
 	public bool ProbeRedirects { get; set; } = true;

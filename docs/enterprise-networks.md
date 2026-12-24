@@ -11,7 +11,7 @@ Browser Picker works without any network access. If a lookup fails, the picker s
 
 ## Proxies
 
-**Short link expansion and favicons** use the Windows proxy settings, like most Windows apps. So do the optional [lookups with outside services](security.md#lookups-with-outside-services). Standard `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` environment variables take precedence when they are set.
+**Short link expansion and favicons** use the Windows proxy settings, like most Windows apps. So do the optional [lookups with outside services](security.md#lookups-with-outside-services) and [update check](security.md#update-check). Standard `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` environment variables take precedence when they are set.
 
 If the proxy requires you to sign in, or blocks the request, these lookups fail quietly. The picker then shows the short link instead of its target, and no icon.
 
@@ -39,7 +39,7 @@ Browser Picker doesn't detect DNS filters. A failed or unusual result on a filte
 
 ## Recommendations for IT
 
-- To stop all automatic requests, apply the **Max privacy** profile in the **Security** tab. It turns off short link expansion, favicons and CAA lookups, and hides the connection check button.
+- To stop all automatic requests, apply the **Max privacy** profile in the **Security** tab. It turns off short link expansion, favicons and CAA lookups, and hides the connection check button. The profile doesn't change the [update check](security.md#update-check), which is off unless someone turns it on.
 - To keep short link expansion but limit it, leave **Only for known URL shorteners** on and maintain the list in the **URL shorteners** tab.
 - To roll out the same settings to several people, configure one computer and use **Backup** > **Export Browser Picker settings**, then import the file on the others. See [Settings file, backup and logs](settings-and-logs.md).
 - To make Browser Picker the default browser for everyone, use a default associations file (the **Set a default associations configuration file** policy). The machine-wide installation registers the program ID `BrowserPicker` for `http`, `https` and `ftp`.

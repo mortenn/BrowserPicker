@@ -264,6 +264,12 @@
   <data name="Config_ToggleProfileToolTip" xml:space="preserve">
     <value>切换此配置文件是否显示在选择器中</value>
   </data>
+  <data name="Config_UpdateAvailable" xml:space="preserve">
+    <value>Browser Picker {0} 已发布。</value>
+  </data>
+  <data name="Config_UpdateReleasePage" xml:space="preserve">
+    <value>在 GitHub 上查看该版本</value>
+  </data>
   <data name="Config_UrlResolutionTimeout" xml:space="preserve">
     <value>URL 解析超时：</value>
   </data>
@@ -1149,6 +1155,12 @@
   <data name="Security_AutomaticProbes" xml:space="preserve">
     <value>自动探测</value>
   </data>
+  <data name="Security_CheckForUpdates" xml:space="preserve">
+    <value>打开设置窗口时检查更新</value>
+  </data>
+  <data name="Security_CheckForUpdatesDetail" xml:space="preserve">
+    <value>向 GitHub (api.github.com) 查询最新版本。与访问任何网站一样，GitHub 会看到你的 IP 地址，以及应用名称 BrowserPicker。不会发送你的版本、设置和链接，也不会下载或安装任何内容。</value>
+  </data>
   <data name="Security_HideConnectionCheck" xml:space="preserve">
     <value>隐藏连接检查按钮</value>
   </data>
@@ -1217,6 +1229,15 @@
   </data>
   <data name="Security_SkipConfirmationToolTip" xml:space="preserve">
     <value>单击挂锁图标时立即开始连接检查。</value>
+  </data>
+  <data name="Security_UpdateCheckFailed" xml:space="preserve">
+    <value>无法检查更新。</value>
+  </data>
+  <data name="Security_UpdateCheckNothingNewer" xml:space="preserve">
+    <value>未发现更新的版本。</value>
+  </data>
+  <data name="Security_Updates" xml:space="preserve">
+    <value>更新</value>
   </data>
   <data name="Security_UrlhausAuthKey" xml:space="preserve">
     <value>Auth-Key：</value>

@@ -88,6 +88,12 @@ public interface IApplicationSettings : ISecuritySettings
 	bool DisableNetworkAccess { get; set; }
 
 	/// <summary>
+	/// When true, the settings window asks GitHub for the latest release when it opens, and shows a link when a
+	/// newer version exists. Never runs when a link is opened. Off by default, and not part of the security profiles.
+	/// </summary>
+	bool CheckForUpdates { get; set; }
+
+	/// <summary>
 	/// List of host names known to be URL shorteners
 	/// </summary>
 	string[] UrlShorteners { get; set; }
