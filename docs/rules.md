@@ -72,7 +72,7 @@ A schedule works like this:
 
 The time is checked when you open a link. Removing a schedule keeps its rules, which then follow their **Enabled** box only. The fallback browser can't be scheduled.
 
-In the [settings file](settings-and-logs.md), schedules are listed under `Schedules`, and each rule says what it does during them, by the `Id` of the schedule: `true` for on and `false` for off. Files without schedules have neither entry.
+In the [settings file](settings-and-logs.md), schedules are listed under `Schedules`, and each rule says what it does during them, by the `Id` of the schedule: `true` for on and `false` for off. Files without schedules have neither entry. A schedule that can't be read, for example because a day is misspelled, is skipped with a warning in the log, and is gone from the file the next time the settings are saved.
 
 ```json
 "Schedules": [

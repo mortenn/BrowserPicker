@@ -63,7 +63,7 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 					reader.Skip();
 					break;
 				case "Schedules":
-					schedules = JsonSerializer.Deserialize<IReadOnlyDictionary<string, bool>>(ref reader, options);
+					schedules = ReadSchedules(ref reader);
 					break;
 				case "PrivateMode":
 					privateMode = reader.TokenType == JsonTokenType.True;
@@ -97,6 +97,31 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 			Action = action,
 			Arguments = arguments,
 		};
+	}
+
+	/// <summary>
+	/// Reads the schedules of a rule. Entries that are neither true nor false are left out.
+	/// </summary>
+	private static Dictionary<string, bool>? ReadSchedules(ref Utf8JsonReader reader)
+	{
+		if (reader.TokenType != JsonTokenType.StartObject)
+		{
+			reader.Skip();
+			return null;
+		}
+
+		var schedules = new Dictionary<string, bool>();
+		while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+		{
+			var scheduleId = reader.GetString()!;
+			reader.Read();
+			if (reader.TokenType is JsonTokenType.True or JsonTokenType.False)
+			{
+				schedules[scheduleId] = reader.GetBoolean();
+			}
+			reader.Skip();
+		}
+		return schedules;
 	}
 
 	/// <inheritdoc />

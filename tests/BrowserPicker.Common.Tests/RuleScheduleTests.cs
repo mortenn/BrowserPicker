@@ -326,6 +326,57 @@ public sealed class RuleScheduleTests : IDisposable
 		settings.Schedules.Select(s => s.Id).Should().Equal("weekend", "weekend-2", "weekend-3");
 	}
 
+	[Theory]
+	[InlineData("""{ "Name": "Bad", "Days": ["Mon"], "From": "09:00", "To": "17:00" }""")]
+	[InlineData("""{ "Name": "Bad", "Days": ["Monday"], "From": "09:00", "To": "24:00:00" }""")]
+	[InlineData("""{ "Name": "Bad", "Days": "Monday", "From": "09:00", "To": "17:00" }""")]
+	[InlineData("null")]
+	[InlineData("5")]
+	public void AnUnreadableScheduleIsSkippedAndTheRestIsKept(string unreadable)
+	{
+		var settings = Load(
+			"""{ "Type": "Hostname", "Pattern": "example.com", "Browser": "firefox", "Schedules": { "Bad": false, "Lunch": false } }""",
+			unreadable + """, { "Name": "Lunch", "Days": ["Friday"], "From": "11:30", "To": "12:15" }"""
+		);
+
+		settings.Schedules.Select(s => s.Id).Should().Equal("Lunch");
+		settings.BrowserList.Should().ContainSingle();
+		settings.Defaults.Single().Schedules.Should().Equal(new Dictionary<string, bool> { ["Lunch"] = false });
+	}
+
+	[Theory]
+	[InlineData("""{ "Lunch": "yes" }""", false)]
+	[InlineData("""{ "Lunch": { "During": true } }""", false)]
+	[InlineData("""{ "Other": [1, 2], "Lunch": true }""", true)]
+	[InlineData("""["Lunch"]""", false)]
+	[InlineData("true", false)]
+	public void UnreadableSchedulesOfARuleAreLeftOut(string schedules, bool linked)
+	{
+		var settings = Load(
+			$$"""{ "Schedules": {{schedules}}, "Type": "Hostname", "Pattern": "example.com", "Browser": "firefox" }""",
+			"""{ "Name": "Lunch", "Days": ["Friday"], "From": "11:30", "To": "12:15" }"""
+		);
+
+		var rule = settings.Defaults.Single();
+		rule.Pattern.Should().Be("example.com");
+		(rule.Schedules?.ContainsKey("Lunch") == true).Should().Be(linked);
+	}
+
+	[Fact]
+	public void SchedulesWithTheSameIdGetDifferentIdsOnLoad()
+	{
+		var settings = Load(
+			"""{ "Type": "Hostname", "Pattern": "example.com", "Browser": "firefox", "Schedules": { "Lunch": false } }""",
+			"""{ "Name": "Lunch", "Days": ["Friday"] }, { "Name": "Lunch", "Days": ["Monday"] }"""
+		);
+
+		settings.Schedules.Select(s => s.Id).Should().Equal("Lunch", "Lunch-2");
+
+		settings.RemoveSchedule(settings.Schedules[1]);
+
+		settings.Defaults.Single().Schedules.Should().ContainKey("Lunch");
+	}
+
 	private JsonAppSettings Load(string rule, string schedule)
 	{
 		Directory.CreateDirectory(directory);

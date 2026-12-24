@@ -907,13 +907,18 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 
 	public void AddSchedule(RuleSchedule schedule)
 	{
-		var id = schedule.Id;
-		for (var number = 2; Schedules.Any(s => s.Id == schedule.Id); number++)
-			schedule.Id = $"{id}-{number}";
+		MakeScheduleIdUnique(schedule);
 		schedule.PropertyChanged += Schedule_PropertyChanged;
 		Schedules.Add(schedule);
 		OnPropertyChanged(nameof(Schedules));
 		SaveToFile();
+	}
+
+	private void MakeScheduleIdUnique(RuleSchedule schedule)
+	{
+		var id = schedule.Id;
+		for (var number = 2; Schedules.Any(s => s.Id == schedule.Id); number++)
+			schedule.Id = $"{id}-{number}";
 	}
 
 	public void RemoveSchedule(RuleSchedule schedule)
@@ -1133,6 +1138,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 			// Either can be left out of a file written by hand.
 			schedule.Id = string.IsNullOrEmpty(schedule.Id) ? schedule.Name : schedule.Id;
 			schedule.Name = string.IsNullOrEmpty(schedule.Name) ? schedule.Id : schedule.Name;
+			MakeScheduleIdUnique(schedule);
 			schedule.PropertyChanged += Schedule_PropertyChanged;
 			Schedules.Add(schedule);
 		}
@@ -1637,6 +1643,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 				return null;
 			}
 
+			RemoveUnreadableSchedules(root);
 			var settings = root.Deserialize<SerializableSettings>(JsonOptions);
 			if (settings != null)
 			{
@@ -1652,6 +1659,36 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		{
 			error = string.Format(Strings.Backup_ImportFailed, sourceDescription, ex.Message);
 			return null;
+		}
+	}
+
+	/// <summary>
+	/// Leaves out schedules with, for example, a misspelled day, so one mistake doesn't make the whole file unusable.
+	/// </summary>
+	private void RemoveUnreadableSchedules(JsonObject root)
+	{
+		if (root[nameof(SerializableSettings.Schedules)] is not JsonArray schedules)
+		{
+			root.Remove(nameof(SerializableSettings.Schedules));
+			return;
+		}
+
+		for (var i = schedules.Count - 1; i >= 0; i--)
+		{
+			JsonException? error = null;
+			try
+			{
+				if (schedules[i].Deserialize<RuleSchedule>(JsonOptions) != null)
+				{
+					continue;
+				}
+			}
+			catch (JsonException ex)
+			{
+				error = ex;
+			}
+			logger.LogSettingsScheduleSkipped(error, i + 1);
+			schedules.RemoveAt(i);
 		}
 	}
 

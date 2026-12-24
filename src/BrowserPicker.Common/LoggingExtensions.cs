@@ -361,6 +361,13 @@ public static partial class LoggingExtensions
 	)]
 	public static partial void LogSettingsParseFailed(this ILogger logger, string path, string error);
 
+	[LoggerMessage(
+		EventId = 1121,
+		Level = LogLevel.Warning,
+		Message = "Skipped schedule {Number} in the settings, because it could not be read"
+	)]
+	public static partial void LogSettingsScheduleSkipped(this ILogger logger, Exception? exception, int number);
+
 	[LoggerMessage(EventId = 1068, Level = LogLevel.Warning, Message = "Timed out waiting to save settings to {Path}")]
 	public static partial void LogSettingsSaveLockTimeout(this ILogger logger, string path);
 
