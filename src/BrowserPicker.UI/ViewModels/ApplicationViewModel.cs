@@ -421,8 +421,7 @@ public sealed class ApplicationViewModel : ModelBase
 		var auto = Configuration
 			.Settings.Defaults.Select(rule => (Rule: rule, MatchLength: rule.MatchLength(url, sourceApp, schedules)))
 			.Where(match => match.MatchLength > 0)
-			.OrderByDescending(match => match.Rule.HasSourceApp)
-			.ThenByDescending(match => match.MatchLength)
+			.Order(DefaultSetting.BestMatchFirst)
 			.ToList();
 
 		Logger.LogAutomationMatchesFound(auto.Count);
