@@ -33,7 +33,7 @@
 		<Border
 			Margin="0,0,0,8"
 			Padding="8"
-			BorderBrush="OrangeRed"
+			BorderBrush="{DynamicResource {x:Static ui:App.ErrorBrushKey}}"
 			BorderThickness="1"
 			CornerRadius="4"
 			Visibility="{Binding HasSettingsFileError, Converter={StaticResource SettingsFileErrorVisibility}}">
