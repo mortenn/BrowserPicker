@@ -409,9 +409,10 @@ public sealed class ApplicationViewModel : ModelBase
 		}
 		// Rules with a source app come first, because they are more specific to this link; within each group the
 		// longest URL match wins, and equal matches keep the order of the rules (OrderBy is stable).
+		// The fallback browser is stored as a rule that matches every link, but it only counts when no rule matches.
 		var auto = Configuration
 			.Settings.Defaults.Select(rule => (Rule: rule, MatchLength: rule.MatchLength(url, sourceApp)))
-			.Where(match => match.MatchLength > 0)
+			.Where(match => match.MatchLength > 0 && match.Rule.Type != MatchType.Default)
 			.OrderByDescending(match => match.Rule.HasSourceApp)
 			.ThenByDescending(match => match.MatchLength)
 			.ToList();
