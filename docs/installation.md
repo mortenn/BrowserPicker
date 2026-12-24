@@ -38,6 +38,14 @@ Make sure Browser Picker starts before you make it the default, or links will st
 
 Some organizations manage the default browser with a policy. If Windows resets the default after you change it, ask your IT department.
 
+### Email links (mailto)
+
+Browser Picker can also open `mailto:` links. On Browser Picker's page in Windows Settings, choose it for **MAILTO**. This is optional: email links keep opening in your email app until you do.
+
+This helps when you write email from webmail in different browsers or profiles, for example work mail in one profile and personal mail in another. Rules work as for web links: the host name of a `mailto:` link is the recipient's domain, so a Hostname rule for `contoso.com` sends email to anyone at contoso.com to the browser you choose. You can also [add an email app as a browser](browsers.md#add-or-edit-a-browser), if it accepts a `mailto:` link as its argument.
+
+Choose a browser that can handle email links, for example one where your webmail is set up to open them. A browser that can't hands the link back to Windows, which opens Browser Picker again. When the same email link comes back within a few seconds of Browser Picker opening it automatically, Browser Picker shows the picker instead of opening it again, so you can choose another browser or an email app.
+
 ## Portable registration
 
 The portable build registers itself for the current Windows user as **Browser Picker (Portable)**. It uses `HKEY_CURRENT_USER`, so it needs no administrator rights, and it stays separate from a machine-wide **Browser Picker** installation.

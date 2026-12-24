@@ -55,6 +55,7 @@
 				<RegistryValue Root="HKLM" Key="SOFTWARE\BrowserPicker\Capabilities\URLAssociations" Name="ftp" Value="BrowserPicker" Type="string" />
 				<RegistryValue Root="HKLM" Key="SOFTWARE\BrowserPicker\Capabilities\URLAssociations" Name="http" Value="BrowserPicker" Type="string" />
 				<RegistryValue Root="HKLM" Key="SOFTWARE\BrowserPicker\Capabilities\URLAssociations" Name="https" Value="BrowserPicker" Type="string" />
+				<RegistryValue Root="HKLM" Key="SOFTWARE\BrowserPicker\Capabilities\URLAssociations" Name="mailto" Value="BrowserPicker" Type="string" />
 				<RegistryValue Root="HKLM" Key="SOFTWARE\BrowserPicker\Capabilities\shell" Value="open" Type="string" />
 				<RegistryValue Root="HKLM" Key="SOFTWARE\BrowserPicker\Capabilities\shell\open\command" Value="&quot;[INSTALLFOLDER]BrowserPicker.exe&quot; &quot;%1&quot;" Type="string" />
 				<RegistryValue Root="HKLM" Key="SOFTWARE\RegisteredApplications" Name="BrowserPicker" Value="SOFTWARE\BrowserPicker\Capabilities" Type="string" />

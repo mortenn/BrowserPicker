@@ -198,6 +198,14 @@ public sealed class ApplicationViewModel : ModelBase
 			return true;
 		}
 
+		// A browser with no handler for email links hands the link back to Windows, which starts
+		// Browser Picker again. Show the picker the second time instead of opening the link again.
+		if (!Url.TryRecordMailtoLaunch(DateTimeOffset.UtcNow))
+		{
+			Logger.LogMailtoLoopDetected(start.Model.Name);
+			return true;
+		}
+
 		// Logged at Information so the Feedback log shows why no picker appeared (see #321).
 		Logger.LogOpeningWithoutPicker(start.Model.Name, Describe(reason));
 		start.LaunchWithProfile(privateMode, profile, arguments);
@@ -753,8 +761,10 @@ public sealed class ApplicationViewModel : ModelBase
 
 	private bool CanCheckConnection()
 	{
+		// Only web links have a server to check. The host of a mailto: link is the recipient's domain.
 		return !Configuration.Settings.HideManualConnectionCheck
-			&& !string.IsNullOrWhiteSpace(Url.UnderlyingTargetURL ?? Url.TargetURL);
+			&& Uri.TryCreate(Url.UnderlyingTargetURL ?? Url.TargetURL, UriKind.Absolute, out var uri)
+			&& (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 	}
 
 	private void OpenConnectionCheckWindow()

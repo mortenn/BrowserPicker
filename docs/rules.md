@@ -31,6 +31,8 @@ Folder rules ignore case, match whole folder names only, and work for network sh
 
 **Default** is reserved for the fallback browser and becomes **Hostname** if you select it.
 
+For a `mailto:` link, the host name is the recipient's domain: a Hostname rule for `contoso.com` matches `mailto:alice@contoso.com`. See [Email links](installation.md#email-links-mailto).
+
 A Hostname pattern matches the host name itself and its subdomains, ignoring case: `hub.com` matches `hub.com` and `www.hub.com`, but not `github.com`. Start the pattern with a dot (`.example.com`) to match only subdomains, or use a Regex rule to match one exact host.
 
 ## Source app

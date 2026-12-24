@@ -230,6 +230,13 @@ public static partial class LoggingExtensions
 	)]
 	public static partial void LogAutomationPrivateModeUnavailable(this ILogger logger, string browserName);
 
+	[LoggerMessage(
+		EventId = 1049,
+		Level = LogLevel.Information,
+		Message = "Showing the picker: this email link came back to Browser Picker right after it was opened in {BrowserName}, which may not handle email links"
+	)]
+	public static partial void LogMailtoLoopDetected(this ILogger logger, string browserName);
+
 	[LoggerMessage(EventId = 1029, Level = LogLevel.Debug, Message = "Target URL is not a valid absolute Uri: {Url}")]
 	public static partial void LogAutomationInvalidUrl(this ILogger logger, string? url);
 
