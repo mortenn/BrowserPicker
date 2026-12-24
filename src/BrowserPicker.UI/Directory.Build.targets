@@ -1,0 +1,10 @@
+<Project>
+	<!--
+    AppendRuntimeIdentifierToOutputPath=false (see BrowserPicker.UI.csproj) does not apply to the publish folder,
+    see dotnet/sdk#12114. Move the SDK's default back to publish\, where dist/Dependent and the release workflow
+    expect it. The default is set after the project file is read, so this can't be done in the project file.
+  -->
+	<PropertyGroup Condition="'$(AppendRuntimeIdentifierToOutputPath)' == 'false' and '$(PublishDir)' == '$(OutputPath)$(RuntimeIdentifier)\publish\'">
+		<PublishDir>$(OutputPath)publish\</PublishDir>
+	</PropertyGroup>
+</Project>
