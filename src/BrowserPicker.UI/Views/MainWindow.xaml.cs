@@ -72,6 +72,7 @@ public partial class MainWindow
 		if (content_rendered_handled)
 			return;
 		content_rendered_handled = true;
+		App.StartupTimings?.Mark(StartupMilestone.PickerRendered);
 		// Re-apply saved size so it sticks after first layout; then center.
 		if (App.Settings is { AutoSizeWindow: false, WindowWidth: > 0, WindowHeight: > 0 } settings)
 		{
