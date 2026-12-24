@@ -235,6 +235,51 @@ public class UrlHandlerTests
 	}
 
 	[Fact]
+	public Task KeepsTheShortLinkWhenItsHostDoesNotExist() =>
+		// The .invalid top-level domain is reserved and never resolves (RFC 2606).
+		AssertKeepsUnreachableShortLink("short.invalid", "http://short.invalid/x");
+
+	[Fact]
+	public Task KeepsTheShortLinkWhenItsServerRefusesTheConnection()
+	{
+		string requested;
+		using (var server = new RedirectServer(_ => null))
+		{
+			requested = server.Url("/short");
+		}
+		// The server is stopped, so nothing listens on its port any more.
+		return AssertKeepsUnreachableShortLink(RedirectServer.Host, requested);
+	}
+
+	private static async Task AssertKeepsUnreachableShortLink(string shortener, string requested)
+	{
+		var settings = RedirectSettings(shortener);
+		settings.ProbeFavicons = true;
+		settings.FaviconsForDefaults = false;
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, settings);
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(requested);
+		handler.IsShortenedURL.Should().BeFalse();
+		handler.FavIconProbed.Should().BeTrue("the favicon step still runs");
+	}
+
+	[Theory]
+	[InlineData("file:///c:/windows/win.ini")]
+	[InlineData("mailto:someone@example.com")]
+	public async Task DoesNotProbeNonWebLinksForRedirects(string requested)
+	{
+		var settings = RedirectSettings(RedirectServer.Host);
+		settings.RedirectsKnownOnly = false;
+		var handler = new UrlHandler(NullLogger<UrlHandler>.Instance, requested, settings);
+
+		await handler.Start(CancellationToken.None);
+
+		handler.UnderlyingTargetURL.Should().Be(requested);
+	}
+
+	[Fact]
 	public async Task StopsWhenARedirectLeadsBackToAVisitedUrl()
 	{
 		using var server = new RedirectServer(path => path == "/a" ? "/b" : "/a");

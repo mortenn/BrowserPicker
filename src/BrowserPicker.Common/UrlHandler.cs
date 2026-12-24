@@ -122,7 +122,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 					continue;
 				}
 
-				var shortened = await ResolveRedirect(uri, cancellationToken);
+				var shortened = await TryResolveRedirect(uri, cancellationToken);
 				if (shortened != null && TryFollow(shortened, visited, out var shortenedUri))
 				{
 					logger.LogShortenedUrl(shortened);
@@ -475,6 +475,12 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			return null;
 		}
 
+		// Other schemes (e.g. file, mailto) are not supported by HttpClient.
+		if (shortenerUri.Scheme != Uri.UriSchemeHttp && shortenerUri.Scheme != Uri.UriSchemeHttps)
+		{
+			return null;
+		}
+
 		if (redirects_known_only && !url_shorteners.Any(s => IsSameOrSubdomain(shortenerUri.Host, s)))
 		{
 			return null;
@@ -487,6 +493,22 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		}
 		// A relative Location such as "/x" or "//host/x" is relative to the shortener's URL.
 		return (location.IsAbsoluteUri ? location : new Uri(shortenerUri, location)).OriginalString;
+	}
+
+	/// <summary>
+	/// Returns where the link redirects to, or null when it doesn't or its server can't be reached.
+	/// </summary>
+	private async Task<string?> TryResolveRedirect(Uri shortenerUri, CancellationToken cancellationToken)
+	{
+		try
+		{
+			return await ResolveRedirect(shortenerUri, cancellationToken);
+		}
+		catch (HttpRequestException exception)
+		{
+			logger.LogRedirectLookupFailed(exception, shortenerUri);
+			return null;
+		}
 	}
 
 	private static bool IsSameOrSubdomain(string host, string domain)

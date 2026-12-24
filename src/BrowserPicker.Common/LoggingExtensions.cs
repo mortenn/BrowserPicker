@@ -276,6 +276,13 @@ public static partial class LoggingExtensions
 	)]
 	public static partial void LogLinkTargetNotFollowed(this ILogger logger, string url, string reason);
 
+	[LoggerMessage(
+		EventId = 1090,
+		Level = LogLevel.Information,
+		Message = "Keeping the link because looking up its redirect failed: {Url}"
+	)]
+	public static partial void LogRedirectLookupFailed(this ILogger logger, Exception exception, Uri url);
+
 	[LoggerMessage(EventId = 1054, Level = LogLevel.Warning, Message = "Did not open the link in {Browser}: {Reason}")]
 	public static partial void LogUrlRejected(this ILogger logger, string browser, string reason);
 
