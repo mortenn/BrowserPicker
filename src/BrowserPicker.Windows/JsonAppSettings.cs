@@ -203,7 +203,6 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 			try
 			{
 				LoadFromFile();
-				persist_to_file = true;
 			}
 			catch (Exception ex)
 			{
