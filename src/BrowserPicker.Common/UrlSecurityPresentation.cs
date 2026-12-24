@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net;
+using System.Runtime.InteropServices;
 using BrowserPicker.Common.Resources;
 
 namespace BrowserPicker.Common;
@@ -281,6 +282,61 @@ public sealed partial record UrlSecurityPresentation(
 			yield return string.Format(Strings.Picker_UrlNoteMixedScripts, label);
 		}
 	}
+
+	/// <summary>
+	/// True when the label combines scripts that are not normally written together, such as Latin with Cyrillic
+	/// look-alikes. Windows checks this by the "Highly Restrictive" level of Unicode Technical Standard #39, which
+	/// allows the usual mixes in Japanese, Chinese and Korean.
+	/// </summary>
+	/// <param name="label">One label of a host name, in Unicode rather than punycode.</param>
+	private static bool MixesScripts(string label)
+	{
+		if (!ContainsNonAscii(label))
+		{
+			return false;
+		}
+
+		// After an error, the other calls do nothing and the check reports no problem.
+		var error = 0;
+		try
+		{
+			var checker = OpenSpoofChecker(ref error);
+			SetRestrictionLevel(checker, HighlyRestrictive);
+			SetChecks(checker, RestrictionLevelCheck, ref error);
+			var failedChecks = CheckSpoof(checker, label, label.Length, 0, ref error);
+			CloseSpoofChecker(checker);
+			return failedChecks != 0;
+		}
+		catch (DllNotFoundException)
+		{
+			// Windows has icu.dll since Windows 10 version 1903.
+			return false;
+		}
+	}
+
+	private const int HighlyRestrictive = 0x30000000;
+	private const int RestrictionLevelCheck = 16;
+
+	// Only the copy in the system folder is loaded, never one next to the portable app.
+	[LibraryImport("icu.dll", EntryPoint = "uspoof_open")]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	private static partial nint OpenSpoofChecker(ref int error);
+
+	[LibraryImport("icu.dll", EntryPoint = "uspoof_setRestrictionLevel")]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	private static partial void SetRestrictionLevel(nint checker, int level);
+
+	[LibraryImport("icu.dll", EntryPoint = "uspoof_setChecks")]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	private static partial void SetChecks(nint checker, int checks, ref int error);
+
+	[LibraryImport("icu.dll", EntryPoint = "uspoof_check", StringMarshalling = StringMarshalling.Utf16)]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	private static partial int CheckSpoof(nint checker, string label, int length, nint position, ref int error);
+
+	[LibraryImport("icu.dll", EntryPoint = "uspoof_close")]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	private static partial void CloseSpoofChecker(nint checker);
 
 	private static string BuildToolTip(IReadOnlyList<UrlToolTipLine> lines)
 	{

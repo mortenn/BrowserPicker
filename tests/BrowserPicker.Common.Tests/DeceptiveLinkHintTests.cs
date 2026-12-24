@@ -80,6 +80,7 @@ public sealed class DeceptiveLinkHintTests
 	[InlineData("https://\u0585pen.example/", "\u0585pen")] // Armenian oh
 	[InlineData("https://\u30AB\u0430.example/", "\u30AB\u0430")] // katakana with Cyrillic
 	[InlineData("https://\u3042\uD55C.example/", "\u3042\uD55C")] // hiragana with Hangul
+	[InlineData("https://a\uA9B2.example/", "a\uA9B2")] // Javanese ha, a less common script
 	public void LabelsMixingScriptsAreNoted(string url, string label)
 	{
 		Notes(url).Should().Equal(MixedScriptNote(label));
