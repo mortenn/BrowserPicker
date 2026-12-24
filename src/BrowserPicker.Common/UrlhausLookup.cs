@@ -108,7 +108,7 @@ public sealed class UrlhausLookup : IExternalLookup
 	}
 
 	/// <summary>
-	/// The host name or IPv4 address sent to URLhaus, or null for other URLs.
+	/// The host name or IPv4 address sent to URLhaus or VirusTotal, or null for other URLs.
 	/// </summary>
 	public static string? GetHost(Uri url)
 	{

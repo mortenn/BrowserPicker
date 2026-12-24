@@ -58,4 +58,10 @@ public interface ISecuritySettings
 	/// Covers URLhaus only: each reputation provider sends data to a different service and needs its own opt-in.
 	/// </summary>
 	bool LookupUrlhaus { get; set; }
+
+	/// <summary>
+	/// When true, manual connection checks also read VirusTotal's report on the host, using the user's own API
+	/// key. Sends the host name (not the URL). The key is kept in Windows Credential Manager, not in the settings file.
+	/// </summary>
+	bool LookupVirusTotal { get; set; }
 }

@@ -933,6 +933,9 @@
   <data name="Lookup_RowIssuers" xml:space="preserve">
     <value>Issuers</value>
   </data>
+  <data name="Lookup_RowLastAnalysis" xml:space="preserve">
+    <value>Last analysis</value>
+  </data>
   <data name="Lookup_RowLastChanged" xml:space="preserve">
     <value>Last changed</value>
   </data>
@@ -941,6 +944,9 @@
   </data>
   <data name="Lookup_RowLatestIssued" xml:space="preserve">
     <value>Latest issued</value>
+  </data>
+  <data name="Lookup_RowMalicious" xml:space="preserve">
+    <value>Malicious</value>
   </data>
   <data name="Lookup_RowMalwareUrls" xml:space="preserve">
     <value>Malware URLs</value>
@@ -965,6 +971,9 @@
   </data>
   <data name="Lookup_RowStatus" xml:space="preserve">
     <value>Status</value>
+  </data>
+  <data name="Lookup_RowSuspicious" xml:space="preserve">
+    <value>Suspicious</value>
   </data>
   <data name="Lookup_RowTags" xml:space="preserve">
     <value>Tags</value>
@@ -1007,6 +1016,51 @@
   </data>
   <data name="Lookup_UrlhausUnreachable" xml:space="preserve">
     <value>URLhaus could not be reached.</value>
+  </data>
+  <data name="Lookup_VirusTotalBadRequest" xml:space="preserve">
+    <value>VirusTotal could not look up this host.</value>
+  </data>
+  <data name="Lookup_VirusTotalDisclosure" xml:space="preserve">
+    <value>VirusTotal lookup sends the host name "{0}" and your API key to VirusTotal, which adds the host to a dataset its community can see.</value>
+  </data>
+  <data name="Lookup_VirusTotalFlagged" xml:space="preserve">
+    <value>Flagged by {0} of {1} engines</value>
+  </data>
+  <data name="Lookup_VirusTotalFlaggedDetail" xml:space="preserve">
+    <value>These are reports from the engines VirusTotal collects, not a Browser Picker verdict. They cover the host, not this exact page, and they can be wrong.</value>
+  </data>
+  <data name="Lookup_VirusTotalHttpStatus" xml:space="preserve">
+    <value>VirusTotal answered {0}.</value>
+  </data>
+  <data name="Lookup_VirusTotalKeyRejected" xml:space="preserve">
+    <value>VirusTotal did not accept the saved API key.</value>
+  </data>
+  <data name="Lookup_VirusTotalNoDetections" xml:space="preserve">
+    <value>No detections</value>
+  </data>
+  <data name="Lookup_VirusTotalNoDetectionsDetail" xml:space="preserve">
+    <value>None of the {0} engines VirusTotal collects flagged this host. That doesn't mean the site is safe: new malicious sites often aren't reported yet.</value>
+  </data>
+  <data name="Lookup_VirusTotalNoKey" xml:space="preserve">
+    <value>Save your VirusTotal API key in Settings &gt; Security to use VirusTotal.</value>
+  </data>
+  <data name="Lookup_VirusTotalNoReport" xml:space="preserve">
+    <value>No report</value>
+  </data>
+  <data name="Lookup_VirusTotalNoReportDetail" xml:space="preserve">
+    <value>VirusTotal has no engine reports for this host. That doesn't mean the site is safe.</value>
+  </data>
+  <data name="Lookup_VirusTotalQuotaReached" xml:space="preserve">
+    <value>The request limit of your VirusTotal API key is reached. The public API allows 4 requests a minute and 500 a day. Try again later.</value>
+  </data>
+  <data name="Lookup_VirusTotalTimeout" xml:space="preserve">
+    <value>VirusTotal did not answer in time.</value>
+  </data>
+  <data name="Lookup_VirusTotalUnexpectedAnswer" xml:space="preserve">
+    <value>VirusTotal returned an unexpected answer.</value>
+  </data>
+  <data name="Lookup_VirusTotalUnreachable" xml:space="preserve">
+    <value>VirusTotal could not be reached.</value>
   </data>
   <data name="MatchType_Contains" xml:space="preserve">
     <value>Contains</value>
@@ -1179,6 +1233,12 @@
   <data name="Security_LookupUrlhausToolTip" xml:space="preserve">
     <value>Used only when you click Check connection. Sends the host name (for example www.example.com) and your own abuse.ch Auth-Key to URLhaus, which tracks sites that distribute malware.</value>
   </data>
+  <data name="Security_LookupVirusTotal" xml:space="preserve">
+    <value>Look up the host on VirusTotal</value>
+  </data>
+  <data name="Security_LookupVirusTotalToolTip" xml:space="preserve">
+    <value>Used only when you click Check connection. Sends the host name (for example www.example.com), not the full URL, and your own API key to VirusTotal, which collects reports from many security engines. VirusTotal adds the hosts it is asked about to its dataset, which its community can see.</value>
+  </data>
   <data name="Security_ManualProbes" xml:space="preserve">
     <value>Manual probes</value>
   </data>
@@ -1229,6 +1289,21 @@
   </data>
   <data name="Security_UrlhausKeySaved" xml:space="preserve">
     <value>An Auth-Key is saved in Windows Credential Manager.</value>
+  </data>
+  <data name="Security_VirusTotalKey" xml:space="preserve">
+    <value>API key: </value>
+  </data>
+  <data name="Security_VirusTotalKeyMissing" xml:space="preserve">
+    <value>No API key saved. Sign in to VirusTotal and copy yours from the user menu.</value>
+  </data>
+  <data name="Security_VirusTotalKeySaved" xml:space="preserve">
+    <value>An API key is saved in Windows Credential Manager.</value>
+  </data>
+  <data name="Security_VirusTotalKeyToolTip" xml:space="preserve">
+    <value>Paste your VirusTotal API key. It is stored in Windows Credential Manager, not in the settings file.</value>
+  </data>
+  <data name="Security_VirusTotalTerms" xml:space="preserve">
+    <value>Needs your own VirusTotal Community API key. The free public API is limited to 4 requests a minute and 500 a day. VirusTotal doesn't allow it in commercial products or services, or in business workflows that don't contribute new files. Premium keys have separate terms and limits.</value>
   </data>
   <data name="SettingsFile_LoadError" xml:space="preserve">
     <value>Browser Picker could not load its settings file. Changes you make here are not saved until the file is fixed. Browser Picker loads the file again as soon as you save it.</value>
