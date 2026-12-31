@@ -69,6 +69,72 @@
   <data name="Backup_SourceClipboard" xml:space="preserve">
     <value>the clipboard</value>
   </data>
+  <data name="CommandLine_BrowserWithProfile" xml:space="preserve">
+    <value>{0} (profile: {1})</value>
+  </data>
+  <data name="CommandLine_Fallback" xml:space="preserve">
+    <value>Fallback browser: {0}</value>
+  </data>
+  <data name="CommandLine_FallbackNotFound" xml:space="preserve">
+    <value>Fallback browser: {0} (not found in the browser list)</value>
+  </data>
+  <data name="CommandLine_FallbackOff" xml:space="preserve">
+    <value>The fallback browser is off.</value>
+  </data>
+  <data name="CommandLine_Id" xml:space="preserve">
+    <value>id</value>
+  </data>
+  <data name="CommandLine_NoBrowserCalled" xml:space="preserve">
+    <value>No browser called "{0}". Run list to see the names and ids.</value>
+  </data>
+  <data name="CommandLine_NoBrowsers" xml:space="preserve">
+    <value>No browsers are configured.</value>
+  </data>
+  <data name="CommandLine_None" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="CommandLine_ProfileId" xml:space="preserve">
+    <value>profile id</value>
+  </data>
+  <data name="CommandLine_ReasonFallback" xml:space="preserve">
+    <value>no rule matches, and it is the fallback browser in Behaviour.</value>
+  </data>
+  <data name="CommandLine_ReasonOnlyRunning" xml:space="preserve">
+    <value>no rule matches, and it is the only running browser. Turn on "Always ask when no default is matching URL" in Behaviour to be asked instead.</value>
+  </data>
+  <data name="CommandLine_ReasonRule" xml:space="preserve">
+    <value>a rule on the Defaults tab matches this URL.</value>
+  </data>
+  <data name="CommandLine_RuleMatch" xml:space="preserve">
+    <value>Rule match:</value>
+  </data>
+  <data name="CommandLine_SourceApp" xml:space="preserve">
+    <value>Source app:</value>
+  </data>
+  <data name="CommandLine_StateDisabled" xml:space="preserve">
+    <value>disabled</value>
+  </data>
+  <data name="CommandLine_StateFallback" xml:space="preserve">
+    <value>fallback</value>
+  </data>
+  <data name="CommandLine_StateRunning" xml:space="preserve">
+    <value>running</value>
+  </data>
+  <data name="CommandLine_ThePicker" xml:space="preserve">
+    <value>the picker</value>
+  </data>
+  <data name="CommandLine_Unknown" xml:space="preserve">
+    <value>(unknown)</value>
+  </data>
+  <data name="CommandLine_Url" xml:space="preserve">
+    <value>URL:</value>
+  </data>
+  <data name="CommandLine_WouldOpen" xml:space="preserve">
+    <value>Would open:</value>
+  </data>
+  <data name="CommandLine_WouldOpenBecause" xml:space="preserve">
+    <value>{0}, because {1}</value>
+  </data>
   <data name="Common_Add" xml:space="preserve">
     <value>Add</value>
   </data>

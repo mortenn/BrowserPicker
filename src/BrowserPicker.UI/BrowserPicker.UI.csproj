@@ -31,6 +31,10 @@
     <ProjectReference Include="..\BrowserPicker.Common\BrowserPicker.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="ConsoleAppFramework">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
   <ItemGroup>
