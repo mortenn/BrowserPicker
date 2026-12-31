@@ -83,6 +83,17 @@ The **Source app** box starts with the app detected when Browser Picker started,
 
 ![Testing a URL that matches no rule](config_defaults_test_no_match.png)
 
+Below the result, it explains the decision:
+
+![Testing a URL that several rules match](config_defaults_test_explained.png)
+
+- **Why**: what put the first rule first (a source app, a longer match or its place in the list), and why the link goes somewhere else when it does. For example, the rule's browser isn't running, rules tie, or only one browser is running.
+- **Link**: the URL, the address it was unwrapped to if it is a wrapped link, and the source app. The rules are checked against the last address. It also says when the browser opens the original Safe Links address instead.
+- **Matching rules, best first**: every rule that matches, with its type, pattern, match length and what it does.
+- **Opens with**: the browser, profile, private mode and extra arguments, when the link would open without the picker.
+
+You can select and copy the text, for example to add it to a bug report. The test opens nothing and doesn't use the network, so it doesn't expand short links or follow other redirects. It tells you when that would happen to the link.
+
 ## Fallback browser
 
 For URLs that match no rule, you can set a fallback browser in [Behaviour](behaviour.md) > **When no URL rule matches**.
