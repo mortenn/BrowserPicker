@@ -74,6 +74,28 @@ public sealed class SettingsFileReloadTests : IDisposable
 	}
 
 	[Fact]
+	public void AFileWithErrorsAtStartupIsNotOverwrittenUntilItIsFixed()
+	{
+		var valid = SettingsJson(alwaysPrompt: false);
+		var broken = valid.Replace("\"AlwaysPrompt\": false,", "\"AlwaysPrompt\": false");
+		File.WriteAllText(path, broken);
+
+		var settings = CreateSettings();
+		settings.SettingsFileError.Should().NotBeNull();
+		// Browser discovery does this on every start.
+		settings.AddBrowser(new BrowserModel { Name = "Edge", Command = "msedge.exe" });
+		settings.AlwaysPrompt = true;
+
+		File.ReadAllText(path).Should().Be(broken, "the user's rules are still in there");
+
+		File.WriteAllText(path, valid);
+		settings.ReloadFromFile().Should().Be(SettingsFileReloadResult.Reloaded);
+		settings.AlwaysPrompt = true;
+
+		File.ReadAllText(path).Should().Contain("\"AlwaysPrompt\": true").And.Contain("github.com");
+	}
+
+	[Fact]
 	public void ReloadAppliesRuleOptionsAndRaisesChangeNotifications()
 	{
 		File.WriteAllText(path, SettingsJson(alwaysPrompt: false));
