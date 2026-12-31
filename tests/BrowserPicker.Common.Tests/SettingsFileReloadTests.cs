@@ -115,6 +115,19 @@ public sealed class SettingsFileReloadTests : IDisposable
 	}
 
 	[Fact]
+	public void CheckForUpdatesIsOffUntilItIsTurnedOnAndThenSaved()
+	{
+		File.WriteAllText(path, SettingsJson(alwaysPrompt: false));
+		var settings = CreateSettings();
+		var before = settings.CheckForUpdates;
+
+		settings.CheckForUpdates = true;
+
+		before.Should().BeFalse();
+		CreateSettings().CheckForUpdates.Should().BeTrue();
+	}
+
+	[Fact]
 	public void ReloadIgnoresTheAppsOwnSave()
 	{
 		File.WriteAllText(path, SettingsJson(alwaysPrompt: false));

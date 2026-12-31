@@ -43,6 +43,9 @@
     "DisableNetworkAccess": {
       "type": "boolean"
     },
+    "CheckForUpdates": {
+      "type": "boolean"
+    },
     "ProbeRedirects": {
       "type": "boolean"
     },

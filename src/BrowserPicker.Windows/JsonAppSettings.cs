@@ -41,6 +41,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	private bool disable_transparency;
 	private double window_opacity = 0.92;
 	private bool disable_network_access;
+	private bool check_for_updates;
 	private bool probe_redirects = true;
 	private bool redirects_known_only = true;
 	private bool probe_favicons = true;
@@ -406,6 +407,15 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		set
 		{
 			if (SetProperty(ref disable_network_access, value))
+				SaveToFile();
+		}
+	}
+	public bool CheckForUpdates
+	{
+		get => check_for_updates;
+		set
+		{
+			if (SetProperty(ref check_for_updates, value))
 				SaveToFile();
 		}
 	}
@@ -963,6 +973,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		disable_transparency = s.DisableTransparency;
 		window_opacity = Math.Round(Math.Clamp(s.WindowOpacity, 0.5, 1.0), 2);
 		disable_network_access = s.DisableNetworkAccess;
+		check_for_updates = s.CheckForUpdates;
 		probe_redirects = s.ProbeRedirects;
 		redirects_known_only = s.RedirectsKnownOnly;
 		probe_favicons = s.ProbeFavicons;
@@ -1014,6 +1025,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		OnPropertyChanged(nameof(PersistProfileExpansion));
 		OnPropertyChanged(nameof(OnlyCountBrowsersOnCurrentDesktop));
 		OnPropertyChanged(nameof(DisableNetworkAccess));
+		OnPropertyChanged(nameof(CheckForUpdates));
 		OnPropertyChanged(nameof(UrlLookupTimeoutMilliseconds));
 		OnPropertyChanged(nameof(ProbeRedirects));
 		OnPropertyChanged(nameof(RedirectsKnownOnly));

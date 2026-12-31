@@ -46,6 +46,10 @@ When a portable release starts, it adds this registration automatically if Brows
 
 To add or remove the registration yourself, open **Behaviour** > **Windows integration** in the settings window. The option is hidden when you run the machine-wide installation.
 
+## Updates
+
+Browser Picker doesn't update itself. To hear about new versions, turn on **Security** > **Check for updates when the settings window opens**. The settings window then links to the release page when a newer version exists. See [Update check](security.md#update-check) for what this sends.
+
 ## Uninstall
 
 1. Choose another default browser in Windows **Settings** > **Apps** > **Default apps**, so links keep opening.

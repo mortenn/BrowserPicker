@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Input;
+using BrowserPicker.UI.ViewModels;
 using BrowserPicker.Windows;
 
 namespace BrowserPicker.UI.Views;
@@ -24,18 +25,20 @@ public partial class ConfigurationWindow
 
 	/// <summary>
 	/// Reload the settings file while this window is open, so a hand edit shows up here and is not
-	/// overwritten by the next change made in the window.
+	/// overwritten by the next change made in the window. Also check for updates, if the user turned that on.
 	/// </summary>
 	private void Window_Loaded(object sender, RoutedEventArgs e)
 	{
 		if (App.Settings is JsonAppSettings settings)
 			settings.StartWatchingFile();
+		(DataContext as ConfigurationViewModel)?.StartUpdateChecks();
 	}
 
 	private void Window_Closed(object? sender, EventArgs e)
 	{
 		if (App.Settings is JsonAppSettings settings)
 			settings.StopWatchingFile();
+		(DataContext as ConfigurationViewModel)?.StopUpdateChecks();
 	}
 
 	private void Window_SizeChanged(object sender, SizeChangedEventArgs e)

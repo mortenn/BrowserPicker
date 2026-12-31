@@ -11,6 +11,7 @@ Most of what Browser Picker does happens on your computer. A few features contac
 
 | Feature | When | Who receives what | Uses the Windows proxy |
 | --- | --- | --- | --- |
+| Update check | Only when the settings window opens, when enabled | GitHub (`api.github.com`) receives a request for Browser Picker's latest release | Yes |
 | Expand short links | Automatically, when the picker opens | The shortener's server receives the full short URL | Yes |
 | Favicon | Automatically, when the picker opens | The website receives a request for the full URL, then for its icon | Yes |
 | Connection check | Only when you click the padlock and confirm | The website receives a TLS connection (no page request) | No, it connects directly |
@@ -53,6 +54,16 @@ These are off by default and only run with the connection check, never when the 
 - **Look up domain registration (RDAP)** shows when the domain was registered and how long ago, when it last changed and expires, its registrar and status. A domain registered only days ago is a common sign of a phishing site. Only the domain is sent, never the full URL.
 - **Look up certificate history (crt.sh)** shows how many certificates public certificate transparency logs hold for the host, when the first and latest were issued, and by whom. A host whose first certificate is days old deserves a closer look. Only the host name is sent. crt.sh is often busy, and a host covered only by a wildcard certificate has no history under its own name.
 - **Look up the host on URLhaus (abuse.ch)** shows whether [URLhaus](https://urlhaus.abuse.ch/) has seen malware downloads on the host: how many malware URLs, whether any are online now, when they were added, their tags, and the host's Spamhaus DBL and SURBL status. It needs your own free Auth-Key from the [abuse.ch Authentication Portal](https://auth.abuse.ch/), because Browser Picker doesn't ship one; paste it below the checkbox and select **Save**. abuse.ch's terms allow free use under fair-use principles; commercial use may require their commercial API. The key is kept in Windows Credential Manager, not in the settings file, so exports and backups don't include it. Only the host name is sent, with the key. URLhaus tracks malware downloads, not phishing, so **Not listed** doesn't mean a site is safe.
+
+## Update check
+
+**Check for updates when the settings window opens** asks GitHub for the latest release of Browser Picker. It is off by default.
+
+- **When:** each time the settings window opens, and when you turn the option on. Never when you open a link, and not in the background. Closing the window cancels the check.
+- **What is sent:** a request to `api.github.com` with the app name `BrowserPicker`. GitHub sees your IP address, like any website you visit. Your version, settings and links are not sent.
+- **What you see:** when a newer version exists, a line at the bottom of the settings window links to its release page. Browser Picker doesn't download or install anything. If the check fails, the only sign is a short note below the option.
+
+Pre-releases are not announced. The security profiles don't change this option, and it does nothing while `DisableNetworkAccess` is `true` in the [settings file](settings-and-logs.md).
 
 ## Security profiles
 

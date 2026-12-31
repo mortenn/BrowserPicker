@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using BrowserPicker.Common;
@@ -14,9 +15,11 @@ using BrowserPicker.Common.Resources;
 using BrowserPicker.UI.SecurityProfiles;
 using BrowserPicker.UI.Views;
 using BrowserPicker.Windows;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Win32;
 #if DEBUG
-using System.Threading.Tasks;
 using JetBrains.Annotations;
 #endif
 
@@ -145,6 +148,7 @@ public sealed class ConfigurationViewModel : ModelBase
 		public bool DisableTransparency { get; set; } = true;
 		public double WindowOpacity { get; set; } = 0.92;
 		public bool DisableNetworkAccess { get; set; } = false;
+		public bool CheckForUpdates { get; set; }
 		public bool ProbeRedirects { get; set; } = true;
 		public bool RedirectsKnownOnly { get; set; } = true;
 		public bool ProbeFavicons { get; set; } = true;
@@ -796,6 +800,110 @@ public sealed class ConfigurationViewModel : ModelBase
 		BrowserRegisteredForCurrentUser ? Strings.Registration_DescriptionRegistered : Strings.Registration_Description;
 
 	/// <summary>
+	/// The latest release when it is newer than this version, or null when there is nothing to tell.
+	/// </summary>
+	public PublishedRelease? NewerRelease
+	{
+		get => newer_release;
+		private set => SetProperty(ref newer_release, value);
+	}
+
+	/// <summary>
+	/// One neutral line below the update check option, or null when there is nothing to say.
+	/// </summary>
+	public string? UpdateCheckStatus
+	{
+		get => update_check_status;
+		private set => SetProperty(ref update_check_status, value);
+	}
+
+	/// <summary>
+	/// Starts following the update check option. Called when the settings window opens, never for the picker.
+	/// </summary>
+	internal void StartUpdateChecks()
+	{
+		settings_window_open = true;
+		RefreshUpdateCheck();
+	}
+
+	/// <summary>
+	/// Cancels a running update check. Called when the settings window closes.
+	/// </summary>
+	internal void StopUpdateChecks()
+	{
+		settings_window_open = false;
+		CancelUpdateCheck();
+	}
+
+	private void RefreshUpdateCheck()
+	{
+		if (!settings_window_open)
+		{
+			return;
+		}
+
+		if (!UpdateCheck.IsAllowed(Settings))
+		{
+			CancelUpdateCheck();
+			UpdateCheckStatus = Settings.CheckForUpdates ? Strings.ConnectionCheck_NetworkDisabled : null;
+		}
+		else if (update_check == null)
+		{
+			// Reloading the settings file announces every setting, so only the first announcement starts a check.
+			update_check = new CancellationTokenSource();
+			UpdateCheckStatus = null;
+			CheckForUpdates(update_check.Token);
+		}
+	}
+
+	private void CancelUpdateCheck()
+	{
+		update_check?.Cancel();
+		update_check = null;
+		NewerRelease = null;
+		UpdateCheckStatus = null;
+	}
+
+	private async void CheckForUpdates(CancellationToken cancellationToken)
+	{
+		var logger = App.Services?.GetService<ILogger<UpdateCheck>>() ?? NullLogger<UpdateCheck>.Instance;
+		try
+		{
+			// On a worker thread, because setting up the first request (proxy, TLS) would hold up the window.
+			var latest = await Task.Run(
+				() => new UpdateCheck(logger).GetLatestReleaseAsync(Settings, cancellationToken),
+				cancellationToken
+			);
+			cancellationToken.ThrowIfCancellationRequested();
+			if (latest == null)
+			{
+				UpdateCheckStatus = Strings.Security_UpdateCheckFailed;
+				return;
+			}
+
+			var installed = typeof(ConfigurationViewModel).Assembly.GetName().Version;
+			logger.LogUpdateCheckCompleted(latest.Version, installed);
+			if (latest.IsNewerThan(installed))
+			{
+				NewerRelease = latest;
+			}
+			else
+			{
+				UpdateCheckStatus = Strings.Security_UpdateCheckNothingNewer;
+			}
+		}
+		catch (Exception) when (cancellationToken.IsCancellationRequested)
+		{
+			// The settings window closed, or the option was turned off.
+		}
+		catch (Exception exception)
+		{
+			logger.LogUpdateCheckFailed(exception.GetType().Name);
+			UpdateCheckStatus = Strings.Security_UpdateCheckFailed;
+		}
+	}
+
+	/// <summary>
 	/// Prompts the user to select a backup file location and saves the current settings.
 	/// </summary>
 	private void PerformBackup()
@@ -1105,6 +1213,11 @@ public sealed class ConfigurationViewModel : ModelBase
 				ParentViewModel.ApplyAutoCloseOnFocusLostSetting();
 				break;
 
+			case nameof(IApplicationSettings.CheckForUpdates):
+			case nameof(IApplicationSettings.DisableNetworkAccess):
+				RefreshUpdateCheck();
+				break;
+
 			case nameof(IApplicationSettings.ProbeRedirects):
 			case nameof(IApplicationSettings.RedirectsKnownOnly):
 			case nameof(IApplicationSettings.ProbeFavicons):
@@ -1362,6 +1475,10 @@ public sealed class ConfigurationViewModel : ModelBase
 	private DelegateCommand<string>? add_shortener;
 	private DelegateCommand<string>? remove_shortener;
 	private DelegateCommand<ISecurityProfile>? apply_security_profile;
+	private bool settings_window_open;
+	private CancellationTokenSource? update_check;
+	private PublishedRelease? newer_release;
+	private string? update_check_status;
 	private string browser_registration_status = string.Empty;
 	private bool browser_registered_for_current_user;
 	private bool show_current_user_browser_registration;
