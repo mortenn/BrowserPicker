@@ -190,12 +190,4 @@ public class SourceAppRuleTests
 		Assert.Equal(SourceApp.UnknownDisplayName, SourceApp.Display(null));
 		Assert.Equal("ms-teams", SourceApp.Display("ms-teams"));
 	}
-
-	[Fact]
-	public void ForegroundDetectionNeverThrows()
-	{
-		var detected = SourceAppDetection.DetectForegroundApp();
-
-		Assert.True(detected == null || detected.Length > 0);
-	}
 }

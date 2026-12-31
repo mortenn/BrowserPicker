@@ -1251,6 +1251,12 @@
   <data name="TestDefaults_Actual" xml:space="preserve">
     <value>Actual browser choice:</value>
   </data>
+  <data name="TestDefaults_DetectedFromForeground" xml:space="preserve">
+    <value>{0} (its window was in front)</value>
+  </data>
+  <data name="TestDefaults_DetectedFromParent" xml:space="preserve">
+    <value>{0} (it started Browser Picker)</value>
+  </data>
   <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
     <value>Detected when Browser Picker started: {0}</value>
   </data>

@@ -23,7 +23,7 @@ internal static class Program
 		WindowsEnvironment.EnsureWindowsDirectory();
 
 		// Find the app that opened the link before any window of ours can take the foreground.
-		App.SourceApp = SourceAppDetection.DetectForegroundApp();
+		(App.SourceApp, App.SourceAppSignal) = SourceAppDetection.Detect();
 
 		var runtimeLogBuffer = new InMemoryLogBuffer();
 		var diagnosticFileLog = new DiagnosticFileLog();
@@ -92,7 +92,7 @@ internal static class Program
 		// so a rule that launches a browser straight away does not pay for them.
 		var logger = host.Services.GetRequiredService<ILogger<App>>();
 		logger.LogApplicationLaunched(args.Length == 0 ? "(none)" : string.Join(" ", args));
-		logger.LogSourceApp(Common.SourceApp.Display(App.SourceApp));
+		logger.LogSourceApp(Common.SourceApp.Display(App.SourceApp), App.SourceAppSignal);
 #if !DEBUG && BROWSERPICKER_PORTABLE
 		var registrationResult = UserDefaultBrowserRegistration.RegisterForCurrentUserIfPortableRelease(
 			out var registrationDetail

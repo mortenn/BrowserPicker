@@ -12,8 +12,8 @@ public static partial class LoggingExtensions
 	[LoggerMessage(EventId = 1001, Level = LogLevel.Debug, Message = "Application launched with arguments: {Args}")]
 	public static partial void LogApplicationLaunched(this ILogger logger, string args);
 
-	[LoggerMessage(EventId = 1041, Level = LogLevel.Debug, Message = "Source app: {SourceApp}")]
-	public static partial void LogSourceApp(this ILogger logger, string sourceApp);
+	[LoggerMessage(EventId = 1041, Level = LogLevel.Debug, Message = "Source app: {SourceApp}, signal: {Signal}")]
+	public static partial void LogSourceApp(this ILogger logger, string sourceApp, SourceAppSignal signal);
 
 	[LoggerMessage(EventId = 1002, Level = LogLevel.Debug, Message = "Requested URL: {URL}")]
 	public static partial void LogRequestedUrl(this ILogger logger, string? url);
@@ -236,12 +236,13 @@ public static partial class LoggingExtensions
 	[LoggerMessage(
 		EventId = 1033,
 		Level = LogLevel.Debug,
-		Message = "URL decision: received {ReceivedUrl} from {SourceApp}, evaluated {EvaluatedUrl}, matched {Match}, browser {Browser}, profile {Profile}"
+		Message = "URL decision: received {ReceivedUrl} from {SourceApp} (signal: {Signal}), evaluated {EvaluatedUrl}, matched {Match}, browser {Browser}, profile {Profile}"
 	)]
 	public static partial void LogUrlDecision(
 		this ILogger logger,
 		string? receivedUrl,
 		string sourceApp,
+		SourceAppSignal signal,
 		string? evaluatedUrl,
 		string match,
 		string browser,

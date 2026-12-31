@@ -42,7 +42,20 @@ The **Source app** column limits a rule to links opened from one app. Enter the 
 - A rule with a source app beats any rule without one. Among rules with a source app, the longest match wins, so a `github.com` rule for `ms-teams` beats an empty-pattern rule for `ms-teams`.
 - Leave the source app empty for a rule that applies whichever app opened the link.
 
-Windows doesn't tell Browser Picker which app opened a link, so it uses the app whose window was in front when Browser Picker started. That is the app you clicked the link in. When it can't tell, for example for a link opened by a script in the background, the source app is unknown and rules with a source app don't match. Find an app's process name in the **Test defaults** section, which shows the app detected for the current link, or on the **Details** tab of Task Manager.
+Windows doesn't tell Browser Picker which app opened a link, so it works it out from two signals, in this order:
+
+1. **The window in front** when Browser Picker started. That is the app you clicked the link in.
+2. **The app that started Browser Picker**, when no app's window is in front: the focus is on nothing, on a part of Windows such as the desktop, a folder, the taskbar, Start, search or the notification center, or on Browser Picker itself. This covers links that an app opens in the background.
+
+Processes that only pass links on, such as `explorer`, `rundll32`, `svchost`, `cmd` and `pwsh`, don't count as the app that started Browser Picker. When they did start it, a part of Windows that is in front is the source app after all: `explorer` for a link opened from the desktop or a folder. With nothing in front, the source app is unknown and rules with a source app don't match.
+
+This can't find the right app every time:
+
+- When a background app or a notification opens a link while you work in another app, Browser Picker takes the app you are working in as the source app.
+- Some apps, such as Firefox, and most Store apps open links through Windows, and scripts often do so through a command shell. Those links have only the window in front to go by.
+- An app that closes right after opening a link can be gone before Browser Picker looks.
+
+Find an app's process name in the **Test defaults** section, which shows the app detected for the current link and which signal found it, or on the **Details** tab of Task Manager.
 
 ## Pick the browser
 
@@ -79,7 +92,7 @@ The arguments are added after the browser's own arguments, the profile's and, fo
 
 The **Test defaults** section shows which rule matches a URL and which browser would open it, with "(private mode)" after the browser when it opens in private mode. Paste a URL to try it.
 
-The **Source app** box starts with the app detected when Browser Picker started, shown below it. Type another process name to test rules for that app, or clear it to test with an unknown source app.
+The **Source app** box starts with the app detected when Browser Picker started. The line below it shows that app and whether its window was in front or it started Browser Picker. Type another process name to test rules for that app, or clear it to test with an unknown source app.
 
 ![Testing a URL that matches no rule](config_defaults_test_no_match.png)
 
