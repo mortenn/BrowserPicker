@@ -570,6 +570,9 @@
   <data name="Defaults_Heading" xml:space="preserve">
     <value>Set default browser per domain</value>
   </data>
+  <data name="Defaults_InvalidRegex" xml:space="preserve">
+    <value>This Regex rule can't match anything: {0}</value>
+  </data>
   <data name="Defaults_MatchBy" xml:space="preserve">
     <value>Match by</value>
   </data>

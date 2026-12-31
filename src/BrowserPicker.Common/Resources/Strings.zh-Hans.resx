@@ -570,6 +570,9 @@
   <data name="Defaults_Heading" xml:space="preserve">
     <value>按域名设置默认浏览器</value>
   </data>
+  <data name="Defaults_InvalidRegex" xml:space="preserve">
+    <value>此正则表达式规则无法匹配任何内容：{0}</value>
+  </data>
   <data name="Defaults_MatchBy" xml:space="preserve">
     <value>匹配方式</value>
   </data>
