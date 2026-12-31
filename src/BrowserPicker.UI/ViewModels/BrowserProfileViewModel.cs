@@ -105,7 +105,27 @@ public sealed class BrowserProfileViewModel : ViewModelBase<BrowserProfile>
 	/// </summary>
 	public DelegateCommand ToggleVisibility => toggle_visibility ??= new DelegateCommand(() => Hidden = !Hidden);
 
+	/// <summary>
+	/// Moves this profile up within its browser.
+	/// </summary>
+	public DelegateCommand MoveUp =>
+		move_up ??= new DelegateCommand(
+			() => ParentBrowser.MoveProfile(Model, -1),
+			() => ParentBrowser.CanMoveProfile(Model, -1)
+		);
+
+	/// <summary>
+	/// Moves this profile down within its browser.
+	/// </summary>
+	public DelegateCommand MoveDown =>
+		move_down ??= new DelegateCommand(
+			() => ParentBrowser.MoveProfile(Model, 1),
+			() => ParentBrowser.CanMoveProfile(Model, 1)
+		);
+
 	private DelegateCommand? select;
 	private DelegateCommand? select_privacy;
 	private DelegateCommand? toggle_visibility;
+	private DelegateCommand? move_up;
+	private DelegateCommand? move_down;
 }
