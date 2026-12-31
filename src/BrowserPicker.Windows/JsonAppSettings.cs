@@ -1078,7 +1078,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 	}
 
 	/// <summary>
-	/// Copies the choices the user made per profile (hidden state and usage) from imported profiles
+	/// Copies the choices the user made per profile (hidden state, usage and order) from imported profiles
 	/// onto the matching profiles. <see cref="MergeProfiles"/> keeps the existing profile objects and leaves these alone.
 	/// </summary>
 	private static void ApplyProfilePreferences(BrowserModel browser, List<BrowserProfile> imported)
@@ -1092,6 +1092,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 				continue;
 			target.Disabled = source.Disabled;
 			target.Usage = source.Usage;
+			target.ManualOrder = source.ManualOrder;
 		}
 	}
 
