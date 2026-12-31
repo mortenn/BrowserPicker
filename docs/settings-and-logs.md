@@ -69,6 +69,28 @@ You can also set them with environment variables, such as `Logging__LogLevel__De
 
 The **Level** list on the Feedback tab only filters what the viewer shows. It doesn't change what Browser Picker records.
 
+### Find out why the picker is slow
+
+At `Debug` level, Browser Picker logs how long after its process started it reached each step of handling a link. Turn on the [diagnostic log file](#diagnostic-log-file), open a link, then look for the lines that contain `Startup:`:
+
+```
+Startup: SettingsLoaded 412 ms after the process started
+Startup: BrowsersDiscovered 655 ms after the process started
+Startup: DecidedToShowPicker 671 ms after the process started
+Startup: PickerRendered 1184 ms after the process started
+```
+
+| Step | What happened |
+| --- | --- |
+| `SettingsLoaded` | The settings were read and the log file was opened. The time before it includes starting .NET. |
+| `BrowsersDiscovered` | The installed browsers and their profiles were found. |
+| `DecidedToShowPicker`, `DecidedToLaunchBrowser` or `DecidedToIgnoreLink` | Browser Picker knows what to do with the link. The time before it includes looking up short links. |
+| `PickerRendered` | The picker appeared. |
+| `BrowserStarted` | The browser's process started. If you chose it in the picker, this includes the time you took. |
+| `ExitRequested` | Browser Picker started to close. |
+
+Each step is logged once per link. Writing the log takes a little time too, so links open slightly faster with it off. The lines never contain the link, so you can paste them into a [performance report](https://github.com/mortenn/BrowserPicker/issues). If the settings window opens instead of the picker, the later steps are not logged.
+
 ### Diagnostic log file
 
 ![The diagnostic log options on the Feedback tab](config_feedback_diagnostics.png)

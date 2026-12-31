@@ -37,6 +37,11 @@ public partial class App
 	/// </summary>
 	public static string? SourceApp { get; set; }
 
+	/// <summary>
+	/// Records how long this process takes to handle its link.
+	/// </summary>
+	public static StartupTimings? StartupTimings { get; set; }
+
 	/// <summary>Content area brushes updated when ThemeMode changes so inherited text/background are readable (avoids white-on-white).</summary>
 	public const string ContentBackgroundBrushKey = "ContentBackgroundBrush";
 
@@ -155,6 +160,13 @@ public partial class App
 	{
 		var worker = StartupBackgroundTasks();
 		worker.ContinueWith(CheckBackgroundTasks);
+	}
+
+	protected override void OnExit(ExitEventArgs e)
+	{
+		// Closing the last window ends the application without going through ExitApplication.
+		StartupTimings?.Mark(StartupMilestone.ExitRequested);
+		base.OnExit(e);
 	}
 
 	private void Settings_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -403,13 +415,23 @@ public partial class App
 	{
 		try
 		{
-			var tasks = BackgroundTasks.Select(task => task.Start(ApplicationCancellationToken.Token)).ToArray();
+			var tasks = BackgroundTasks.Select(RunLongRunningProcess).ToArray();
 			// ConfigureAwait(false): the continuation must not need the UI thread, which ExitApplication may block.
 			await Task.WhenAll(tasks).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
 			// ignored
+		}
+	}
+
+	private static async Task RunLongRunningProcess(ILongRunningProcess process)
+	{
+		await process.Start(ApplicationCancellationToken.Token).ConfigureAwait(false);
+		// Browser discovery returns early, without an exception, when the application is closing.
+		if (process == Settings && !ApplicationCancellationToken.IsCancellationRequested)
+		{
+			StartupTimings?.Mark(StartupMilestone.BrowsersDiscovered);
 		}
 	}
 
@@ -500,6 +522,7 @@ public partial class App
 	{
 		ApplicationCancellationToken.Cancel();
 		StartShutdownWatchdog();
+		StartupTimings?.Mark(StartupMilestone.ExitRequested);
 
 		try
 		{

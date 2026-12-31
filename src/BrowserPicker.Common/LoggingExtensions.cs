@@ -15,6 +15,13 @@ public static partial class LoggingExtensions
 	[LoggerMessage(EventId = 1041, Level = LogLevel.Debug, Message = "Source app: {SourceApp}")]
 	public static partial void LogSourceApp(this ILogger logger, string sourceApp);
 
+	[LoggerMessage(
+		EventId = 1110,
+		Level = LogLevel.Debug,
+		Message = "Startup: {Milestone} {ElapsedMilliseconds} ms after the process started"
+	)]
+	public static partial void LogStartupMilestone(this ILogger logger, string milestone, long elapsedMilliseconds);
+
 	[LoggerMessage(EventId = 1002, Level = LogLevel.Debug, Message = "Requested URL: {URL}")]
 	public static partial void LogRequestedUrl(this ILogger logger, string? url);
 

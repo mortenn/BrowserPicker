@@ -74,6 +74,9 @@ internal static class Program
 		var configuration = host.Services.GetRequiredService<IBrowserPickerConfiguration>();
 		App.Settings = configuration;
 		ApplyDiagnosticLogSettings(diagnosticFileLog, configuration);
+		// Only now is it known whether Debug entries are kept.
+		App.StartupTimings = new StartupTimings(host.Services.GetRequiredService<ILogger<App>>());
+		App.StartupTimings.Mark(StartupMilestone.SettingsLoaded);
 		configuration.PropertyChanged += (_, e) =>
 		{
 			if (
