@@ -659,6 +659,22 @@
 									</Style>
 								</StackPanel.Style>
 								<CheckBox Content="{x:Static res:Strings.Security_OnlyKnownShorteners}" IsChecked="{Binding Settings.RedirectsKnownOnly}" />
+								<TextBlock Margin="5,4,0,0" FontWeight="Normal" Text="{x:Static res:Strings.Security_OneTimeLinksWarning}" TextWrapping="Wrap">
+									<TextBlock.Style>
+										<Style TargetType="TextBlock">
+											<Setter Property="Visibility" Value="Collapsed" />
+											<Style.Triggers>
+												<MultiDataTrigger>
+													<MultiDataTrigger.Conditions>
+														<Condition Binding="{Binding Settings.ProbeRedirects}" Value="True" />
+														<Condition Binding="{Binding Settings.RedirectsKnownOnly}" Value="False" />
+													</MultiDataTrigger.Conditions>
+													<Setter Property="Visibility" Value="Visible" />
+												</MultiDataTrigger>
+											</Style.Triggers>
+										</Style>
+									</TextBlock.Style>
+								</TextBlock>
 							</StackPanel>
 
 							<CheckBox Content="{x:Static res:Strings.Security_ProbeFavicon}" IsChecked="{Binding Settings.ProbeFavicons}" />

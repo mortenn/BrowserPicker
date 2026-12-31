@@ -479,7 +479,12 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		{
 			return null;
 		}
-		var response = await Client.GetAsync(shortenerUri, cancellationToken);
+		// Only the Location header is needed, so do not download the body.
+		using var response = await Client.GetAsync(
+			shortenerUri,
+			HttpCompletionOption.ResponseHeadersRead,
+			cancellationToken
+		);
 		var location = response.Headers.Location;
 		if (location == null)
 		{
@@ -709,7 +714,11 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 	private readonly List<string> url_shorteners;
 	private readonly List<DefaultSetting> defaults;
 	private readonly SemaphoreSlim favicon_refresh_lock = new(1, 1);
-	private static readonly HttpClient Client = new(new HttpClientHandler { AllowAutoRedirect = false });
+
+	// Without MaxResponseDrainSize = 0, up to 1 MB of a response that is not read to its end is still downloaded.
+	private static readonly HttpClient Client = new(
+		new SocketsHttpHandler { AllowAutoRedirect = false, MaxResponseDrainSize = 0 }
+	);
 	private readonly bool probe_redirects;
 	private readonly bool redirects_known_only;
 	private readonly bool probe_favicons;

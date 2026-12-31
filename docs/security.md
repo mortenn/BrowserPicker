@@ -30,6 +30,8 @@ These run while the picker prepares the window, before you pick a browser.
 
 The **URL shorteners** tab lists the built-in shortener hosts and lets you add your own.
 
+If you turn off **Only for known URL shorteners**, or apply the **Enable all** profile, every website receives a request for your full link before you pick a browser. This can use up links that work only once, such as sign-in, password reset or unsubscribe links. To expand links from another shortener, add its host in the **URL shorteners** tab instead.
+
 ## Wrapped links
 
 Browser Picker unwraps Outlook and Teams Safe Links, so the picker shows the real target and your rules match it. The browser then opens the unwrapped link, which skips your organisation's click-time scanning of Safe Links.

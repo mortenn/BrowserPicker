@@ -1182,6 +1182,9 @@
   <data name="Security_ManualProbes" xml:space="preserve">
     <value>Manual probes</value>
   </data>
+  <data name="Security_OneTimeLinksWarning" xml:space="preserve">
+    <value>Browser Picker requests every web link in full before you pick a browser. This can use up links that work only once, such as sign-in or password reset links.</value>
+  </data>
   <data name="Security_OnlyKnownShorteners" xml:space="preserve">
     <value>Only for known URL shorteners</value>
   </data>

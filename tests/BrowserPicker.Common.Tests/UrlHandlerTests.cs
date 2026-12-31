@@ -266,6 +266,26 @@ public class UrlHandlerTests
 		server.Requests.Should().Be(11);
 	}
 
+	[Fact]
+	public async Task ReadsOnlyTheHeadersOfARedirect()
+	{
+		// The response body never ends, so waiting for all of it would run into the timeout.
+		using var server = new RedirectServer(
+			path => path == "/short" ? "https://example.com/final" : null,
+			endlessBody: true
+		);
+		var handler = new UrlHandler(
+			NullLogger<UrlHandler>.Instance,
+			server.Url("/short"),
+			RedirectSettings(RedirectServer.Host)
+		);
+		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
+		await handler.Start(timeout.Token);
+
+		handler.UnderlyingTargetURL.Should().Be("https://example.com/final");
+	}
+
 	private static SerializableSettings NoNetworkSettings() =>
 		new()
 		{
@@ -285,7 +305,7 @@ public class UrlHandlerTests
 
 	/// <summary>
 	/// A minimal HTTP server on the loopback address that answers each request with the redirect chosen for its path,
-	/// or with 200 OK when there is none.
+	/// or with 200 OK when there is none. With <c>endlessBody</c>, each response goes on until the client disconnects.
 	/// </summary>
 	private sealed class RedirectServer : IDisposable
 	{
@@ -293,11 +313,13 @@ public class UrlHandlerTests
 
 		private readonly TcpListener listener = new(IPAddress.Loopback, 0);
 		private readonly Func<string, string?> location_for;
+		private readonly bool endless_body;
 		private int requests;
 
-		public RedirectServer(Func<string, string?> locationFor)
+		public RedirectServer(Func<string, string?> locationFor, bool endlessBody = false)
 		{
 			location_for = locationFor;
+			endless_body = endlessBody;
 			listener.Start();
 			_ = Serve();
 		}
@@ -321,13 +343,19 @@ public class UrlHandlerTests
 
 					var location = location_for(requestLine.Split(' ')[1]);
 					var status = location == null ? "200 OK\r\n" : $"302 Found\r\nLocation: {location}\r\n";
-					var response = $"HTTP/1.1 {status}Content-Length: 0\r\nConnection: close\r\n\r\n";
+					var length = endless_body ? "" : "Content-Length: 0\r\n";
+					var response = $"HTTP/1.1 {status}{length}Connection: close\r\n\r\n";
 					await stream.WriteAsync(Encoding.ASCII.GetBytes(response));
+					while (endless_body)
+					{
+						await stream.WriteAsync(new byte[1024]);
+						await Task.Delay(10);
+					}
 				}
 			}
-			catch (Exception e) when (e is ObjectDisposedException or SocketException)
+			catch (Exception e) when (e is ObjectDisposedException or SocketException or IOException)
 			{
-				// The server was stopped.
+				// The server was stopped, or the client stopped reading.
 			}
 		}
 
