@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using BrowserPicker.Common;
@@ -28,6 +29,12 @@ public partial class MainWindow
 	private Point resize_start_screen;
 	private Size resize_start_size;
 	private DispatcherTimer? resize_mouse_button_watchdog;
+
+	/// <summary>
+	/// Key pressed in an open drop-down list. Enter and Esc close the list when pressed, so their release, which the
+	/// picker's shortcuts react to, comes when it is already closed.
+	/// </summary>
+	private Key? drop_down_key;
 
 	public MainWindow()
 	{
@@ -117,6 +124,28 @@ public partial class MainWindow
 		Height = Math.Max(MinHeight, h);
 	}
 
+	/// <summary>
+	/// True when the key event goes to an open drop-down list, which then uses the key instead of the picker.
+	/// </summary>
+	private static bool IsForDropDown(KeyEventArgs e) =>
+		(
+			e.OriginalSource as ComboBox
+			?? ItemsControl.ItemsControlFromItemContainer(e.OriginalSource as DependencyObject)
+		)
+			is ComboBox { IsDropDownOpen: true };
+
+	private void MainWindow_OnPreviewKeyDown(object sender, KeyEventArgs e)
+	{
+		if (IsForDropDown(e))
+		{
+			drop_down_key = e.Key;
+		}
+		else if (e.Key == drop_down_key && !e.IsRepeat)
+		{
+			drop_down_key = null;
+		}
+	}
+
 	private void MainWindow_OnKeyDown(object sender, KeyEventArgs e)
 	{
 		ViewModel.AltPressed = Keyboard.IsKeyDown(Key.LeftAlt) || Keyboard.IsKeyDown(Key.RightAlt);
@@ -127,6 +156,12 @@ public partial class MainWindow
 		try
 		{
 			ViewModel.AltPressed = Keyboard.IsKeyDown(Key.LeftAlt) || Keyboard.IsKeyDown(Key.RightAlt);
+
+			if (e.Key == drop_down_key || IsForDropDown(e))
+			{
+				drop_down_key = null;
+				return;
+			}
 
 			if (e.Key != Key.LeftCtrl && e.Key != Key.RightCtrl && e.Key != Key.LeftShift && e.Key != Key.RightShift)
 			{

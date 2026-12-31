@@ -34,10 +34,27 @@ The top of the window shows the URL that will open.
 - Running browsers are shown in **bold**; browsers that aren't running are shown in *italics*.
 - Browsers with profiles show a button that expands the profile list. See [Browsers and profiles](browsers.md).
 - The shield button opens the browser in private mode, where the browser supports it.
-- Tick **Remember** before you pick to create a rule for the host name, or for the whole domain when that option is shown. The next link to that site opens in the same browser without asking.
-- For a local or network file, the picker offers **Remember folder** instead. It creates a [Folder rule](rules.md#match-types) for the file's folder and its subfolders.
+- Tick **Remember** before you pick to create a [rule](rules.md) for the link. The next link to that site opens in the same browser without asking. See [Choose what to remember](#choose-what-to-remember).
 
 ![The picker for a local file, offering Remember folder](selector_remember_folder.png)
+
+## Choose what to remember
+
+**Remember** creates a rule for the host name of the link. The list next to it offers the other choices for the link. Choosing one ticks **Remember** for you.
+
+| Choice | Rule | For `https://www.example.com/wiki/Home?edit=1` |
+| --- | --- | --- |
+| **Host** | [Hostname](rules.md#match-types) | `www.example.com` |
+| **Whole domain** | Hostname | `example.com`, which also covers `www.example.com` |
+| **This path** | Prefix | `https://www.example.com/wiki/` |
+
+- **This path** is the link up to the last `/` of its path. It never includes the query (`?…`) or the fragment (`#…`), and it matches case, like every Prefix rule. It isn't offered for a page directly under the host, such as `https://example.com/page`, or for a link that contains a user name or password.
+- When only the host can be remembered, it's shown without a list.
+- For a local or network file, the picker offers **Remember folder** instead. It creates a [Folder rule](rules.md#match-types) for the file's folder and its subfolders.
+- Tick **Only from** *app* to limit the rule to links from the app this link came from. This also ticks **Remember**. It's shown when Browser Picker could tell which app that was. See [Source app](rules.md#source-app).
+- The choices follow the address bar: when you edit the URL or a short link is expanded, they are for the new URL. If what you chose isn't available for the new URL, **Remember** is cleared.
+
+You can change or remove the rule later in the **Defaults** tab.
 
 ## Keyboard shortcuts
 
@@ -48,6 +65,8 @@ The top of the window shows the URL that will open.
 | `Alt` + one of the keys above | Open that browser in private mode |
 | `Esc` | Close the picker without opening the link |
 | `F1` | Open this page of the user guide, and pin the picker so it stays open with its link |
+
+These keys don't open a browser or close the picker while the **Remember** list is open. There, use the arrow keys, `Enter` and `Esc`.
 
 You can give a browser its own key in the browser editor (**Hotkey**). See [Browsers and profiles](browsers.md#add-or-edit-a-browser).
 
