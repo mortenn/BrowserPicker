@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net;
+using System.Runtime.InteropServices;
 using BrowserPicker.Common.Resources;
 
 namespace BrowserPicker.Common;
@@ -18,6 +19,7 @@ public enum UrlDisplaySegmentKind
 {
 	Other,
 	Scheme,
+	UserInfo,
 	Host,
 	RegistrableDomain,
 	NonAsciiHost,
@@ -32,7 +34,7 @@ public sealed record UrlDisplaySegment(string Text, UrlDisplaySegmentKind Kind);
 
 public sealed record UrlToolTipLine(string Label, string Value);
 
-public sealed record UrlSecurityPresentation(
+public sealed partial record UrlSecurityPresentation(
 	IReadOnlyList<UrlDisplaySegment> Segments,
 	string SchemeLabel,
 	UrlSecuritySchemeState SchemeState,
@@ -112,7 +114,7 @@ public sealed record UrlSecurityPresentation(
 			out var asciiHost
 		);
 		var schemeToolTip = BuildSchemeToolTip(uri, schemeState);
-		var toolTipLines = BuildToolTipLines(schemeToolTip, registrableDomain, unicodeHost, asciiHost);
+		var toolTipLines = BuildToolTipLines(uri, schemeToolTip, registrableDomain, unicodeHost, asciiHost);
 
 		return new(
 			segments,
@@ -213,6 +215,7 @@ public sealed record UrlSecurityPresentation(
 	}
 
 	private static IReadOnlyList<UrlToolTipLine> BuildToolTipLines(
+		Uri uri,
 		string schemeToolTip,
 		string? registrableDomain,
 		string? unicodeHost,
@@ -240,9 +243,100 @@ public sealed record UrlSecurityPresentation(
 			lines.Add(new UrlToolTipLine(Strings.Picker_UrlLabelIdnAscii, asciiHost));
 		}
 
+		if (!string.IsNullOrWhiteSpace(unicodeHost))
+		{
+			lines.AddRange(
+				BuildDeceptiveShapeNotes(uri, unicodeHost)
+					.Select(note => new UrlToolTipLine(Strings.Picker_UrlLabelNote, note))
+			);
+		}
+
 		lines.Add(new UrlToolTipLine(Strings.Picker_UrlLabelNote, Strings.Picker_UrlNoNetworkRequest));
 		return lines;
 	}
+
+	/// <summary>
+	/// Describes link shapes that are often used to disguise where a link leads. Ordinary links give no notes.
+	/// </summary>
+	private static IEnumerable<string> BuildDeceptiveShapeNotes(Uri uri, string unicodeHost)
+	{
+		if (uri.UserInfo.Length > 0)
+		{
+			yield return string.Format(Strings.Picker_UrlNoteUserInfo, unicodeHost);
+		}
+
+		if (IPAddress.TryParse(unicodeHost, out var address))
+		{
+			// The parsed address also reveals disguised forms, such as 3221225985 for 192.0.2.1.
+			yield return string.Format(Strings.Picker_UrlNoteIpAddress, address);
+		}
+
+		// Uri only knows the default port of well-known schemes, and reports every port of other schemes as unusual.
+		if (!uri.IsDefaultPort && UriParser.IsKnownScheme(uri.Scheme))
+		{
+			yield return string.Format(Strings.Picker_UrlNotePort, uri.Port, uri.Scheme.ToUpperInvariant());
+		}
+
+		foreach (var label in unicodeHost.Split('.').Where(MixesScripts))
+		{
+			yield return string.Format(Strings.Picker_UrlNoteMixedScripts, label);
+		}
+	}
+
+	/// <summary>
+	/// True when the label combines scripts that are not normally written together, such as Latin with Cyrillic
+	/// look-alikes. Windows checks this by the "Highly Restrictive" level of Unicode Technical Standard #39, which
+	/// allows the usual mixes in Japanese, Chinese and Korean.
+	/// </summary>
+	/// <param name="label">One label of a host name, in Unicode rather than punycode.</param>
+	private static bool MixesScripts(string label)
+	{
+		if (!ContainsNonAscii(label))
+		{
+			return false;
+		}
+
+		// After an error, the other calls do nothing and the check reports no problem.
+		var error = 0;
+		try
+		{
+			var checker = OpenSpoofChecker(ref error);
+			SetRestrictionLevel(checker, HighlyRestrictive);
+			SetChecks(checker, RestrictionLevelCheck, ref error);
+			var failedChecks = CheckSpoof(checker, label, label.Length, 0, ref error);
+			CloseSpoofChecker(checker);
+			return failedChecks != 0;
+		}
+		catch (DllNotFoundException)
+		{
+			// Windows has icu.dll since Windows 10 version 1903.
+			return false;
+		}
+	}
+
+	private const int HighlyRestrictive = 0x30000000;
+	private const int RestrictionLevelCheck = 16;
+
+	// Only the copy in the system folder is loaded, never one next to the portable app.
+	[LibraryImport("icu.dll", EntryPoint = "uspoof_open")]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	private static partial nint OpenSpoofChecker(ref int error);
+
+	[LibraryImport("icu.dll", EntryPoint = "uspoof_setRestrictionLevel")]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	private static partial void SetRestrictionLevel(nint checker, int level);
+
+	[LibraryImport("icu.dll", EntryPoint = "uspoof_setChecks")]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	private static partial void SetChecks(nint checker, int checks, ref int error);
+
+	[LibraryImport("icu.dll", EntryPoint = "uspoof_check", StringMarshalling = StringMarshalling.Utf16)]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	private static partial int CheckSpoof(nint checker, string label, int length, nint position, ref int error);
+
+	[LibraryImport("icu.dll", EntryPoint = "uspoof_close")]
+	[DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+	private static partial void CloseSpoofChecker(nint checker);
 
 	private static string BuildToolTip(IReadOnlyList<UrlToolTipLine> lines)
 	{
@@ -270,7 +364,9 @@ public sealed record UrlSecurityPresentation(
 		}
 
 		var segments = new List<UrlDisplaySegment>();
-		AddIfNotEmpty(segments, displayUrl[..hostStart], UrlDisplaySegmentKind.Scheme);
+		var authorityStart = displayUrl.IndexOf("//", StringComparison.Ordinal) + 2;
+		AddIfNotEmpty(segments, displayUrl[..authorityStart], UrlDisplaySegmentKind.Scheme);
+		AddIfNotEmpty(segments, displayUrl[authorityStart..hostStart], UrlDisplaySegmentKind.UserInfo);
 
 		var hostText = displayUrl.Substring(hostStart, hostLength);
 		asciiHost = GetAsciiHost(uri, hostText);
