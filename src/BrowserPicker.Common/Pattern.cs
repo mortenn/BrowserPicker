@@ -8,14 +8,22 @@ namespace BrowserPicker.Common;
 internal static partial class Pattern
 {
 	/// <summary>
-	/// Matches HTML link elements with rel="icon" (or similar) for favicon discovery.
+	/// Matches HTML link elements with rel="icon" or rel="shortcut icon" for favicon discovery.
 	/// </summary>
-	[GeneratedRegex("<link[^>]*rel=.?icon[^>]/>", RegexOptions.IgnoreCase, 100)]
-	public static partial Regex HtmlLink();
+	[GeneratedRegex(
+		"<link\\s[^>]*?\\brel\\s*=\\s*[\"']?(?:shortcut\\s+)?icon(?=[\"'\\s/>])[^>]*>",
+		RegexOptions.IgnoreCase,
+		100
+	)]
+	public static partial Regex HtmlIconLink();
 
 	/// <summary>
-	/// Matches href attribute values containing http/https URLs (e.g. inside a link tag).
+	/// Matches the href attribute of an HTML element; the <c>url</c> group holds its value, absolute or relative.
 	/// </summary>
-	[GeneratedRegex("href=[\"']?(https?://\\S*)[\"']?", RegexOptions.IgnoreCase, 100)]
+	[GeneratedRegex(
+		"\\shref\\s*=\\s*(?:\"(?<url>[^\"]*)\"|'(?<url>[^']*)'|(?<url>[^\\s\"'>]+))",
+		RegexOptions.IgnoreCase,
+		100
+	)]
 	public static partial Regex LinkHref();
 }

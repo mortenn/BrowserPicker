@@ -256,44 +256,36 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 				return;
 			}
 			FavIconProbed = true;
-			var result = await Client.GetAsync(pageUri, timeout.Token);
+
+			// The link itself may only work once (sign-in, password reset, unsubscribe) and may carry a token,
+			// so never request its path or query: only the site's own icon and root page.
+			var siteRoot = new UriBuilder(pageUri.Scheme, pageUri.Host, pageUri.Port).Uri;
+			logger.LogDefaultFavicon();
+			if (await TryLoadIcon(new Uri(siteRoot, "/favicon.ico"), siteRoot, timeout.Token))
+			{
+				return;
+			}
+
+			using var result = await Client.GetAsync(siteRoot, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
 			if (!result.IsSuccessStatusCode)
 			{
 				logger.LogFaviconFailed(result.StatusCode);
 				return;
 			}
 
-			// Read as bytes and decode as UTF-8 to avoid InvalidOperationException when the server
-			// sends an unsupported charset (e.g. UTF-8-SIG from Discord CDN).
-			var bytes = await result.Content.ReadAsByteArrayAsync(timeout.Token);
-			var content = Encoding.UTF8.GetString(bytes);
-			var match = Pattern.HtmlLink().Match(content);
-			if (!match.Success)
-			{
-				logger.LogDefaultFavicon();
-				await TryLoadIcon(new Uri(pageUri, "/favicon.ico"), pageUri, timeout.Token);
-				return;
-			}
-			var link = Pattern.LinkHref().Match(match.Value);
-			if (!link.Success)
+			var iconUri = await FindDeclaredIcon(result.Content, siteRoot, timeout.Token);
+			if (iconUri == null)
 			{
 				logger.LogFaviconNotFound();
 				return;
 			}
 
-			var href = link.Groups[0].Value.Trim();
-			logger.LogFaviconFound(href);
-			if (!Uri.TryCreate(pageUri, href, out var iconUri) || !IsSafeFaviconUri(iconUri, pageUri))
-			{
-				logger.LogDefaultFavicon();
-				await TryLoadIcon(new Uri(pageUri, "/favicon.ico"), pageUri, timeout.Token);
-				return;
-			}
-			await TryLoadIcon(iconUri, pageUri, timeout.Token);
+			logger.LogFaviconFound(iconUri.AbsoluteUri);
+			await TryLoadIcon(iconUri, siteRoot, timeout.Token);
 		}
-		catch (HttpRequestException)
+		catch (Exception exception) when (exception is HttpRequestException or IOException)
 		{
-			// ignored
+			// The request failed, or the connection was lost while reading the response.
 		}
 		catch (RegexMatchTimeoutException)
 		{
@@ -306,6 +298,70 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 				throw;
 			}
 		}
+	}
+
+	private const int MaxPageBytes = 64 * 1024;
+	private const int PageChunkBytes = 1024;
+
+	/// <summary>
+	/// Reads an HTML page in small chunks, only until it declares a usable icon, its head ends or
+	/// <see cref="MaxPageBytes"/> is reached. Returns null if no icon was found.
+	/// </summary>
+	private static async Task<Uri?> FindDeclaredIcon(HttpContent page, Uri pageUri, CancellationToken cancellationToken)
+	{
+		if (page.Headers.ContentType?.MediaType is not ("text/html" or "application/xhtml+xml"))
+		{
+			return null;
+		}
+
+		await using var stream = await page.ReadAsStreamAsync(cancellationToken);
+		var buffer = new byte[MaxPageBytes];
+		var length = 0;
+		var searched = 0;
+		while (length < buffer.Length)
+		{
+			var chunk = buffer.AsMemory(length, PageChunkBytes);
+			var read = await stream.ReadAtLeastAsync(chunk, chunk.Length, throwOnEndOfStream: false, cancellationToken);
+			length += read;
+
+			// Always decode as UTF-8: servers may declare a charset .NET does not support (e.g. UTF-8-SIG from Discord CDN).
+			var html = Encoding.UTF8.GetString(buffer, searched, length - searched);
+			var iconUri = FindDeclaredIcon(html, pageUri);
+			if (
+				iconUri != null
+				|| read < chunk.Length // The page has ended.
+				|| html.Contains("</head>", StringComparison.OrdinalIgnoreCase)
+			)
+			{
+				return iconUri;
+			}
+
+			// Everything up to the last complete tag has been searched. Only a tag that is still open can go on in the next chunk.
+			searched += buffer.AsSpan(searched, length - searched).LastIndexOf((byte)'>') + 1;
+		}
+		return null;
+	}
+
+	/// <summary>
+	/// Returns the first icon declared in the page that is allowed by <see cref="IsSafeFaviconUri"/> and is not an SVG,
+	/// which the picker cannot show; null if there is none.
+	/// </summary>
+	private static Uri? FindDeclaredIcon(string html, Uri pageUri)
+	{
+		foreach (Match link in Pattern.HtmlIconLink().Matches(html))
+		{
+			var href = HttpUtility.HtmlDecode(Pattern.LinkHref().Match(link.Value).Groups["url"].Value).Trim();
+			if (
+				href.Length > 0
+				&& Uri.TryCreate(pageUri, href, out var iconUri)
+				&& IsSafeFaviconUri(iconUri, pageUri)
+				&& !iconUri.AbsolutePath.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
+			)
+			{
+				return iconUri;
+			}
+		}
+		return null;
 	}
 
 	/// <summary>
@@ -321,28 +377,68 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 
 	private const int MaxFaviconBytes = 512 * 1024;
 
-	private async Task TryLoadIcon(Uri iconUri, Uri pageUri, CancellationToken cancellationToken)
+	private async Task<bool> TryLoadIcon(Uri iconUri, Uri pageUri, CancellationToken cancellationToken)
 	{
-		// Resolve relative favicon URL against the page (same-origin by definition).
-		var toFetch = iconUri.IsAbsoluteUri ? iconUri : new Uri(pageUri, iconUri);
-		if (!IsSafeFaviconUri(toFetch, pageUri))
-			return;
-		var icon = await Client.GetAsync(toFetch, cancellationToken);
-		if (icon.IsSuccessStatusCode)
+		using var icon = await Client.GetAsync(iconUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+		if (!icon.IsSuccessStatusCode)
 		{
-			var bytes = await icon.Content.ReadAsByteArrayAsync(cancellationToken);
-			if (bytes.Length > MaxFaviconBytes)
-			{
-				return;
-			}
-
-			logger.LogFaviconLoaded(toFetch.AbsoluteUri);
-			FavIcon = bytes;
-			SaveFaviconToCache(pageUri, bytes);
-			return;
+			logger.LogFaviconFailed(icon.StatusCode);
+			return false;
 		}
-		logger.LogFaviconFailed(icon.StatusCode);
+
+		var bytes = await ReadIcon(icon.Content, cancellationToken);
+		if (bytes == null)
+		{
+			return false;
+		}
+
+		logger.LogFaviconLoaded(iconUri.AbsoluteUri);
+		FavIcon = bytes;
+		SaveFaviconToCache(pageUri, bytes);
+		return true;
 	}
+
+	/// <summary>
+	/// Reads an icon, giving up as soon as it turns out not to be an image or to exceed <see cref="MaxFaviconBytes"/>.
+	/// </summary>
+	private static async Task<byte[]?> ReadIcon(HttpContent content, CancellationToken cancellationToken)
+	{
+		if (content.Headers.ContentLength > MaxFaviconBytes)
+		{
+			return null;
+		}
+
+		await using var stream = await content.ReadAsStreamAsync(cancellationToken);
+		using var icon = new MemoryStream();
+		var chunk = new byte[4096];
+		int read;
+		do
+		{
+			read = await stream.ReadAtLeastAsync(chunk, chunk.Length, throwOnEndOfStream: false, cancellationToken);
+			if (icon.Length == 0 && !IsImage(chunk.AsSpan(0, read)))
+			{
+				return null;
+			}
+			icon.Write(chunk, 0, read);
+			if (icon.Length > MaxFaviconBytes)
+			{
+				return null;
+			}
+		} while (read == chunk.Length);
+		return icon.ToArray();
+	}
+
+	/// <summary>
+	/// Checks for the signature of an image format the picker can show. Some sites answer a request for a missing
+	/// favicon.ico with 200 OK and an HTML page, and content types for icons are unreliable.
+	/// </summary>
+	private static bool IsImage(ReadOnlySpan<byte> bytes) =>
+		bytes.StartsWith((ReadOnlySpan<byte>)[0, 0, 1, 0]) // ICO
+		|| bytes.StartsWith((ReadOnlySpan<byte>)[0x89, (byte)'P', (byte)'N', (byte)'G'])
+		|| bytes.StartsWith("GIF8"u8)
+		|| bytes.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF]) // JPEG
+		|| bytes.StartsWith("BM"u8)
+		|| (bytes.StartsWith("RIFF"u8) && bytes.Length >= 12 && bytes[8..12].SequenceEqual("WEBP"u8));
 
 	private bool TryLoadCachedFavicon(Uri pageUri)
 	{
@@ -371,7 +467,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		}
 	}
 
-	private static void SaveFaviconToCache(Uri pageUri, byte[] bytes)
+	private void SaveFaviconToCache(Uri pageUri, byte[] bytes)
 	{
 		var cachePath = GetFaviconCachePath(pageUri);
 		if (cachePath == null || bytes.Length == 0 || bytes.Length > MaxFaviconBytes)
@@ -395,7 +491,7 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 		}
 	}
 
-	private static string? GetFaviconCachePath(Uri pageUri)
+	private string? GetFaviconCachePath(Uri pageUri)
 	{
 		var host = pageUri.IdnHost.Trim().ToLowerInvariant();
 		if (string.IsNullOrWhiteSpace(host))
@@ -403,13 +499,18 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 			return null;
 		}
 
-		var root = Path.Combine(
+		return Path.Combine(FaviconCacheFolder, $"{host}.bin");
+	}
+
+	/// <summary>
+	/// Folder where downloaded favicons are kept, one file per host. Tests replace it to stay out of the user's cache.
+	/// </summary>
+	internal string FaviconCacheFolder { get; init; } =
+		Path.Combine(
 			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
 			nameof(BrowserPicker),
 			"favicons"
 		);
-		return Path.Combine(root, $"{host}.bin");
-	}
 
 	/// <summary>
 	/// Some callers (e.g. CLI tools such as the Claude CLI that launch via the BROWSER environment variable)
@@ -709,7 +810,11 @@ public sealed class UrlHandler : ModelBase, ILongRunningProcess
 	private readonly List<string> url_shorteners;
 	private readonly List<DefaultSetting> defaults;
 	private readonly SemaphoreSlim favicon_refresh_lock = new(1, 1);
-	private static readonly HttpClient Client = new(new HttpClientHandler { AllowAutoRedirect = false });
+
+	// Without MaxResponseDrainSize = 0, up to 1 MB of a response that is not read to its end is still downloaded.
+	private static readonly HttpClient Client = new(
+		new SocketsHttpHandler { AllowAutoRedirect = false, MaxResponseDrainSize = 0 }
+	);
 	private readonly bool probe_redirects;
 	private readonly bool redirects_known_only;
 	private readonly bool probe_favicons;
