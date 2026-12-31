@@ -12,6 +12,7 @@ public sealed record SecurityOptions
 	public bool LookupDomainRegistration { get; set; }
 	public bool LookupCrtSh { get; set; }
 	public bool LookupUrlhaus { get; set; }
+	public bool LookupVirusTotal { get; set; }
 
 	public static SecurityOptions Default =>
 		new()
@@ -26,6 +27,7 @@ public sealed record SecurityOptions
 			LookupDomainRegistration = false,
 			LookupCrtSh = false,
 			LookupUrlhaus = false,
+			LookupVirusTotal = false,
 		};
 
 	public static SecurityOptions MaxPrivacy =>
@@ -41,6 +43,7 @@ public sealed record SecurityOptions
 			LookupDomainRegistration = false,
 			LookupCrtSh = false,
 			LookupUrlhaus = false,
+			LookupVirusTotal = false,
 		};
 
 	public static SecurityOptions EnableAll =>
@@ -56,6 +59,7 @@ public sealed record SecurityOptions
 			LookupDomainRegistration = true,
 			LookupCrtSh = true,
 			LookupUrlhaus = true,
+			LookupVirusTotal = true,
 		};
 }
 
@@ -75,6 +79,7 @@ public static class SecuritySettingsExtensions
 			LookupDomainRegistration = settings.LookupDomainRegistration,
 			LookupCrtSh = settings.LookupCrtSh,
 			LookupUrlhaus = settings.LookupUrlhaus,
+			LookupVirusTotal = settings.LookupVirusTotal,
 		};
 	}
 
@@ -90,5 +95,6 @@ public static class SecuritySettingsExtensions
 		settings.LookupDomainRegistration = options.LookupDomainRegistration;
 		settings.LookupCrtSh = options.LookupCrtSh;
 		settings.LookupUrlhaus = options.LookupUrlhaus;
+		settings.LookupVirusTotal = options.LookupVirusTotal;
 	}
 }

@@ -808,7 +808,11 @@ public sealed class ApplicationViewModel : ModelBase
 		}
 		if (Configuration.Settings.LookupUrlhaus)
 		{
-			lookups.Add(new UrlhausLookup(Windows.UrlhausAuthKey.Read));
+			lookups.Add(new UrlhausLookup(Windows.StoredApiKey.Urlhaus.Read));
+		}
+		if (Configuration.Settings.LookupVirusTotal)
+		{
+			lookups.Add(new VirusTotalLookup(Windows.StoredApiKey.VirusTotal.Read));
 		}
 		return lookups;
 	}

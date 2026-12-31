@@ -933,6 +933,9 @@
   <data name="Lookup_RowIssuers" xml:space="preserve">
     <value>签发者</value>
   </data>
+  <data name="Lookup_RowLastAnalysis" xml:space="preserve">
+    <value>最近分析</value>
+  </data>
   <data name="Lookup_RowLastChanged" xml:space="preserve">
     <value>最后更改</value>
   </data>
@@ -941,6 +944,9 @@
   </data>
   <data name="Lookup_RowLatestIssued" xml:space="preserve">
     <value>最近签发</value>
+  </data>
+  <data name="Lookup_RowMalicious" xml:space="preserve">
+    <value>恶意</value>
   </data>
   <data name="Lookup_RowMalwareUrls" xml:space="preserve">
     <value>恶意软件 URL</value>
@@ -965,6 +971,9 @@
   </data>
   <data name="Lookup_RowStatus" xml:space="preserve">
     <value>状态</value>
+  </data>
+  <data name="Lookup_RowSuspicious" xml:space="preserve">
+    <value>可疑</value>
   </data>
   <data name="Lookup_RowTags" xml:space="preserve">
     <value>标签</value>
@@ -1007,6 +1016,51 @@
   </data>
   <data name="Lookup_UrlhausUnreachable" xml:space="preserve">
     <value>无法连接到 URLhaus。</value>
+  </data>
+  <data name="Lookup_VirusTotalBadRequest" xml:space="preserve">
+    <value>VirusTotal 无法查询此主机。</value>
+  </data>
+  <data name="Lookup_VirusTotalDisclosure" xml:space="preserve">
+    <value>VirusTotal 查询会把主机名 "{0}" 和你的 API 密钥发送到 VirusTotal，该服务会把此主机加入其社区可见的数据集。</value>
+  </data>
+  <data name="Lookup_VirusTotalFlagged" xml:space="preserve">
+    <value>{1} 个引擎中有 {0} 个作出标记</value>
+  </data>
+  <data name="Lookup_VirusTotalFlaggedDetail" xml:space="preserve">
+    <value>这些是 VirusTotal 汇集的引擎的报告，不是 Browser Picker 的判定。它们针对的是主机，而不是这个具体页面，并且可能有误。</value>
+  </data>
+  <data name="Lookup_VirusTotalHttpStatus" xml:space="preserve">
+    <value>VirusTotal 返回了 {0}。</value>
+  </data>
+  <data name="Lookup_VirusTotalKeyRejected" xml:space="preserve">
+    <value>VirusTotal 不接受已保存的 API 密钥。</value>
+  </data>
+  <data name="Lookup_VirusTotalNoDetections" xml:space="preserve">
+    <value>没有检出</value>
+  </data>
+  <data name="Lookup_VirusTotalNoDetectionsDetail" xml:space="preserve">
+    <value>VirusTotal 汇集的 {0} 个引擎都没有标记此主机。这并不表示该站点是安全的：新的恶意站点往往尚未被报告。</value>
+  </data>
+  <data name="Lookup_VirusTotalNoKey" xml:space="preserve">
+    <value>请在“设置 &gt; 安全”中保存你的 VirusTotal API 密钥以使用 VirusTotal。</value>
+  </data>
+  <data name="Lookup_VirusTotalNoReport" xml:space="preserve">
+    <value>没有报告</value>
+  </data>
+  <data name="Lookup_VirusTotalNoReportDetail" xml:space="preserve">
+    <value>VirusTotal 没有此主机的引擎报告。这并不表示该站点是安全的。</value>
+  </data>
+  <data name="Lookup_VirusTotalQuotaReached" xml:space="preserve">
+    <value>你的 VirusTotal API 密钥已达到请求上限。你的 VirusTotal 账户中会显示具体限额。请稍后再试。</value>
+  </data>
+  <data name="Lookup_VirusTotalTimeout" xml:space="preserve">
+    <value>VirusTotal 未及时响应。</value>
+  </data>
+  <data name="Lookup_VirusTotalUnexpectedAnswer" xml:space="preserve">
+    <value>VirusTotal 返回了意外的应答。</value>
+  </data>
+  <data name="Lookup_VirusTotalUnreachable" xml:space="preserve">
+    <value>无法连接到 VirusTotal。</value>
   </data>
   <data name="MatchType_Contains" xml:space="preserve">
     <value>包含</value>
@@ -1179,6 +1233,12 @@
   <data name="Security_LookupUrlhausToolTip" xml:space="preserve">
     <value>仅在你点击“检查连接”时使用。会把主机名（例如 www.example.com）和你自己的 abuse.ch Auth-Key 发送到 URLhaus，该服务跟踪传播恶意软件的网站。</value>
   </data>
+  <data name="Security_LookupVirusTotal" xml:space="preserve">
+    <value>在 VirusTotal 上查询主机</value>
+  </data>
+  <data name="Security_LookupVirusTotalToolTip" xml:space="preserve">
+    <value>仅在你点击“检查连接”时使用。会把主机名（例如 www.example.com）而不是完整 URL，以及你自己的 API 密钥发送到 VirusTotal，该服务汇集许多安全引擎的报告。VirusTotal 会把被查询的主机加入其数据集，其社区可以看到。</value>
+  </data>
   <data name="Security_ManualProbes" xml:space="preserve">
     <value>手动探测</value>
   </data>
@@ -1229,6 +1289,21 @@
   </data>
   <data name="Security_UrlhausKeySaved" xml:space="preserve">
     <value>Auth-Key 已保存在 Windows 凭据管理器中。</value>
+  </data>
+  <data name="Security_VirusTotalKey" xml:space="preserve">
+    <value>API 密钥：</value>
+  </data>
+  <data name="Security_VirusTotalKeyMissing" xml:space="preserve">
+    <value>尚未保存 API 密钥。请登录 VirusTotal，从用户菜单中复制你的密钥。</value>
+  </data>
+  <data name="Security_VirusTotalKeySaved" xml:space="preserve">
+    <value>API 密钥已保存在 Windows 凭据管理器中。</value>
+  </data>
+  <data name="Security_VirusTotalKeyToolTip" xml:space="preserve">
+    <value>粘贴你的 VirusTotal API 密钥。它保存在 Windows 凭据管理器中，而不是设置文件中。</value>
+  </data>
+  <data name="Security_VirusTotalTerms" xml:space="preserve">
+    <value>需要你自己的 VirusTotal Community API 密钥。免费密钥通常限制为每分钟 4 次、每天 500 次请求，但有些账户的限额要低得多。你的 VirusTotal 账户中会显示具体限额。VirusTotal 不允许将免费密钥用于商业产品或服务，也不允许用于不贡献新文件的业务流程。高级版密钥有单独的条款和限制。</value>
   </data>
   <data name="SettingsFile_LoadError" xml:space="preserve">
     <value>Browser Picker 无法加载设置文件。在修复该文件之前，你在这里所做的更改不会被保存。你保存该文件后，Browser Picker 会立即重新加载它。</value>
