@@ -567,6 +567,12 @@
   <data name="Defaults_Browser" xml:space="preserve">
     <value>浏览器</value>
   </data>
+  <data name="Defaults_Enabled" xml:space="preserve">
+    <value>启用</value>
+  </data>
+  <data name="Defaults_EnabledToolTip" xml:space="preserve">
+    <value>取消选中可关闭此规则而不删除它。链接将由下一个匹配的规则处理，或显示选择器。</value>
+  </data>
   <data name="Defaults_Heading" xml:space="preserve">
     <value>按域名设置默认浏览器</value>
   </data>
@@ -1253,6 +1259,9 @@
   </data>
   <data name="TestDefaults_DetectedSourceApp" xml:space="preserve">
     <value>Browser Picker 启动时检测到：{0}</value>
+  </data>
+  <data name="TestDefaults_DisabledRule" xml:space="preserve">
+    <value>匹配但已停用的规则：</value>
   </data>
   <data name="TestDefaults_DoNothing" xml:space="preserve">
     <value>无（忽略该链接）</value>

@@ -11,7 +11,7 @@ Rules send matching URLs straight to a browser, without showing the picker. Mana
 
 Each rule has a match type, a pattern, a browser and, optionally, a source app and a profile or container of that browser. When several rules match a URL, the one with the longest match wins, but a rule with a source app beats a rule without one (see [Source app](#source-app)). If two or more rules have the same match length but differ in browser, profile, private mode, [action](#action) or [arguments](#arguments), one of them is used without asking, unless **Show the picker when rules tie** is on in [Behaviour](behaviour.md). Only rules that could win count: when a rule with a source app matches, rules without one can't tie with it.
 
-The grid shows each rule's match type, pattern, browser and profile, with its delete button, across the width of the window. Scroll the grid sideways to reach the [action](#action), source app, [private mode](#private-mode) and [arguments](#arguments).
+The grid shows each rule's match type, pattern, browser and profile, with its delete button, across the width of the window. Scroll the grid sideways to [turn a rule off](#turn-a-rule-off) and to reach the [action](#action), source app, [private mode](#private-mode) and [arguments](#arguments).
 
 Rules are checked against the real target: wrapped links (Outlook Safe Links, Teams, Facebook) are unwrapped first, and short links are expanded first when [short link expansion](security.md#automatic-probes) is on and finishes within the **URL resolution timeout**. So a rule for `github.com` also applies to a Safe Links link that leads to GitHub.
 
@@ -43,6 +43,12 @@ The **Source app** column limits a rule to links opened from one app. Enter the 
 - Leave the source app empty for a rule that applies whichever app opened the link.
 
 Windows doesn't tell Browser Picker which app opened a link, so it uses the app whose window was in front when Browser Picker started. That is the app you clicked the link in. When it can't tell, for example for a link opened by a script in the background, the source app is unknown and rules with a source app don't match. Find an app's process name in the **Test defaults** section, which shows the app detected for the current link, or on the **Details** tab of Task Manager.
+
+## Turn a rule off
+
+Clear **Enabled** on a rule to stop using it without deleting it, for example while you try out other rules. The rule stays in the list, dimmed, and keeps all its options. Links it would have matched go to the next matching rule, the fallback browser or the picker, and it doesn't count as a tie. Tick **Enabled** to use the rule again.
+
+New rules are enabled. In the [settings file](settings-and-logs.md), a disabled rule has `"Enabled": false`; enabled rules have no `Enabled` entry.
 
 ## Pick the browser
 
@@ -77,7 +83,7 @@ The arguments are added after the browser's own arguments, the profile's and, fo
 
 ## Test your rules
 
-The **Test defaults** section shows which rule matches a URL and which browser would open it, with "(private mode)" after the browser when it opens in private mode. Paste a URL to try it.
+The **Test defaults** section shows which rule matches a URL and which browser would open it, with "(private mode)" after the browser when it opens in private mode. Paste a URL to try it. [Disabled rules](#turn-a-rule-off) are skipped. If one of them matches the URL, it's shown below the result, so you can see why it wasn't used.
 
 The **Source app** box starts with the app detected when Browser Picker started, shown below it. Type another process name to test rules for that app, or clear it to test with an unknown source app.
 

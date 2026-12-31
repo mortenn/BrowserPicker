@@ -320,6 +320,9 @@
             "Type": {
               "$ref": "#/definitions/MatchType"
             },
+            "Enabled": {
+              "type": "boolean"
+            },
             "Pattern": {
               "type": [
                 "null",

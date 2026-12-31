@@ -103,10 +103,35 @@
 				<Setter Property="BorderThickness" Value="0" />
 				<Setter Property="CaretBrush" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
 			</Style>
+			<Style x:Key="DefaultsGridCellStyle" BasedOn="{StaticResource {x:Type DataGridCell}}" TargetType="DataGridCell">
+				<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
+				<Setter Property="Background" Value="Transparent" />
+				<Setter Property="BorderBrush" Value="Transparent" />
+				<Style.Triggers>
+					<Trigger Property="IsSelected" Value="True">
+						<Setter Property="Background" Value="{DynamicResource {x:Static ui:App.ContentBackgroundSemiTransparentBrushKey}}" />
+						<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
+						<Setter Property="BorderBrush" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
+					</Trigger>
+					<!--  The Enabled column can be scrolled out of view, so a disabled rule is dimmed as well.  -->
+					<DataTrigger Binding="{Binding Enabled}" Value="False">
+						<Setter Property="Opacity" Value="0.5" />
+					</DataTrigger>
+				</Style.Triggers>
+			</Style>
+			<!--  For cells that still work on a disabled rule, so they don't look unavailable.  -->
+			<Style x:Key="DefaultsGridUndimmedCellStyle" BasedOn="{StaticResource DefaultsGridCellStyle}" TargetType="DataGridCell">
+				<Style.Triggers>
+					<DataTrigger Binding="{Binding Enabled}" Value="False">
+						<Setter Property="Opacity" Value="1" />
+					</DataTrigger>
+				</Style.Triggers>
+			</Style>
 			<converters:ComboBoxBrowserItemFlagConverter x:Key="ComboBoxBrowserItemFlagConverter" />
 			<converters:SecurityProfileSelectionConverter x:Key="SecurityProfileSelectionConverter" />
 			<converters:DefaultSettingProfileChoicesConverter x:Key="DefaultSettingProfileChoicesConverter" />
 			<converters:DefaultSettingPrivateModeConverter x:Key="DefaultSettingPrivateModeConverter" />
+			<BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 			<Style x:Key="VisibleBrowserComboItemStyle" BasedOn="{StaticResource {x:Type ComboBoxItem}}" TargetType="ComboBoxItem">
 				<Style.Triggers>
 					<DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource ComboBoxBrowserItemFlagConverter}, ConverterParameter=Disabled}" Value="True">
@@ -722,6 +747,7 @@
 						CanUserDeleteRows="False"
 						CanUserReorderColumns="False"
 						CanUserResizeColumns="False"
+						CellStyle="{StaticResource DefaultsGridCellStyle}"
 						ItemsSource="{Binding Defaults}"
 						RowHeight="36"
 						ScrollViewer.CanContentScroll="False"
@@ -740,20 +766,6 @@
 								</Style.Triggers>
 							</Style>
 						</DataGrid.RowStyle>
-						<DataGrid.CellStyle>
-							<Style BasedOn="{StaticResource {x:Type DataGridCell}}" TargetType="DataGridCell">
-								<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
-								<Setter Property="Background" Value="Transparent" />
-								<Setter Property="BorderBrush" Value="Transparent" />
-								<Style.Triggers>
-									<Trigger Property="IsSelected" Value="True">
-										<Setter Property="Background" Value="{DynamicResource {x:Static ui:App.ContentBackgroundSemiTransparentBrushKey}}" />
-										<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
-										<Setter Property="BorderBrush" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
-									</Trigger>
-								</Style.Triggers>
-							</Style>
-						</DataGrid.CellStyle>
 						<DataGrid.Columns>
 							<DataGridTemplateColumn x:Name="MatchByColumn" Width="120" Header="{x:Static res:Strings.Defaults_MatchBy}">
 								<DataGridTemplateColumn.CellTemplate>
@@ -820,7 +832,7 @@
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
 							</DataGridTemplateColumn>
-							<DataGridTemplateColumn x:Name="DeleteColumn" Width="42">
+							<DataGridTemplateColumn x:Name="DeleteColumn" Width="42" CellStyle="{StaticResource DefaultsGridUndimmedCellStyle}">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate DataType="common:DefaultSetting">
 										<Button
@@ -834,6 +846,13 @@
 											Content="×"
 											FontSize="14"
 											FontWeight="SemiBold" />
+									</DataTemplate>
+								</DataGridTemplateColumn.CellTemplate>
+							</DataGridTemplateColumn>
+							<DataGridTemplateColumn Width="80" CellStyle="{StaticResource DefaultsGridUndimmedCellStyle}" Header="{x:Static res:Strings.Defaults_Enabled}">
+								<DataGridTemplateColumn.CellTemplate>
+									<DataTemplate DataType="common:DefaultSetting">
+										<CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.Defaults_EnabledToolTip}" />
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
 							</DataGridTemplateColumn>
@@ -1043,6 +1062,7 @@
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
 							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
 						</Grid.RowDefinitions>
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="Auto" />
@@ -1092,6 +1112,17 @@
 							Margin="8,0,0,0"
 							Foreground="LightGreen"
 							Text="{Binding TestActualResult}" />
+
+						<StackPanel
+							Grid.Row="6"
+							Grid.Column="0"
+							Grid.ColumnSpan="2"
+							Margin="0,8,0,0"
+							Orientation="Horizontal"
+							Visibility="{Binding HasTestDisabledRule, Converter={StaticResource BooleanToVisibilityConverter}}">
+							<TextBlock Text="{x:Static res:Strings.TestDefaults_DisabledRule}" />
+							<TextBlock Margin="8,0,0,0" Text="{Binding TestDisabledRule}" />
+						</StackPanel>
 					</Grid>
 				</ScrollViewer>
 			</TabItem>
