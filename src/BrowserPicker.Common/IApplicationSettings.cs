@@ -103,6 +103,11 @@ public interface IApplicationSettings : ISecuritySettings
 	List<DefaultSetting> Defaults { get; }
 
 	/// <summary>
+	/// Schedules that turn rules on or off at certain times
+	/// </summary>
+	List<RuleSchedule> Schedules { get; }
+
+	/// <summary>
 	/// Manual keybindings
 	/// </summary>
 	List<KeyBinding> KeyBindings { get; }

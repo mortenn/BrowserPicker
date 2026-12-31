@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -15,6 +16,8 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		string? browser = null;
 		string? profile = null;
 		string? sourceApp = null;
+		var enabled = true;
+		IReadOnlyDictionary<string, bool>? schedules = null;
 		var privateMode = false;
 		var action = RuleAction.Open;
 		string? arguments = null;
@@ -55,6 +58,13 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 				case "SourceApp":
 					sourceApp = reader.GetString();
 					break;
+				case "Enabled":
+					enabled = reader.TokenType != JsonTokenType.False;
+					reader.Skip();
+					break;
+				case "Schedules":
+					schedules = ReadSchedules(ref reader);
+					break;
 				case "PrivateMode":
 					privateMode = reader.TokenType == JsonTokenType.True;
 					reader.Skip();
@@ -81,10 +91,37 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 
 		return new DefaultSetting(type, pattern, browser, profile, sourceApp)
 		{
+			Enabled = enabled,
+			Schedules = schedules,
 			PrivateMode = privateMode,
 			Action = action,
 			Arguments = arguments,
 		};
+	}
+
+	/// <summary>
+	/// Reads the schedules of a rule. Entries that are neither true nor false are left out.
+	/// </summary>
+	private static Dictionary<string, bool>? ReadSchedules(ref Utf8JsonReader reader)
+	{
+		if (reader.TokenType != JsonTokenType.StartObject)
+		{
+			reader.Skip();
+			return null;
+		}
+
+		var schedules = new Dictionary<string, bool>();
+		while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+		{
+			var scheduleId = reader.GetString()!;
+			reader.Read();
+			if (reader.TokenType is JsonTokenType.True or JsonTokenType.False)
+			{
+				schedules[scheduleId] = reader.GetBoolean();
+			}
+			reader.Skip();
+		}
+		return schedules;
 	}
 
 	/// <inheritdoc />
@@ -101,6 +138,19 @@ internal sealed class DefaultSettingJsonConverter : JsonConverter<DefaultSetting
 		if (value.SourceApp != null)
 		{
 			writer.WriteString("SourceApp", value.SourceApp);
+		}
+		if (!value.Enabled)
+		{
+			writer.WriteBoolean("Enabled", false);
+		}
+		if (value.Schedules != null)
+		{
+			writer.WriteStartObject("Schedules");
+			foreach (var (scheduleId, enabledDuring) in value.Schedules)
+			{
+				writer.WriteBoolean(scheduleId, enabledDuring);
+			}
+			writer.WriteEndObject();
 		}
 		if (value.PrivateMode)
 		{

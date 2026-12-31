@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BrowserPicker.Common;
 using BrowserPicker.Common.Resources;
 
@@ -23,4 +24,14 @@ public static class MatchTypeOptions
 		new(Strings.MatchType_Contains, MatchType.Contains),
 		new(Strings.MatchType_Folder, MatchType.Folder),
 	];
+
+	/// <summary>
+	/// Describes a rule by its match type, pattern and source app.
+	/// </summary>
+	public static string Describe(DefaultSetting rule)
+	{
+		var type = ForRules.FirstOrDefault(option => option.Type == rule.Type)?.Label;
+		var parts = new[] { type ?? rule.Type.ToString(), rule.Pattern, rule.SourceApp };
+		return string.Join(" · ", parts.Where(part => !string.IsNullOrWhiteSpace(part)));
+	}
 }

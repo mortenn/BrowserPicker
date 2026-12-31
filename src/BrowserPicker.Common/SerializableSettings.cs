@@ -44,6 +44,7 @@ public sealed class SerializableSettings : IApplicationSettings
 		UrlShorteners = applicationSettings.UrlShorteners;
 		BrowserList = [.. applicationSettings.BrowserList.Where(b => !b.Removed)];
 		Defaults = [.. applicationSettings.Defaults.Where(d => !d.Deleted && !string.IsNullOrWhiteSpace(d.Browser))];
+		Schedules = applicationSettings.Schedules.Count > 0 ? [.. applicationSettings.Schedules] : null;
 		KeyBindings = applicationSettings
 			.KeyBindings.Where(kb =>
 				applicationSettings.BrowserList.Any(b => (b.Id == kb.Browser || b.Name == kb.Browser) && !b.Removed)
@@ -150,6 +151,13 @@ public sealed class SerializableSettings : IApplicationSettings
 
 	/// <inheritdoc />
 	public List<DefaultSetting> Defaults { get; init; } = [];
+
+	/// <inheritdoc cref="IApplicationSettings.Schedules" />
+	/// <remarks>Null when there are none, so settings files without schedules don't mention them.</remarks>
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public List<RuleSchedule>? Schedules { get; init; }
+
+	List<RuleSchedule> IApplicationSettings.Schedules => Schedules ?? [];
 
 	/// <inheritdoc />
 	public List<KeyBinding> KeyBindings { get; init; } = [];

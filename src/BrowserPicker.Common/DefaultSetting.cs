@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -25,6 +27,8 @@ public sealed class DefaultSetting(
 	private string? browser = initialBrowser;
 	private string? profile = initialProfile;
 	private string? source_app = Common.SourceApp.Normalize(initialSourceApp);
+	private bool enabled = true;
+	private IReadOnlyDictionary<string, bool>? schedules;
 	private bool private_mode;
 	private RuleAction action;
 	private string? arguments;
@@ -104,6 +108,80 @@ public sealed class DefaultSetting(
 			OnPropertyChanged();
 		}
 	}
+
+	/// <summary>
+	/// False when the rule is turned off: it is kept in the settings but never matches a link.
+	/// While one of its <see cref="Schedules"/> is active, that decides instead.
+	/// </summary>
+	public bool Enabled
+	{
+		get => enabled;
+		set => SetProperty(ref enabled, value);
+	}
+
+	/// <summary>
+	/// The schedules that control this rule, by <see cref="RuleSchedule.Id"/>: true when the rule is on while the
+	/// schedule is active, false when it is off. Null when no schedule controls the rule.
+	/// </summary>
+	public IReadOnlyDictionary<string, bool>? Schedules
+	{
+		get => schedules;
+		set => SetProperty(ref schedules, value is { Count: 0 } ? null : value);
+	}
+
+	/// <summary>
+	/// Lets a schedule control this rule, or stops it from doing so.
+	/// </summary>
+	/// <param name="scheduleId">The <see cref="RuleSchedule.Id"/> of the schedule.</param>
+	/// <param name="enabledDuring">Whether the rule is on while the schedule is active; null to remove the schedule.</param>
+	public void SetSchedule(string scheduleId, bool? enabledDuring)
+	{
+		var updated = schedules?.ToDictionary() ?? [];
+		if (enabledDuring is { } value)
+		{
+			updated[scheduleId] = value;
+		}
+		else
+		{
+			updated.Remove(scheduleId);
+		}
+		Schedules = updated;
+	}
+
+	/// <summary>
+	/// The active schedule that decides whether the rule is on, or null when <see cref="Enabled"/> decides.
+	/// When active schedules disagree, one that turns the rule off wins.
+	/// </summary>
+	/// <param name="activeSchedules">The schedules that are active now; see <see cref="RuleSchedule.ActiveAt"/>.</param>
+	public RuleSchedule? GetDecidingSchedule(IReadOnlyList<RuleSchedule>? activeSchedules)
+	{
+		if (schedules == null || activeSchedules == null)
+		{
+			return null;
+		}
+
+		RuleSchedule? turnsOn = null;
+		foreach (var schedule in activeSchedules)
+		{
+			if (!schedules.TryGetValue(schedule.Id, out var enabledDuring))
+			{
+				continue;
+			}
+			if (!enabledDuring)
+			{
+				return schedule;
+			}
+			turnsOn ??= schedule;
+		}
+		return turnsOn;
+	}
+
+	/// <summary>
+	/// Whether the rule is on: what the deciding schedule says, or <see cref="Enabled"/> when there is none.
+	/// </summary>
+	/// <param name="activeSchedules">The schedules that are active now; see <see cref="RuleSchedule.ActiveAt"/>.</param>
+	public bool IsEnabled(IReadOnlyList<RuleSchedule>? activeSchedules) =>
+		GetDecidingSchedule(activeSchedules) is { } schedule ? schedules![schedule.Id] : enabled;
 
 	/// <summary>
 	/// The URL fragment or pattern to match, depending on <see cref="Type"/>. Empty for <see cref="MatchType.Default"/>.
@@ -244,8 +322,82 @@ public sealed class DefaultSetting(
 	/// or null when it is unknown. A rule with a <see cref="SourceApp"/> condition never matches an unknown source app.
 	/// The rule's own source app is normalised when it is set, so neither side is normalised again here.
 	/// </param>
-	/// <returns>Match length, or 0 if the rule does not match. A source app rule with an empty pattern returns 1.</returns>
-	public int MatchLength(Uri url, string? sourceApp = null)
+	/// <param name="activeSchedules">
+	/// The schedules that are active now, from <see cref="RuleSchedule.ActiveAt"/>; null to ignore schedules.
+	/// </param>
+	/// <returns>
+	/// Match length, or 0 if the rule does not match or is off (see <see cref="IsEnabled"/>).
+	/// A source app rule with an empty pattern returns 1.
+	/// </returns>
+	public int MatchLength(Uri url, string? sourceApp = null, IReadOnlyList<RuleSchedule>? activeSchedules = null) =>
+		IsEnabled(activeSchedules) ? MatchLengthIfEnabled(url, sourceApp) : 0;
+
+	/// <summary>
+	/// Sorts matching rules by which one a link follows: rules with a source app come first, because they are more
+	/// specific to the link, then the longest match. Use a stable sort, so that equal matches keep the order of the rules.
+	/// </summary>
+	public static IComparer<(DefaultSetting Rule, int MatchLength)> BestMatchFirst { get; } =
+		Comparer<(DefaultSetting Rule, int MatchLength)>.Create(CompareMatches);
+
+	private static int CompareMatches(
+		(DefaultSetting Rule, int MatchLength) x,
+		(DefaultSetting Rule, int MatchLength) y
+	)
+	{
+		var bySourceApp = y.Rule.HasSourceApp.CompareTo(x.Rule.HasSourceApp);
+		return bySourceApp != 0 ? bySourceApp : y.MatchLength.CompareTo(x.MatchLength);
+	}
+
+	/// <summary>
+	/// Finds the disabled rule that fits a link best, so the user can be told why it doesn't apply.
+	/// A rule turned off by a schedule counts as disabled; one turned on by a schedule doesn't.
+	/// </summary>
+	/// <param name="rules">The configured rules.</param>
+	/// <param name="url">The URL to match.</param>
+	/// <param name="sourceApp">Normalised process name of the app that opened the link, or null when it is unknown.</param>
+	/// <param name="activeSchedules">The schedules that are active now; null to ignore schedules.</param>
+	/// <returns>
+	/// The disabled rule that would come first if all disabled rules were enabled, by <see cref="BestMatchFirst"/>.
+	/// Null when no disabled rule matches.
+	/// </returns>
+	public static DefaultSetting? FindDisabledMatch(
+		IEnumerable<DefaultSetting> rules,
+		Uri url,
+		string? sourceApp,
+		IReadOnlyList<RuleSchedule>? activeSchedules = null
+	) => FindMatch(rules, url, sourceApp, activeSchedules, enabled: false);
+
+	/// <summary>
+	/// Finds the rule that a link follows, so the user can be told when a schedule turned it on.
+	/// </summary>
+	/// <param name="rules">The configured rules.</param>
+	/// <param name="url">The URL to match.</param>
+	/// <param name="sourceApp">Normalised process name of the app that opened the link, or null when it is unknown.</param>
+	/// <param name="activeSchedules">The schedules that are active now; null to ignore schedules.</param>
+	/// <returns>The enabled rule that comes first, or null when no enabled rule matches.</returns>
+	public static DefaultSetting? FindEnabledMatch(
+		IEnumerable<DefaultSetting> rules,
+		Uri url,
+		string? sourceApp,
+		IReadOnlyList<RuleSchedule>? activeSchedules
+	) => FindMatch(rules, url, sourceApp, activeSchedules, enabled: true);
+
+	private static DefaultSetting? FindMatch(
+		IEnumerable<DefaultSetting> rules,
+		Uri url,
+		string? sourceApp,
+		IReadOnlyList<RuleSchedule>? activeSchedules,
+		bool enabled
+	) =>
+		rules
+			.Where(rule => !rule.Deleted && rule.IsEnabled(activeSchedules) == enabled)
+			.Select(rule => (Rule: rule, MatchLength: rule.MatchLengthIfEnabled(url, sourceApp)))
+			.Where(match => match.MatchLength > 0)
+			.Order(BestMatchFirst)
+			.Select(match => match.Rule)
+			.FirstOrDefault();
+
+	private int MatchLengthIfEnabled(Uri url, string? sourceApp)
 	{
 		if (!IsValid)
 		{

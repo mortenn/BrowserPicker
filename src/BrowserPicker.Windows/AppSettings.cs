@@ -168,6 +168,9 @@ public sealed class AppSettings : IApplicationSettings
 	public List<DefaultSetting> Defaults { get; }
 
 	/// <inheritdoc />
+	public List<RuleSchedule> Schedules { get; } = [];
+
+	/// <inheritdoc />
 	public List<KeyBinding> KeyBindings =>
 		BrowserList
 			.Where(b => !string.IsNullOrEmpty(b.CustomKeyBind))
