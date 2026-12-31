@@ -95,7 +95,11 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 
 	/// <summary>The file text this instance last read or wrote. A change event with the same text is our own save.</summary>
 	private string? last_synced_text;
-	private bool reloading;
+
+	/// <summary>
+	/// True while settings are being applied. The browsers and rules are only complete when that is done, so nothing is saved.
+	/// </summary>
+	private bool applying_settings;
 	private string? settings_file_error;
 	private Task discovery = Task.CompletedTask;
 	private readonly Lock watch_lock = new();
@@ -1215,8 +1219,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 
 	private void SaveToFile()
 	{
-		// A reload applies the file's own contents, so writing them back would only reformat the user's file.
-		if (reloading)
+		if (applying_settings)
 		{
 			return;
 		}
@@ -1358,16 +1361,7 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 				return SettingsFileReloadResult.Invalid;
 			}
 
-			reloading = true;
-			try
-			{
-				ApplyImportedSettings(settings);
-			}
-			finally
-			{
-				reloading = false;
-			}
-
+			ApplyImportedSettings(settings);
 			persist_to_file = true;
 			SettingsFileError = null;
 			logger.LogSettingsReloaded(settings_path);
@@ -1663,11 +1657,19 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 
 	private void ApplyImportedSettings(SerializableSettings settings)
 	{
-		first_time = settings.FirstTime;
-		UpdateSettings(settings);
-		UpdateBrowsers(settings.BrowserList);
-		UpdateDefaults(settings.Defaults);
-		UpdateKeybindings(settings.KeyBindings);
+		applying_settings = true;
+		try
+		{
+			first_time = settings.FirstTime;
+			UpdateSettings(settings);
+			UpdateBrowsers(settings.BrowserList);
+			UpdateDefaults(settings.Defaults);
+			UpdateKeybindings(settings.KeyBindings);
+		}
+		finally
+		{
+			applying_settings = false;
+		}
 	}
 
 	private static bool LooksLikeSettingsDocument(JsonObject root)
