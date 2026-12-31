@@ -10,7 +10,7 @@
       "rollForward": false
     },
     "svg.skia.converter": {
-      "version": "5.2.5",
+      "version": "6.0.0",
       "commands": [
         "Svg.Skia.Converter"
       ],
