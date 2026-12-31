@@ -51,7 +51,6 @@
 			</Component>
 			<Component Bitness="always64">
 				<File Id="BrowserPicker.exe" Name="$(var.BrowserPicker.UI.TargetName).exe" KeyPath="yes" ProcessorArchitecture="x64">
-					<netfx:NativeImage Id="ngen_$(var.BrowserPicker.UI.TargetName).exe" Platform="64bit" Priority="0" AppBaseDirectory="INSTALLFOLDER" />
 					<Shortcut Directory="ApplicationProgramsFolder" Id="ApplicationStartMenuShortcut" Name="Browser Picker" Description="Awesome Browser Picker" WorkingDirectory="INSTALLFOLDER" Icon="Icon.exe" Advertise="yes" />
 				</File>
 

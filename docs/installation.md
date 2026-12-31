@@ -18,7 +18,7 @@ Download the latest release from [GitHub releases](https://github.com/mortenn/Br
 
 The runtime-dependent packages need the [.NET 10.0 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). The portable packages are larger because they include the runtime.
 
-`BrowserPicker.msi` runs `ngen` during installation to build a native image, so the picker starts faster. If you use `Dependent.zip`, you can get the same benefit by running `ngen install BrowserPicker.exe`.
+All packages are precompiled for 64-bit Windows, so the picker starts faster. There is nothing to run after installation.
 
 ### Signing certificate
 

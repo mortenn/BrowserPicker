@@ -14,12 +14,20 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <!--
-    Precompile to native code when publishing for a specific runtime (the portable single-file build).
-    BrowserPicker starts on every link click, so JIT time is user-visible: ReadyToRun cut startup
-    by roughly 0.4-0.7s in measurements. It needs a runtime identifier, so RID-less publishes are unaffected.
+    Precompile to native code when publishing. BrowserPicker starts on every link click, so JIT time is
+    user-visible. This covers the installed build too: ngen only works for .NET Framework.
   -->
-  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+  <PropertyGroup>
     <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+  <!--
+    ReadyToRun needs a runtime identifier. A publish without one is the framework-dependent build for
+    BrowserPicker.msi and Dependent.zip: target win-x64, but keep the identifier out of the output path (see also
+    Directory.Build.targets). This does not make the build self-contained.
+  -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == '' and '$(PublishSingleFile)' != 'true'">
+    <PublishRuntimeIdentifier>win-x64</PublishRuntimeIdentifier>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Resources\web_icon.png" />
