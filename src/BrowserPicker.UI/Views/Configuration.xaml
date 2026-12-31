@@ -20,6 +20,8 @@
 									 d:IsDesignTimeCreatable=True}"
 	d:Height="400"
 	d:Width="600"
+	Background="{DynamicResource {x:Static ui:App.ContentBackgroundBrushKey}}"
+	Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
 	mc:Ignorable="d">
 	<UserControl.InputBindings>
 		<KeyBinding Key="F1" Command="{x:Static common:UserGuide.OpenCommand}" CommandParameter="{Binding SelectedItem.Tag, Source={x:Reference Tabs}}" />
@@ -324,12 +326,12 @@
 													<TextBlock>
 														<TextBlock.Style>
 															<Style>
-																<Setter Property="TextBlock.Foreground" Value="Green" />
+																<Setter Property="TextBlock.Foreground" Value="{DynamicResource {x:Static ui:App.SuccessBrushKey}}" />
 																<Setter Property="TextBlock.Text" Value="{x:Static res:Strings.Common_Enabled}" />
 																<Setter Property="FrameworkElement.ToolTip" Value="{x:Static res:Strings.Config_ToggleBrowserToolTip}" />
 																<Style.Triggers>
 																	<DataTrigger Binding="{Binding Model.Disabled}" Value="True">
-																		<Setter Property="TextBlock.Foreground" Value="OrangeRed" />
+																		<Setter Property="TextBlock.Foreground" Value="{DynamicResource {x:Static ui:App.ErrorBrushKey}}" />
 																		<Setter Property="TextBlock.Text" Value="{x:Static res:Strings.Common_Disabled}" />
 																	</DataTrigger>
 																</Style.Triggers>
@@ -340,12 +342,12 @@
 											</TextBlock>
 											<TextBlock Grid.Column="4" Margin="10" FontSize="16">
 												<Hyperlink Command="{Binding Edit}">
-													<TextBlock Foreground="CadetBlue" Text="{x:Static res:Strings.Common_Edit}" ToolTip="{x:Static res:Strings.Config_EditBrowserToolTip}" />
+													<TextBlock Foreground="{DynamicResource {x:Static ui:App.EditLinkBrushKey}}" Text="{x:Static res:Strings.Common_Edit}" ToolTip="{x:Static res:Strings.Config_EditBrowserToolTip}" />
 												</Hyperlink>
 											</TextBlock>
 											<TextBlock Grid.Column="5" Margin="10" FontSize="16">
 												<Hyperlink Command="{Binding Duplicate}">
-													<TextBlock Foreground="LightGreen" Text="+" ToolTip="{x:Static res:Strings.Config_DuplicateBrowserToolTip}" />
+													<TextBlock Foreground="{DynamicResource {x:Static ui:App.SuccessBrushKey}}" Text="+" ToolTip="{x:Static res:Strings.Config_DuplicateBrowserToolTip}" />
 												</Hyperlink>
 											</TextBlock>
 											<TextBlock Grid.Column="6" Margin="10" FontSize="16">
@@ -359,7 +361,7 @@
 													</Style>
 												</TextBlock.Style>
 												<Hyperlink Command="{Binding Remove}">
-													<TextBlock Foreground="Red" Text="X" ToolTip="{x:Static res:Strings.Config_RemoveBrowserToolTip}" />
+													<TextBlock Foreground="{DynamicResource {x:Static ui:App.ErrorBrushKey}}" Text="X" ToolTip="{x:Static res:Strings.Config_RemoveBrowserToolTip}" />
 												</Hyperlink>
 											</TextBlock>
 										</Grid>
@@ -387,7 +389,7 @@
 																	<Setter Property="Opacity" Value="1" />
 																	<Style.Triggers>
 																		<DataTrigger Binding="{Binding Hidden}" Value="True">
-																			<Setter Property="Opacity" Value="0.5" />
+																			<Setter Property="Opacity" Value="0.6" />
 																		</DataTrigger>
 																	</Style.Triggers>
 																</Style>
@@ -398,11 +400,11 @@
 																<TextBlock ToolTip="{x:Static res:Strings.Config_ToggleProfileToolTip}">
 																	<TextBlock.Style>
 																		<Style TargetType="TextBlock">
-																			<Setter Property="Foreground" Value="Green" />
+																			<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.SuccessBrushKey}}" />
 																			<Setter Property="Text" Value="{x:Static res:Strings.Common_Visible}" />
 																			<Style.Triggers>
 																				<DataTrigger Binding="{Binding Hidden}" Value="True">
-																					<Setter Property="Foreground" Value="OrangeRed" />
+																					<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ErrorBrushKey}}" />
 																					<Setter Property="Text" Value="{x:Static res:Strings.Common_Hidden}" />
 																				</DataTrigger>
 																			</Style.Triggers>
@@ -952,7 +954,7 @@
 								VerticalAlignment="Center"
 								Foreground="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}"
 								IsHitTestVisible="False"
-								Opacity="0.5"
+								Opacity="0.6"
 								Text="{x:Static res:Strings.Defaults_PatternPlaceholder}"
 								TextTrimming="CharacterEllipsis">
 								<TextBlock.Style>
@@ -1082,7 +1084,7 @@
 							Grid.Row="4"
 							Grid.Column="1"
 							Margin="8,0,0,0"
-							Foreground="LightGreen"
+							Foreground="{DynamicResource {x:Static ui:App.SuccessBrushKey}}"
 							Text="{Binding TestDefaultsResult}" />
 
 						<TextBlock Grid.Row="5" Grid.Column="0" Text="{x:Static res:Strings.TestDefaults_Actual}" />
@@ -1090,7 +1092,7 @@
 							Grid.Row="5"
 							Grid.Column="1"
 							Margin="8,0,0,0"
-							Foreground="LightGreen"
+							Foreground="{DynamicResource {x:Static ui:App.SuccessBrushKey}}"
 							Text="{Binding TestActualResult}" />
 					</Grid>
 				</ScrollViewer>
@@ -1386,7 +1388,7 @@
 															<TextBlock
 																VerticalAlignment="Center"
 																FontSize="12"
-																Foreground="#3B82F6"
+																Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
 																Text="{Binding CategoryDisplay}"
 																TextTrimming="CharacterEllipsis" />
 														</StackPanel>
@@ -1412,13 +1414,13 @@
 																<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
 																<Style.Triggers>
 																	<DataTrigger Binding="{Binding Level}" Value="{x:Static logging:LogLevel.Warning}">
-																		<Setter Property="Foreground" Value="#D97706" />
+																		<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.WarningBrushKey}}" />
 																	</DataTrigger>
 																	<DataTrigger Binding="{Binding Level}" Value="{x:Static logging:LogLevel.Error}">
-																		<Setter Property="Foreground" Value="#DC2626" />
+																		<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ErrorBrushKey}}" />
 																	</DataTrigger>
 																	<DataTrigger Binding="{Binding Level}" Value="{x:Static logging:LogLevel.Critical}">
-																		<Setter Property="Foreground" Value="#7C3AED" />
+																		<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.CriticalBrushKey}}" />
 																	</DataTrigger>
 																</Style.Triggers>
 															</Style>

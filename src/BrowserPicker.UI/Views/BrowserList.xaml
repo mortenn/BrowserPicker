@@ -49,10 +49,11 @@
 					<Hyperlink Command="{Binding PinWindow}" TextDecorations="None" ToolTip="{x:Static res:Strings.Picker_PinToolTip}">
 						<Hyperlink.Style>
 							<Style TargetType="{x:Type Hyperlink}">
-								<Setter Property="Foreground" Value="Silver" />
+								<Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+								<Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
 								<Style.Triggers>
 									<DataTrigger Binding="{Binding Pinned}" Value="True">
-										<Setter Property="Foreground" Value="Orange" />
+										<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.WarningBrushKey}}" />
 									</DataTrigger>
 								</Style.Triggers>
 							</Style>
@@ -64,32 +65,34 @@
 					<Hyperlink Command="{Binding CopyUrl}" TextDecorations="None" ToolTip="{x:Static res:Strings.Picker_CopyUrlToolTip}">
 						<Hyperlink.Style>
 							<Style TargetType="{x:Type Hyperlink}">
-								<Setter Property="Foreground" Value="Silver" />
+								<Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+								<Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
 								<Style.Triggers>
 									<DataTrigger Binding="{Binding Copied}" Value="True">
-										<Setter Property="Foreground" Value="White" />
+										<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
 									</DataTrigger>
 								</Style.Triggers>
 							</Style>
 						</Hyperlink.Style>
 						📋
 					</Hyperlink>
-					<Hyperlink Command="{Binding Edit}" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" TextDecorations="None" ToolTip="{x:Static res:Strings.Picker_EditUrlToolTip}">
+					<Hyperlink Command="{Binding Edit}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextDecorations="None" ToolTip="{x:Static res:Strings.Picker_EditUrlToolTip}">
 						✏
 					</Hyperlink>
 					<Hyperlink Command="{Binding CheckConnection}" TextDecorations="None" ToolTip="{Binding ConnectionCheckToolTip}">
 						<Hyperlink.Style>
 							<Style TargetType="{x:Type Hyperlink}">
+								<Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
 								<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ContentForegroundBrushKey}}" />
 								<Style.Triggers>
 									<DataTrigger Binding="{Binding ConnectionCheckState}" Value="{x:Static viewModels:ConnectionCheckIndicatorState.Good}">
-										<Setter Property="Foreground" Value="#4CAF50" />
+										<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.SuccessIconBrushKey}}" />
 									</DataTrigger>
 									<DataTrigger Binding="{Binding ConnectionCheckState}" Value="{x:Static viewModels:ConnectionCheckIndicatorState.Warning}">
-										<Setter Property="Foreground" Value="#FFC107" />
+										<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.WarningBrushKey}}" />
 									</DataTrigger>
 									<DataTrigger Binding="{Binding ConnectionCheckState}" Value="{x:Static viewModels:ConnectionCheckIndicatorState.Error}">
-										<Setter Property="Foreground" Value="#F44336" />
+										<Setter Property="Foreground" Value="{DynamicResource {x:Static ui:App.ErrorBrushKey}}" />
 									</DataTrigger>
 								</Style.Triggers>
 							</Style>
@@ -110,7 +113,7 @@
 						</InlineUIContainer>
 					</Hyperlink>
 				</TextBlock>
-				<TextBlock Margin="5,5,0,0" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Text="{x:Static res:Strings.Picker_RedirectedUrl}">
+				<TextBlock Margin="5,5,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{x:Static res:Strings.Picker_RedirectedUrl}">
 					<TextBlock.Style>
 						<Style>
 							<Style.Triggers>
@@ -139,8 +142,8 @@
 								<ItemsControl.ItemTemplate>
 									<DataTemplate>
 										<TextBlock Margin="0,1" TextWrapping="Wrap">
-											<Run FontWeight="SemiBold" Foreground="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" Text="{Binding Label, Mode=OneWay}" />
-											<Run FontWeight="SemiBold" Foreground="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" Text=": " />
+											<Run FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Text="{Binding Label, Mode=OneWay}" />
+											<Run FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Text=": " />
 											<Run Text="{Binding Value, Mode=OneWay}" />
 										</TextBlock>
 									</DataTemplate>
@@ -224,7 +227,7 @@
 														<Style>
 															<Style.Triggers>
 																<Trigger Property="Grid.IsMouseOver" Value="True">
-																	<Setter Property="Grid.Background" Value="#22ffffff" />
+																	<Setter Property="Grid.Background" Value="{DynamicResource {x:Static ui:App.SubtleOverlayBrushKey}}" />
 																</Trigger>
 															</Style.Triggers>
 														</Style>
@@ -309,6 +312,7 @@
 										ToolTip="{Binding PrivacyTooltip}">
 										<Button.Style>
 											<Style TargetType="Button">
+												<Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
 												<Style.Triggers>
 													<Trigger Property="IsEnabled" Value="False">
 														<Setter Property="UIElement.Visibility" Value="Collapsed" />
@@ -385,7 +389,7 @@
 														<Style>
 															<Style.Triggers>
 																<Trigger Property="Grid.IsMouseOver" Value="True">
-																	<Setter Property="Grid.Background" Value="#22ffffff" />
+																	<Setter Property="Grid.Background" Value="{DynamicResource {x:Static ui:App.SubtleOverlayBrushKey}}" />
 																</Trigger>
 															</Style.Triggers>
 														</Style>
@@ -441,6 +445,7 @@
 									<Button Grid.Column="1" VerticalAlignment="Stretch" Command="{Binding ExpandToggle}" ToolTip="{x:Static res:Strings.Picker_ShowProfiles}">
 										<Button.Style>
 											<Style TargetType="Button">
+												<Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
 												<Setter Property="Visibility" Value="Collapsed" />
 												<Style.Triggers>
 													<DataTrigger Binding="{Binding ShowNestedProfilesInPicker}" Value="True">
@@ -491,7 +496,7 @@
 												</Border>
 												<ControlTemplate.Triggers>
 													<Trigger SourceName="ChevronBorder" Property="IsMouseOver" Value="True">
-														<Setter TargetName="ChevronBorder" Property="Background" Value="#22ffffff" />
+														<Setter TargetName="ChevronBorder" Property="Background" Value="{DynamicResource {x:Static ui:App.SubtleOverlayBrushKey}}" />
 														<Setter TargetName="ChevronPath" Property="Opacity" Value="1" />
 													</Trigger>
 												</ControlTemplate.Triggers>
@@ -502,6 +507,7 @@
 									<Button Grid.Column="2" VerticalAlignment="Stretch" Command="{Binding SelectPrivacy}" ToolTip="{Binding PrivacyTooltip}">
 										<Button.Style>
 											<Style TargetType="Button">
+												<Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
 												<Style.Triggers>
 													<Trigger Property="IsEnabled" Value="False">
 														<Setter Property="UIElement.Visibility" Value="Collapsed" />
@@ -598,7 +604,7 @@
 														</Border>
 														<ControlTemplate.Triggers>
 															<Trigger SourceName="ProfileBg" Property="IsMouseOver" Value="True">
-																<Setter TargetName="ProfileBg" Property="Background" Value="#18ffffff" />
+																<Setter TargetName="ProfileBg" Property="Background" Value="{DynamicResource {x:Static ui:App.SubtleOverlayBrushKey}}" />
 															</Trigger>
 														</ControlTemplate.Triggers>
 													</ControlTemplate>

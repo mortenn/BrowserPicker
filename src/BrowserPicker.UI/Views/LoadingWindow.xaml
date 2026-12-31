@@ -19,7 +19,7 @@
 	WindowStartupLocation="Manual"
 	WindowStyle="None"
 	mc:Ignorable="d">
-	<Border Background="{DynamicResource {x:Static ui:App.ContentBackgroundBrushKey}}" BorderBrush="#22FFFFFF" BorderThickness="2" CornerRadius="5">
+	<Border Background="{DynamicResource {x:Static ui:App.ContentBackgroundBrushKey}}" BorderBrush="{DynamicResource {x:Static ui:App.SubtleOverlayBrushKey}}" BorderThickness="2" CornerRadius="5">
 		<Border.Style>
 			<Style TargetType="{x:Type Border}">
 				<Setter Property="Opacity" Value="1" />

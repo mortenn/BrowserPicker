@@ -58,7 +58,7 @@
 								<ColumnDefinition Width="Auto" />
 								<ColumnDefinition />
 							</Grid.ColumnDefinitions>
-							<Border Grid.Column="1" BorderBrush="Silver" BorderThickness="1">
+							<Border Grid.Column="1" BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" BorderThickness="1">
 								<Border.Style>
 									<Style TargetType="Border">
 										<Setter Property="Visibility" Value="Collapsed" />
