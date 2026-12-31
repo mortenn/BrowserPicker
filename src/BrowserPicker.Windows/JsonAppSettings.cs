@@ -220,24 +220,6 @@ public sealed class JsonAppSettings : ModelBase, IBrowserPickerConfiguration
 		use_fallback_default = !string.IsNullOrWhiteSpace(
 			Defaults.FirstOrDefault(d => d.Type == Common.MatchType.Default)?.Browser
 		);
-
-		// When we migrated, UpdateDefaults and AddBrowser already attached handlers; otherwise attach now (e.g. after LoadFromFile).
-		var alreadySubscribed = migrateFrom != null;
-		if (alreadySubscribed)
-		{
-			return;
-		}
-
-		foreach (var d in Defaults)
-		{
-			d.PropertyChanged += DefaultSetting_PropertyChanged;
-		}
-		foreach (var b in BrowserList)
-		{
-			b.PropertyChanged += Browser_PropertyChanged;
-			foreach (var profile in b.Profiles)
-				profile.PropertyChanged += Profile_PropertyChanged;
-		}
 	}
 
 	/// <summary>

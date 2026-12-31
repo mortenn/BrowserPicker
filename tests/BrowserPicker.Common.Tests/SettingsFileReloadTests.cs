@@ -1,6 +1,7 @@
 using System.IO;
 using AwesomeAssertions;
 using BrowserPicker.Windows;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace BrowserPicker.Common.Tests;
@@ -71,6 +72,69 @@ public sealed class SettingsFileReloadTests : IDisposable
 		settings.BrowserList.Should().ContainSingle(b => b.Id == "firefox");
 		File.ReadAllText(path).Should().Be(edited, "a reload must not rewrite the user's file or drop its comments");
 		settings.SettingsFileError.Should().BeNull();
+	}
+
+	[Theory]
+	[InlineData("rule")]
+	[InlineData("browser")]
+	[InlineData("profile")]
+	public void AChangeAfterLoadingIsSavedOncePerNotification(string changedItem)
+	{
+		var json = SettingsJson(alwaysPrompt: false)
+			.Replace("\"Profiles\": []", "\"Profiles\": [{ \"Id\": \"work\", \"Name\": \"Work\" }]");
+		File.WriteAllText(path, json);
+		var logger = new SkippedSaveCounter();
+		var settings = new JsonAppSettings(logger, path, null);
+		// Saving stops while the file has errors, and each save that is skipped is logged, so they can be counted.
+		File.WriteAllText(path, "{ not json");
+		settings.ReloadFromFile().Should().Be(SettingsFileReloadResult.Invalid);
+		var rule = settings.Defaults.Single();
+		var browser = settings.BrowserList.Single();
+		var profile = browser.Profiles.Single();
+		var notifications = 0;
+		rule.PropertyChanged += (_, _) => notifications++;
+		browser.PropertyChanged += (_, _) => notifications++;
+		profile.PropertyChanged += (_, _) => notifications++;
+
+		switch (changedItem)
+		{
+			case "rule":
+				rule.Pattern = "gitlab.com";
+				break;
+			case "browser":
+				browser.Usage++;
+				break;
+			case "profile":
+				profile.Usage++;
+				break;
+		}
+
+		notifications.Should().BePositive();
+		logger.Count.Should().Be(notifications);
+	}
+
+	private sealed class SkippedSaveCounter : ILogger<JsonAppSettings>
+	{
+		public int Count { get; private set; }
+
+		public IDisposable? BeginScope<TState>(TState state)
+			where TState : notnull => null;
+
+		public bool IsEnabled(LogLevel logLevel) => true;
+
+		public void Log<TState>(
+			LogLevel logLevel,
+			EventId eventId,
+			TState state,
+			Exception? exception,
+			Func<TState, Exception?, string> formatter
+		)
+		{
+			if (eventId.Name == nameof(LoggingExtensions.LogSettingsSaveSkipped))
+			{
+				Count++;
+			}
+		}
 	}
 
 	[Fact]
